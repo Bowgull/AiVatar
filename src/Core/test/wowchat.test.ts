@@ -88,3 +88,12 @@ test('reply goes to the channel being read; Everything goes to Say', () => {
   assert.equal(C.info('def').name, 'Defense'); assert.equal(C.info('w:Hadrik').sub, 'whisper');
   for (const id of ['all', 'w:Hadrik Stone', 'guild', 'party', 'def', 'gen', 'lfg', 'trade']) assert.ok(buildLine({ ...C.replyTo(id, BASE, {}), text: 'hi' }), id);
 });
+
+test('your own lines: Forever shows your full name, the game knows the first (Joshua 2026-11-28, his Party line drawn as someone else\'s)', () => {
+  assert.equal(C.isMe('Bunji Guardian', 'Bunji'), true);
+  assert.equal(C.isMe('Bunji Guardian-Forever', 'Bunji'), true);
+  assert.equal(C.isMe('Bunji', 'Bunji'), true);
+  assert.equal(C.isMe('Bunjiro Ash', 'Bunji'), false);
+  assert.equal(C.isMe('Morrowyn Ash', 'Bunji'), false);
+  assert.equal(C.isMe('Bunji Guardian', ''), false);
+});

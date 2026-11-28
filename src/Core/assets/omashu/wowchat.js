@@ -18,6 +18,8 @@
   // the usual numbers, for a channel nobody has spoken in yet
   var DEFAULT_NUM = { gen: 1, trade: 2, def: 3, lfg: 4 };
   var short = function (n) { return String(n || '').split('-')[0]; };
+  /** Is this sender you? Forever shows full names ("Bunji Guardian") where the game's own name is the first ("Bunji"). */
+  function isMe(who, me) { var w = short(who), m = short(me); return !!(w && m && (w === m || w.indexOf(m + ' ') === 0)); }
 
   /** The list row a line belongs to: 'w:<name>' for a whisper either way, a channel id, or null (Everything only). */
   function chanOf(l) {
@@ -50,7 +52,7 @@
     var after = seen[id] || 0, n = 0;
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
-      if (l.seq <= after || !inChan(l, id) || l.kind === 'whisper-out' || (me && l.who && short(l.who) === short(me))) continue;
+      if (l.seq <= after || !inChan(l, id) || l.kind === 'whisper-out' || isMe(l.who, me)) continue;
       n++;
     }
     return n;
@@ -123,5 +125,5 @@
     var c = CHANS.filter(function (x) { return x.id === id; })[0] || { name: id, col: '#efe6d2' };
     return { name: c.name, col: c.col, sub: 'replies go here' };
   }
-  root.WowChat = { CHANS: CHANS, chanOf: chanOf, inChan: inChan, tagOf: tagOf, plain: plain, unread: unread, initSeen: initSeen, rows: rows, busyOrder: busyOrder, swipeOrder: swipeOrder, replyTo: replyTo, hint: hint, info: info, short: short };
+  root.WowChat = { CHANS: CHANS, chanOf: chanOf, inChan: inChan, tagOf: tagOf, plain: plain, unread: unread, initSeen: initSeen, rows: rows, busyOrder: busyOrder, swipeOrder: swipeOrder, replyTo: replyTo, hint: hint, info: info, short: short, isMe: isMe };
 })(typeof window !== 'undefined' ? window : globalThis);
