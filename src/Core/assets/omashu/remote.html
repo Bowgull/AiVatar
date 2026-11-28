@@ -570,6 +570,65 @@ svg.px{shape-rendering:crispEdges}
 .grp.me .bub.first:not(.last)::after,.grp.me .bub.mid::after{border-bottom-right-radius:4px}
 .grp.me .bub .ichip{background:#2a1405e6;text-shadow:none}
 .grp .tm{font:11.5px system-ui,-apple-system,sans-serif;color:#6e5f48;margin:2px 8px 0}
+/* ---------- sheet 35 v3: the campfire music player (Joshua 2026-11-28). Above the flames, over the dark trees; one
+   player, no second screen. Apple's lock-screen anatomy in wood and brass; the volume is one balance (music | WoW).
+   Light means state: warm playing, cool paused, dark asleep. ---------- */
+.mp{position:absolute;z-index:2;border-radius:18px;padding:12px 14px 8px;display:none;color:#efe6d2;font-family:"Pixelify Sans",system-ui,sans-serif;
+  background:linear-gradient(180deg,#3d2210 0%,#2a160a 60%,#22120a 100%);touch-action:none;-webkit-user-select:none;user-select:none;
+  box-shadow:0 0 0 2px #120804,0 0 0 4px #b87a2e,0 0 0 5px #120804,inset 0 1px 0 #ffd9a033,0 14px 30px #000d,0 0 34px #ffb84a30;
+  transition:box-shadow .3s,background .3s,opacity .26s var(--arrive);opacity:0}
+.mp.on{display:block}.mp.in{opacity:1}
+.mp::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:.18;
+  background:repeating-linear-gradient(178deg,#0000 0 7px,#00000055 7px 8px,#0000 8px 19px,#ffffff18 19px 20px)}
+.mp .hd{display:flex;gap:12px;align-items:center;position:relative}
+.mp .cov{position:relative;flex:none;width:52px;height:52px;border-radius:4px;overflow:hidden;background:#1a0d05;
+  box-shadow:0 0 0 2px #1a0d05,0 0 0 4px #8a6a2e,0 0 0 5px #1a0d05,0 4px 10px #0008;transition:width .28s var(--arrive),height .28s var(--arrive),margin .28s var(--arrive),filter .3s}
+.mp .cov img{display:block;width:100%;height:100%}
+.mp .txt{flex:1;min-width:0}
+.mp .t1{font:600 16px "Pixelify Sans";color:#f1e4c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .t2{font:13px Figtree,system-ui;color:#c9b894;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mp .dev{font:600 11px "Pixelify Sans";color:var(--hot);margin-top:3px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mp .dev i{width:6px;height:6px;border-radius:1px;background:var(--hot);box-shadow:0 0 6px var(--hot)}
+.mp .eq{flex:none;align-self:flex-start;margin-top:4px;display:flex;gap:2px;align-items:flex-end;height:14px}
+.mp .eq b{width:3px;background:var(--hot);animation:mpeq 1s steps(6) infinite}
+.mp .eq b:nth-child(1){animation-duration:.83s}.mp .eq b:nth-child(2){animation-duration:1.17s}.mp .eq b:nth-child(3){animation-duration:.97s}
+@keyframes mpeq{0%{height:4px}20%{height:12px}40%{height:7px}60%{height:14px}80%{height:5px}100%{height:4px}}
+.mp .scr{position:relative;height:30px;margin:8px 0 0;cursor:pointer}
+.mp .scr .tr{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:#120804;box-shadow:inset 0 1px 0 #000a,0 1px 0 #ffd9a014;transition:height .15s var(--arrive),top .15s var(--arrive)}
+.mp .scr .tr i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#b8742a,var(--hot))}
+.mp .scr.down .tr{height:8px;top:11px}
+.mp .scr .gh{position:absolute;top:-16px;transform:translateX(-50%);font:600 12px "Pixelify Sans";color:var(--hot);opacity:0;transition:opacity .15s}
+.mp .scr.down .gh{opacity:1}
+.mp .tm{display:flex;justify-content:space-between;font:600 11px "Pixelify Sans";color:#9a8a6c;margin:-6px 1px 0;font-variant-numeric:tabular-nums}
+.mp .tp{display:flex;justify-content:center;align-items:center;gap:22px;margin:4px 0 2px}
+.mp .k{width:48px;height:48px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mp .k b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#e6b850,#a8701e 62%,#7a4a10);
+  box-shadow:0 0 0 2px #2a1205,inset 0 -3px 0 #5a3208,inset 0 2px 0 #ffe9a866;transition:transform .05s,box-shadow .12s}
+.mp .k.big b{width:48px;height:48px}
+.mp .k:active b{transform:translateY(3px);box-shadow:0 0 0 2px #2a1205,inset 0 0 0 #5a3208}
+.mp .k.ok b{box-shadow:0 0 0 2px #2a1205,inset 0 -3px 0 #5a3208,0 0 12px var(--hot)}
+.mp .k svg{width:14px;height:14px;image-rendering:pixelated;shape-rendering:crispEdges}.mp .k.big svg{width:20px;height:20px}
+.mp .bw{display:flex;align-items:center;gap:8px;margin-top:4px;padding-top:6px;border-top:1px solid #ffd9a01a}
+.mp .ic{flex:none;width:18px;height:18px}.mp .ic svg{width:100%;height:100%;image-rendering:pixelated;shape-rendering:crispEdges}
+.mp .bal{position:relative;flex:1;height:40px;cursor:pointer}
+.mp .bal .tr{position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:linear-gradient(90deg,#e6a04a,#3a2010 50%,#7c8794)}
+.mp .bal .no{position:absolute;left:50%;top:13px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:#c8962e}
+.mp .bal .th{position:absolute;top:9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ecc060,#a8701e 62%,#7a4a10);
+  box-shadow:0 0 0 2px #2a1205,inset 0 -3px 0 #5a3208,0 3px 6px #0007;transition:transform .12s}
+.mp .bal.drag .th{transform:scale(1.15)}
+.mp .bal .fl{position:absolute;left:-4px;right:-4px;top:6px;bottom:6px;border-radius:8px;box-shadow:0 0 0 2px var(--hot);opacity:0;pointer-events:none}
+.mp .bal.tick .fl{animation:mpfl .2s ease-out}@keyframes mpfl{0%{opacity:.9}100%{opacity:0}}
+.mp .rd{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font:600 11px "Pixelify Sans";color:var(--hot);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.mp .bal.drag .rd{opacity:1}
+.mp.paused{background:linear-gradient(180deg,#1f242b,#151a20);box-shadow:0 0 0 2px #06080a,0 0 0 4px #3e4856,0 0 0 5px #06080a,0 14px 30px #000d}
+.mp.paused .cov{width:46px;height:46px;margin:3px;filter:saturate(.35) brightness(.6)}
+.mp.paused .t1{color:#b3bcc7}.mp.paused .t2,.mp.paused .tm{color:#6d7885}.mp.paused .dev{color:#8a96a4}.mp.paused .dev i{background:#8a96a4;box-shadow:none}
+.mp.paused .eq{visibility:hidden}.mp.paused .scr .tr i{background:#6d7885}
+.mp.paused .k b,.mp.paused .bal .th{background:radial-gradient(circle at 50% 35%,#98a4b2,#5a6472 62%,#38404a);box-shadow:0 0 0 2px #14181e,inset 0 -3px 0 #262c34}
+.mp.paused .bal .tr{background:linear-gradient(90deg,#8a96a4,#262c34 50%,#4a5462)}.mp.paused .bal .no{background:#5a6472}
+.mp.asleep .cov{filter:grayscale(1) brightness(.3)}
+.mp.wait .dev i{animation:mpwb 2.8s ease-in-out infinite}@keyframes mpwb{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.mp .eq b,.mp.wait .dev i,.mp .bal.tick .fl{animation:none}.mp .cov,.mp .scr .tr{transition:none}}
 </style>
 </head>
 <body>
@@ -1922,6 +1981,96 @@ function closePad(leaving){if(!tp.el)return;tp.el.remove();tp.el=null;tp.on=fals
   try{fetch('/api/mouse',{method:'POST',keepalive:true,headers:{'x-omashu':'1','Content-Type':'application/json'},body:'{"park":true}'})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)closePad(true);else if(home.page==='pad'&&home.well&&!tp.el)openPad(home.well)});
 addEventListener('pagehide',()=>closePad(true));
+
+// ---------- sheet 35 v3: the campfire music player ----------
+// The laptop's player (go-librespot) through Aang: /api/music (state, once a second while the page is up, at once
+// after a press), /api/music/do (play, pause, next, prev, seek), /api/music/bal (the balance). Presses change the
+// picture at once and the next state settles it; the progress runs on between states; the balance knob follows the
+// finger every frame and sends the newest value at most every 60 ms, the last one saved on release.
+const MP=(()=>{
+  const sv=(rows,col)=>{let r='';rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${typeof col==='string'?col:col[c]}"/>`}));return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}">${r}</svg>`};
+  const INK='#2a1405';
+  const PLAY=sv(["..#......","..##.....","..###....","..####...","..#####..","..####...","..###....","..##.....","..#......"],INK);
+  const PAUSE=sv([".........",".##...##.",".##...##.",".##...##.",".##...##.",".##...##.",".##...##.",".##...##.","........."],INK);
+  const NEXT=sv([".........","#...#..#.","##..#..#.","###.#..#.","########.","###.#..#.","##..#..#.","#...#..#.","........."],INK);
+  const PREV=sv([".........",".#..#...#",".#..#..##",".#..#.###",".########",".#..#.###",".#..#..##",".#..#...#","........."],INK);
+  const NOTE=sv(["....####","....#..#","....#..#","....#..#","....#..#",".###.###","####.###",".##..##."],{'#':'#e6a04a'});
+  const SWORD=sv([".......#","......##",".....##.","#...##..",".#.##...","..##....",".#.#....","#...#..."],{'#':'#9aa6b4'});
+  const el=$('div','mp');
+  el.innerHTML=`<div class="hd"><div class="cov"><img alt="" referrerpolicy="no-referrer"></div><div class="txt"><div class="t1"></div><div class="t2"></div><div class="dev"><i></i><span></span></div></div><div class="eq"><b></b><b></b><b></b></div></div>
+   <div class="scr"><div class="tr"><i></i></div><div class="gh"></div></div><div class="tm"><span></span><span></span></div>
+   <div class="tp"><div class="k pv"><b>${PREV}</b></div><div class="k big pp"><b>${PLAY}</b></div><div class="k nx"><b>${NEXT}</b></div></div>
+   <div class="bw"><div class="ic">${NOTE}</div><div class="bal"><div class="tr"></div><div class="no"></div><div class="th"></div><div class="fl"></div><div class="rd"></div></div><div class="ic">${SWORD}</div></div>`;
+  app.appendChild(el);
+  const q=c=>el.querySelector(c), img=q('.cov img'), t1=q('.t1'), t2=q('.t2'), dev=q('.dev span'), bar=q('.scr .tr i'), tm=el.querySelectorAll('.tm span'),
+    pp=q('.pp'), sc=q('.scr'), gh=q('.gh'), bal=q('.bal'), th=q('.bal .th'), rd=q('.rd');
+  const st={laptop:false,up:false,playing:false,track:null,bal:50,base:0,t0:0,dur:0,scrub:null,dragging:false,holdBal:0,hold:0,want:null,ticker:0};
+  const fmt=ms=>{ms=Math.max(0,ms|0);const x=Math.floor(ms/1000);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+  const pos=()=>st.scrub!=null?st.scrub:Math.min(st.dur||0,st.playing?st.base+(performance.now()-st.t0):st.base);
+  function look(){
+    const on=st.laptop;el.classList.toggle('on',on);requestAnimationFrame(()=>el.classList.toggle('in',on));if(!on)return;
+    const asleep=!st.up, idle=st.up&&!st.track, playing=st.want??st.playing;
+    el.classList.toggle('paused',!playing);el.classList.toggle('asleep',asleep||idle);
+    t1.textContent=asleep?'Music is asleep':idle?'Nothing playing':st.track.name;
+    t2.textContent=asleep||idle?'Play something in Spotify':(st.track.artists||[]).join(', ')||st.track.album||'';
+    dev.textContent='on Omashu';
+    const c=st.track&&st.track.cover||'';if(img.getAttribute('src')!==c){if(c)img.src=c;else img.removeAttribute('src')}
+    pp.querySelector('b').innerHTML=playing?PAUSE:PLAY;
+    if(!st.dragging&&performance.now()>st.holdBal)th.style.left=st.bal+'%';
+    place()}
+  (function tick(){if(el.classList.contains('on')){const p=pos(),d=st.dur||1;bar.style.width=(Math.min(1,p/d)*100).toFixed(2)+'%';tm[0].textContent=st.track?fmt(p):'';tm[1].textContent=st.track?'-'+fmt(d-p):''}requestAnimationFrame(tick)})();
+  async function poll(){clearTimeout(st.ticker);
+    const {ok,j}=await api('/api/music');
+    if(ok){st.laptop=!!j.laptop;st.up=!!j.up;st.playing=!!j.playing;st.track=j.track||null;st.dur=st.track?st.track.dur:0;
+      if(st.scrub==null&&performance.now()>st.hold){st.base=st.track?st.track.pos:0;st.t0=performance.now()}
+      if(st.want!=null&&st.want===st.playing)st.want=null;
+      if(typeof j.bal==='number'&&!st.dragging&&performance.now()>st.holdBal)st.bal=j.bal}
+    else st.laptop=false;
+    look();st.ticker=setTimeout(poll,document.hidden?6000:1000)}
+  const send=(b)=>api('/api/music/do',b).then(()=>{clearTimeout(st.ticker);st.ticker=setTimeout(poll,350)});
+  const flash=k=>{k.classList.add('ok');setTimeout(()=>k.classList.remove('ok'),300)};
+  pp.addEventListener('click',()=>{const now=!(st.want??st.playing);st.base=pos();st.t0=performance.now();st.want=now;st.playing=now;look();flash(pp);send({do:now?'play':'pause'});
+    setTimeout(()=>{if(st.want!=null){st.want=null;look()}},1500)});
+  q('.nx').addEventListener('click',e=>{flash(e.currentTarget);st.base=0;st.t0=performance.now();st.hold=performance.now()+600;send({do:'next'})});
+  // back: restart the song; again within the first 3 s: the one before
+  q('.pv').addEventListener('click',e=>{flash(e.currentTarget);if(pos()>3000){st.base=0;st.t0=performance.now();st.hold=performance.now()+600;send({do:'seek',pos:0})}else{st.hold=performance.now()+600;send({do:'prev'})}});
+  // scrub: drag to go back or ahead; the sound jumps on release
+  const at=e=>{const r=sc.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+  sc.addEventListener('pointerdown',e=>{if(!st.track)return;sc.setPointerCapture(e.pointerId);sc.classList.add('down');st.scrub=at(e)*st.dur;gh.style.left=(at(e)*100)+'%';gh.textContent=fmt(st.scrub)});
+  sc.addEventListener('pointermove',e=>{if(st.scrub==null)return;st.scrub=at(e)*st.dur;gh.style.left=(at(e)*100)+'%';gh.textContent=fmt(st.scrub)});
+  const endScrub=()=>{if(st.scrub==null)return;const p=Math.round(st.scrub);st.base=p;st.t0=performance.now();st.scrub=null;st.hold=performance.now()+800;sc.classList.remove('down');send({do:'seek',pos:p})};
+  sc.addEventListener('pointerup',endScrub);sc.addEventListener('pointercancel',endScrub);
+  // balance: even in the middle (sticks inside ±4), rubber-band past the ends, gold flash at even and the ends,
+  // double-tap = even. The phone reads out what each side is at while dragging.
+  const gains=b=>({m:b<=50?0:(b>=99.5?-Infinity:-40*(b-50)/50),w:b>=50?0:-30*(50-b)/50});
+  const dbs=v=>v===-Infinity?'off':(v===0?'full':v.toFixed(0)+' dB');
+  let last=st.bal,lastTap=0,sentAt=0,pend=null,inFlight=false;
+  const pushBal=(v,drag)=>{pend={bal:v,drag};if(inFlight)return;const go=()=>{if(!pend)return;const b=pend;pend=null;inFlight=true;sentAt=performance.now();
+    api('/api/music/bal',b).finally(()=>{inFlight=false;if(pend)setTimeout(go,Math.max(0,60-(performance.now()-sentAt)))})};
+    setTimeout(go,Math.max(0,60-(performance.now()-sentAt)))};
+  const tickFlash=()=>{bal.classList.remove('tick');void bal.offsetWidth;bal.classList.add('tick')};
+  const putTh=(v,over=0)=>{th.style.left=`calc(${v}% + ${over}px)`};
+  const fromE=e=>{const r=bal.getBoundingClientRect();return [(e.clientX-r.left)/r.width*100,r.width]};
+  bal.addEventListener('pointerdown',e=>{const n=performance.now();
+    if(n-lastTap<300){st.bal=50;last=50;putTh(50);tickFlash();st.holdBal=n+900;pushBal(50,false);return}lastTap=n;
+    st.dragging=true;bal.classList.add('drag');bal.setPointerCapture(e.pointerId);move(e)});
+  const move=e=>{if(!st.dragging)return;let [v,W]=fromE(e),over=0;
+    if(v<0||v>100){const x=(v<0?-v:v-100)/100*W,d=18,b=(1-1/(x*0.55/d+1))*d;over=v<0?-b:b;v=v<0?0:100}
+    if(Math.abs(v-50)<4)v=50;v=Math.round(v*10)/10;if((v===50||v===0||v===100)&&v!==last)tickFlash();
+    if(v!==last)pushBal(v,true);last=v;st.bal=v;putTh(v,over);
+    const g=gains(v);rd.textContent=v===50?'even':(v<50?`WoW ${dbs(g.w)}`:`music ${dbs(g.m)}`)};
+  bal.addEventListener('pointermove',move);
+  const endDrag=()=>{if(!st.dragging)return;st.dragging=false;bal.classList.remove('drag');putTh(st.bal);st.holdBal=performance.now()+900;pushBal(st.bal,false)};
+  bal.addEventListener('pointerup',endDrag);bal.addEventListener('pointercancel',endDrag);
+  // where it sits: above the tallest flame (flames reach FY-66 at full fire), over the dark trees under the moss
+  function place(){if(!el.classList.contains('on'))return;const r=cv.getBoundingClientRect(),k=r.width/PW,w=Math.min(r.width-32,400);
+    el.style.width=w+'px';el.style.left=(r.left+(r.width-w)/2)+'px';
+    const flameTop=r.top+(FY-66)*k, h=el.offsetHeight||230;el.style.top=Math.max(r.top+12,flameTop-24-h)+'px'}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  addEventListener('resize',place);
+  poll();
+  return {place};
+})();
 
 // ---------- staying in step with Aang ----------
 let pollT=0,polling=false;

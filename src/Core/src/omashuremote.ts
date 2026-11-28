@@ -133,6 +133,26 @@ export class Laptop {
     return r.ok && j.ok !== false ? { ok: true } : { ok: false, why: String(j.why ?? r.status) };
   }
   /** Add-on updates (sheet 34): start WowUp's hidden pass on the laptop; WoW keeps running, the files go live at his next reload. */
+  // ---- music (sheet 35 v3): go-librespot on the laptop, through Couch Mode's /music doors. Short timeouts: the phone
+  // keeps its own picture moving and only needs the truth every second.
+  async music(): Promise<{ up: boolean; bal: number; at: number; status?: unknown } | null> {
+    const r = await this.call('/music', {}, 1200);
+    if (!r?.ok) return null;
+    const j = await r.json().catch(() => null) as { up?: unknown; bal?: unknown; at?: unknown; status?: unknown } | null;
+    if (!j) return null;
+    return { up: j.up === true, bal: typeof j.bal === 'number' ? j.bal : 50, at: typeof j.at === 'number' ? j.at : 0, status: j.status };
+  }
+  async musicDo(ask: { do: string; pos?: number }): Promise<{ ok: boolean; why?: string }> {
+    const r = await this.call('/music/do', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ask) }, 2500);
+    if (!r) return { ok: false, why: 'asleep' };
+    const j = await r.json().catch(() => ({})) as { ok?: boolean; why?: string };
+    return r.ok && j.ok !== false ? { ok: true } : { ok: false, why: String(j.why ?? r.status) };
+  }
+  async musicBal(bal: number, drag: boolean): Promise<{ ok: boolean; why?: string }> {
+    const r = await this.call('/music/bal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bal, drag }) }, 1500);
+    if (!r) return { ok: false, why: 'asleep' };
+    return { ok: r.ok };
+  }
   async addonsUpdate(): Promise<{ ok: boolean; why?: string }> {
     const r = await this.call('/addons/update', { method: 'POST' }, 4000);
     if (!r) return { ok: false, why: 'asleep' };
@@ -632,7 +652,7 @@ export class OmashuRemote {
       const head: Record<string, string> = pair ? { 'Set-Cookie': `omashu=${pair}; Path=/; Max-Age=315360000; HttpOnly; SameSite=Strict` } : {};
       send(res, 200, readFileSync(path.join(ASSETS, 'remote.html')), 'text/html; charset=utf-8', {
         ...head,
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.scdn.co; connect-src 'self'; frame-ancestors 'none'",
       });
       return;
     }
@@ -721,6 +741,13 @@ export class OmashuRemote {
       return;
     }
 
+    // ---- music: every paired phone (Lindz's too), not only the chat ones (sheet 35 v3). The laptop's player status, cleaned to what the phone draws.
+    if (req.method === 'GET' && p === '/api/music') {
+      const m = await this.laptop.music();
+      if (!m) { json(res, 200, { laptop: false }); return; }
+      json(res, 200, { laptop: true, ...cleanMusic(m) });
+      return;
+    }
     if (req.method !== 'POST') { res.writeHead(404).end(); return; }
     // A page elsewhere cannot post here: SameSite=Strict keeps the cookie off cross-site requests, and this header
     // cannot be set by a plain form.
@@ -737,6 +764,23 @@ export class OmashuRemote {
       phone.favourites = favs;
       try { this.o.saveCfg?.(this.o.cfg); } catch (e) { this.log(`favourites not saved: ${(e as Error).message}`); }
       json(res, 200, { ok: true, favourites: favs });
+      return;
+    }
+    if (p === '/api/music/do') {
+      const b = await body(req) as { do?: unknown; pos?: unknown } | null;
+      const d = typeof b?.do === 'string' && ['play', 'pause', 'next', 'prev', 'seek'].includes(b.do) ? b.do : null;
+      const pos = typeof b?.pos === 'number' && Number.isFinite(b.pos) && b.pos >= 0 && b.pos < 6 * 3600_000 ? Math.round(b.pos) : undefined;
+      if (!d || (d === 'seek' && pos === undefined)) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      const r = await this.laptop.musicDo(d === 'seek' ? { do: d, pos } : { do: d });
+      json(res, r.ok ? 200 : 409, r);
+      return;
+    }
+    if (p === '/api/music/bal') {
+      const b = await body(req) as { bal?: unknown; drag?: unknown } | null;
+      const bal = typeof b?.bal === 'number' && Number.isFinite(b.bal) ? Math.max(0, Math.min(100, b.bal)) : null;
+      if (bal === null) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      const r = await this.laptop.musicBal(Math.round(bal * 10) / 10, b?.drag === true);
+      json(res, r.ok ? 200 : 409, r);
       return;
     }
     if (!phone.chat) { json(res, 403, { ok: false }); return; }
@@ -803,6 +847,25 @@ export class OmashuRemote {
     }
     res.writeHead(404).end();
   }
+}
+
+/** What the phone draws from go-librespot's /status: only plain, checked fields; cover only from Spotify's image host. */
+export function cleanMusic(m: { up: boolean; bal: number; at: number; status?: unknown }) {
+  const st = (m.status && typeof m.status === 'object' ? m.status : {}) as Record<string, unknown>;
+  const t = (st.track && typeof st.track === 'object' ? st.track : null) as Record<string, unknown> | null;
+  const str = (v: unknown, n = 200) => typeof v === 'string' ? v.replace(/[\x00-\x1f]/g, '').slice(0, n) : '';
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0;
+  const cover = str(t?.album_cover_url, 300);
+  return {
+    up: m.up, bal: m.bal, at: m.at,
+    playing: m.up && st.stopped !== true && st.paused !== true && !!t,
+    device: str(st.device_name, 60) || 'Omashu',
+    track: t ? {
+      name: str(t.name), artists: Array.isArray(t.artist_names) ? t.artist_names.map(a => str(a, 80)).filter(Boolean).slice(0, 4) : [],
+      album: str(t.album_name), cover: /^https:\/\/i\.scdn\.co\/image\/[0-9a-f]{20,64}$/.test(cover) ? cover : '',
+      pos: num(t.position), dur: num(t.duration),
+    } : null,
+  };
 }
 
 function send(res: http.ServerResponse, code: number, data: string | Buffer, type: string, extra: Record<string, string> = {}) {

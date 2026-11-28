@@ -35,6 +35,8 @@ export class FakeLaptop {
   swaps = 0;
   addonUpdates = 0;
   addonsRunning = false;
+  musicUp = true; musicBal = 50; musicDone: unknown[] = [];
+  musicStatus: unknown = { device_name: 'Omashu', paused: false, stopped: false, track: { name: 'Marrakesh', artist_names: ['re os'], album_name: 'Marrakesh', album_cover_url: 'https://i.scdn.co/image/ab67616d00001e02f06f2ede8bd703940402eb4e', position: 162474, duration: 185581 } };
   addonsDone: unknown[] = [];
   /** Awake but the fire is out: no picture, no game, campfire closed. */
   dark = false;
@@ -207,6 +209,18 @@ export class FakeLaptop {
         if (!this.typing) { j(409, { ok: false, why: 'no-box' }); return; }
         try { this.typed.push(JSON.parse(b)); } catch { j(400, { ok: false, why: 'refused' }); return; }
         j(200, { ok: true });
+      });
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/music') { j(200, this.musicUp ? { up: true, bal: this.musicBal, at: 1, status: this.musicStatus } : { up: false, bal: this.musicBal, at: 1 }); return; }
+    if (req.method === 'POST' && (url.pathname === '/music/do' || url.pathname === '/music/bal')) {
+      let b = ''; req.on('data', d => { b += d; });
+      req.on('end', () => {
+        const v = JSON.parse(b || '{}');
+        if (url.pathname === '/music/bal') { this.musicBal = v.bal; j(200, { ok: true, bal: v.bal }); return; }
+        this.musicDone.push(v); const st = this.musicStatus as { paused?: boolean } | null;
+        if (st && (v.do === 'play' || v.do === 'pause')) st.paused = v.do === 'pause';
+        j(this.musicUp ? 200 : 409, this.musicUp ? { ok: true } : { ok: false, why: 'asleep' });
       });
       return;
     }

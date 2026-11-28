@@ -719,3 +719,26 @@ test('add-on updates (sheet 34): the Update key starts one pass; the result list
     assert.equal((await r.as(GUEST).get('/api/addons')).status, 403);
   } finally { await r.done(); }
 });
+
+test('music (sheet 35 v3): status cleaned for the phone, commands and balance pass through, bad asks refused', async () => {
+  const r = await rig();
+  try {
+    r.lap.awake = true;
+    let m = await (await r.as(JOSH).get('/api/music')).json() as any;
+    assert.equal(m.laptop, true); assert.equal(m.up, true); assert.equal(m.playing, true);
+    assert.equal(m.track.name, 'Marrakesh'); assert.deepEqual(m.track.artists, ['re os']); assert.equal(m.track.pos, 162474);
+    assert.match(m.track.cover, /^https:\/\/i\.scdn\.co\/image\//);
+    r.lap.musicStatus = { track: { name: 'X', album_cover_url: 'https://evil.example/x.jpg', position: -4, duration: 'a' } };
+    m = await (await r.as(JOSH).get('/api/music')).json() as any;
+    assert.equal(m.track.cover, '', 'only Spotify image URLs'); assert.equal(m.track.pos, 0); assert.equal(m.track.dur, 0);
+    assert.equal((await r.as(JOSH).post('/api/music/do', { do: 'next' })).status, 200);
+    assert.equal((await r.as(JOSH).post('/api/music/do', { do: 'seek', pos: 30000 })).status, 200);
+    assert.deepEqual(r.lap.musicDone, [{ do: 'next' }, { do: 'seek', pos: 30000 }]);
+    assert.equal((await r.as(JOSH).post('/api/music/do', { do: 'token' })).status, 400, 'unknown command refused');
+    assert.equal((await r.as(JOSH).post('/api/music/do', { do: 'seek' })).status, 400, 'seek needs a position');
+    assert.equal((await r.as(JOSH).post('/api/music/bal', { bal: 140, drag: true })).status, 200); assert.equal(r.lap.musicBal, 100, 'clamped');
+    assert.equal((await r.as(JOSH).post('/api/music/bal', { bal: 'x' })).status, 400);
+    r.lap.musicUp = false;
+    m = await (await r.as(JOSH).get('/api/music')).json() as any; assert.equal(m.up, false); assert.equal(m.playing, false);
+  } finally { await r.done(); }
+});
