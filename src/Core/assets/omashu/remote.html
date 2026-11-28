@@ -2044,8 +2044,8 @@ const MP=(()=>{
   sc.addEventListener('pointerup',endScrub);sc.addEventListener('pointercancel',endScrub);
   // balance: even in the middle (sticks inside ±4), rubber-band past the ends, gold flash at even and the ends,
   // double-tap = even. The phone reads out what each side is at while dragging.
-  const gains=b=>({m:b<=50?0:(b>=99.5?-Infinity:-40*(b-50)/50),w:b>=50?0:-30*(50-b)/50});
-  const dbs=v=>v===-Infinity?'off':(v===0?'full':v.toFixed(0)+' dB');
+  const gains=b=>({m:b<=50?0:(b>=99.5?-Infinity:-40*Math.pow((b-50)/50,1.5)),w:b>=50?0:-30*Math.pow((50-b)/50,1.5)});   // same curve as Couch Mode
+  const dbs=v=>v===-Infinity?'off':(v===0?'full':(v>-10?v.toFixed(1):v.toFixed(0))+' dB');
   let last=st.bal,lastTap=0,sentAt=0,pend=null,inFlight=false;
   const pushBal=(v,drag)=>{pend={bal:v,drag};if(inFlight)return;const go=()=>{if(!pend)return;const b=pend;pend=null;inFlight=true;sentAt=performance.now();
     api('/api/music/bal',b).finally(()=>{inFlight=false;if(pend)setTimeout(go,Math.max(0,60-(performance.now()-sentAt)))})};
@@ -2058,7 +2058,7 @@ const MP=(()=>{
     st.dragging=true;bal.classList.add('drag');bal.setPointerCapture(e.pointerId);move(e)});
   const move=e=>{if(!st.dragging)return;let [v,W]=fromE(e),over=0;
     if(v<0||v>100){const x=(v<0?-v:v-100)/100*W,d=18,b=(1-1/(x*0.55/d+1))*d;over=v<0?-b:b;v=v<0?0:100}
-    if(Math.abs(v-50)<4)v=50;v=Math.round(v*10)/10;if((v===50||v===0||v===100)&&v!==last)tickFlash();
+    if(Math.abs(v-50)<2)v=50;v=Math.round(v*10)/10;if((v===50||v===0||v===100)&&v!==last)tickFlash();
     if(v!==last)pushBal(v,true);last=v;st.bal=v;putTh(v,over);
     const g=gains(v);rd.textContent=v===50?'even':(v<50?`WoW ${dbs(g.w)}`:`music ${dbs(g.m)}`)};
   bal.addEventListener('pointermove',move);
@@ -2066,7 +2066,7 @@ const MP=(()=>{
   bal.addEventListener('pointerup',endDrag);bal.addEventListener('pointercancel',endDrag);
   // tap the note or the sword: one step that way (Joshua 2026-11-28); crossing the middle stops at even first
   let rdT=0;const nudge=(ic,dir)=>{ic.classList.add('dn');setTimeout(()=>ic.classList.remove('dn'),90);
-    const from=st.bal;let v=Math.max(0,Math.min(100,Math.round((from+dir*5)/5)*5));if((from<50&&v>50)||(from>50&&v<50))v=50;if(v===from)return;
+    const from=st.bal;let v=Math.max(0,Math.min(100,Math.round((from+dir*3)*10)/10));if((from<50&&v>50)||(from>50&&v<50))v=50;if(v===from)return;
     if(v===50||v===0||v===100)tickFlash();st.bal=v;last=v;putTh(v);st.holdBal=performance.now()+900;pushBal(v,false);
     const g=gains(v);rd.textContent=v===50?'even':(v<50?`WoW ${dbs(g.w)}`:`music ${dbs(g.m)}`);bal.classList.add('drag');clearTimeout(rdT);rdT=setTimeout(()=>{if(!st.dragging)bal.classList.remove('drag')},900)};
   const nm=q('.nm'),nw=q('.nw');nm.addEventListener('click',()=>nudge(nm,-1));nw.addEventListener('click',()=>nudge(nw,1));
