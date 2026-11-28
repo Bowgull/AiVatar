@@ -1195,7 +1195,7 @@ function chipEl(s){
   a.append(s.name);a.addEventListener('click',e=>{e.stopPropagation();tooltip(s)});return a}
 const segs=l=>l.text.map(s=>'s' in s?document.createTextNode(s.s):chipEl(s));
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
-const mineL=l=>l.kind==='whisper-out'||!!(l.who&&myName()&&short(l.who)===short(myName()));
+const mineL=l=>l.kind==='whisper-out'||W.isMe(l.who,myName());
 // one line into the log: whispers and Party as bubbles, other channels grouped by person; Everything, the game's own
 // lines, emotes and Defense stay single lines as before
 function addLine(l,id){
