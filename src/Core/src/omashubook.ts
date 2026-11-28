@@ -317,7 +317,7 @@ export const ICONS: string[] = [...new Set([
   ...TREE.map(t => t.icon), ...LADDER.map(r => r.icon), ...CLASS_QUESTS.map(q => q.icon),
   ...[FOOD, WATER, POTION, WEIGHTSTONE, SHARPENING, BANDAGE].flat().map(w => w.icon),
   ...Object.values(FIGHTS).flat().map(f => f[3]), ...Object.values(SPELLS).map(g => g.icon), ...CLASS_QUESTS.map(q => q.icon), 'spell_holy_devotionaura', 'spell_holy_fistofjustice', 'spell_holy_resurrection', 'classicon_paladin', 'inv_misc_book_09', 'inv_chest_chain_05',
-  ...DETOURS.map(d => d.icon), 'trade_engineering', 'trade_alchemy', 'achievement_pvp_h_01',
+  ...DETOURS.map(d => d.icon), 'trade_engineering', 'trade_alchemy', 'achievement_pvp_h_01', 'inv_bannerpvp_01',
 ])].sort();
 /** Icons the remote fetches from Wowhead's icon store on first use instead of shipping them. */
 export const FETCHED_ICONS: string[] = [...new Set([...LADDER.map(r => r.icon), 'trade_engineering', 'trade_alchemy'])];

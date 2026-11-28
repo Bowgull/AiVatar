@@ -132,6 +132,25 @@ export class Laptop {
     const j = await r.json().catch(() => ({})) as { ok?: boolean; why?: string };
     return r.ok && j.ok !== false ? { ok: true } : { ok: false, why: String(j.why ?? r.status) };
   }
+  /** Add-on updates (sheet 34): start WowUp's hidden pass on the laptop; WoW keeps running, the files go live at his next reload. */
+  async addonsUpdate(): Promise<{ ok: boolean; why?: string }> {
+    const r = await this.call('/addons/update', { method: 'POST' }, 4000);
+    if (!r) return { ok: false, why: 'asleep' };
+    const j = await r.json().catch(() => ({})) as { ok?: boolean; why?: string };
+    return r.ok && j.ok !== false ? { ok: true } : { ok: false, why: String(j.why ?? r.status) };
+  }
+  /** What that pass did: still running?, and each add-on it updated [name, from, to] (short, clean strings only). */
+  async addons(): Promise<{ running: boolean; done: { name: string; from: string; to: string }[] } | null> {
+    const r = await this.call('/addons', {}, 4000);
+    if (!r?.ok) return null;
+    const j = await r.json().catch(() => null) as { running?: unknown; done?: unknown } | null;
+    if (!j) return null;
+    const ok = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 60 && !/[\x00-\x1f<>]/.test(v);
+    const done = (Array.isArray(j.done) ? j.done : []).filter((d): d is { name: string; from: string; to: string } =>
+      !!d && ok((d as { name?: unknown }).name) && ok((d as { from?: unknown }).from) && ok((d as { to?: unknown }).to)).slice(0, 60)
+      .map(d => ({ name: d.name, from: d.from, to: d.to }));
+    return { running: j.running === true, done };
+  }
   /** Auctionable item names for the phone's suggestions (sheet omashu/remote/15): [name, quality, weight] from aux's own list
    *  (weight: +2 seen for sale, +1 trade good/consumable/reagent). */
   /** The auction list's prices (sheet 22): each asked item's last 14 days from Improved's saved file,
@@ -657,6 +676,12 @@ export class OmashuRemote {
       if (img) send(res, 200, img, 'image/jpeg', { 'Cache-Control': 'max-age=604800' }); else res.writeHead(404).end();
       return;
     }
+    if (req.method === 'GET' && p === '/api/addons') {   // sheet 34: the Update key's result
+      if (!phone.chat) { json(res, 403, { ok: false }); return; }
+      const a = await this.laptop.addons();
+      json(res, a ? 200 : 503, a ?? { ok: false, why: 'asleep' });
+      return;
+    }
     if (req.method === 'GET' && p === '/api/prices') {   // sheet 22: up to 30 item ids
       if (!phone.chat) { json(res, 403, { ok: false }); return; }
       const ids = (url.searchParams.get('ids') ?? '').split(',').filter(x => /^\d{1,7}$/.test(x)).slice(0, 30).map(Number);
@@ -716,6 +741,12 @@ export class OmashuRemote {
     }
     if (!phone.chat) { json(res, 403, { ok: false }); return; }
     if (p === '/api/seen') { this.whispers = 0; json(res, 200, { ok: true }); return; }
+    if (p === '/api/addons') {   // sheet 34: the Update key (held 0.5 s on the phone)
+      const r = await this.laptop.addonsUpdate();
+      this.log(`${phone.name} asks for add-on updates: ${r.ok ? 'started' : r.why}`);
+      json(res, r.ok ? 200 : 409, r);
+      return;
+    }
     if (p === '/api/ah') {
       const b = await body(req) as { text?: unknown; swap?: unknown } | null;
       if (b?.swap === true) {
