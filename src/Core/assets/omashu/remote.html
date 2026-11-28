@@ -836,7 +836,11 @@ const BACK_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M7
 const SEND_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 5h7v-2h1v1h1v1h1v2h-1v1h-1v1h-1v-2h-7z" fill="#fff"/></svg>';
 let rosterEl=null,listEl=null,dotsEl=null,chatWrap=null;
 let logRO=null,logStuck=true,panel=null,logEl=null,sendEl=null,box=null,trayEl=null,moreEl=null,emoEl=null,shownSeq=0,listSig='';
-const myName=()=>book.data&&book.data.name||'';
+// your character's name decides which lines are yours (right side, brass). It comes with the book, which can arrive
+// after the chat is drawn: remember the last one, and redraw the open conversation when it arrives or changes
+// (2026-11-28, Joshua: "I was in a party before and my chat was on the left").
+const NAME_KEY='omashu.me';
+const myName=()=>book.data&&book.data.name||(()=>{try{return localStorage.getItem(NAME_KEY)||''}catch(e){return ''}})();
 const chatRows=()=>W.rows(chat.lines,chat.seen,myName());
 function unreadWhispers(){return chatRows().fresh.filter(r=>r.kind==='whisper').reduce((a,r)=>a+r.u,0)}
 function mountChat(well){chatWrap=$('div','cwrap');well.appendChild(chatWrap);chat.emo=null;showList('')}
@@ -1702,7 +1706,10 @@ function bookTab(t,keep){book.tab=t;if(!keep||!book.ui.tree)book.ui={sel:0,tree:
 // one load at a time; a blip keeps the page you are reading (2026-11-26)
 async function loadBook(){if(book.loading){book.again=true;return}book.loading=true;book.again=false;
   const {ok,status,j}=await api('/api/book').finally(()=>{book.loading=false});
-  if(ok){const changed=!book.data||book.data.at!==j.at||book.data.name!==j.name;book.data=j;book.fail=false;homeRefresh(changed)}
+  if(ok){const changed=!book.data||book.data.at!==j.at||book.data.name!==j.name;const before=myName();book.data=j;book.fail=false;
+    if(j.name){try{localStorage.setItem(NAME_KEY,j.name)}catch(e){}}
+    if(myName()!==before&&chat.view&&chat.view!=='list')render(true);
+    homeRefresh(changed)}
   else{if(status===404)book.data=null;book.fail=!book.data;homeRefresh(true)}
   if(book.again)loadBook()}
 function homeRefresh(changed){if(!home.el)return;drawHead();drawBar();if(home.page==='now'){home.nowSig='';drawNow()}else if(home.page==='book'&&changed)drawBookPage()}
