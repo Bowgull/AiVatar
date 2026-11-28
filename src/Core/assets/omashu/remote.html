@@ -287,8 +287,26 @@ svg.px{shape-rendering:crispEdges}
 .wowcoin{position:absolute;width:66px;height:66px;z-index:3;display:none;border-radius:50%;cursor:pointer;place-items:center;
   background:radial-gradient(circle at 50% 38%,#c8762c,#8a4214 70%);box-shadow:0 0 0 3px #3a1a08,inset 0 -5px 0 #5a2a0a,0 0 22px #ffb84a55;animation:wcbr 2.8s ease-in-out infinite;transition:transform .08s}
 .wowcoin.on{display:grid}.wowcoin:active{transform:scale(.95)}
-.wowcoin .ic{display:grid;place-items:center}
-.wowcoin img{width:40px;height:40px;border-radius:7px;box-shadow:0 0 0 2px #2a1205;display:block}
+.wowcoin .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#1a0f08;box-shadow:0 0 0 2px #2a1205,0 0 0 4px #c8962e,inset 0 0 6px #000a}
+.wowcoin img{width:100%;height:100%;display:block;transform:scale(1.18)}
+/* sheet 34: the Update key beside the coin; hold 0.5 s (gold ring, as Reload), WowUp runs hidden on the laptop */
+.upk{--p:0;position:absolute;z-index:3;display:none;width:40px;height:40px;border-radius:50%;padding:3px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:conic-gradient(#ffd36b calc(var(--p)*1turn),#5a3412 0);box-shadow:0 0 0 2px #2a1205}
+.upk.on{display:block}
+.upk .face{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#e0b04a,#a8701e 62%,#7a4a10);box-shadow:inset 0 -3px 0 #5a3208,inset 0 2px 0 #ffe9a866;transition:transform .06s}
+.upk.down .face{transform:translateY(1px);box-shadow:inset 0 -1px 0 #5a3208,inset 0 2px 0 #ffe9a866}
+.upk svg{width:22px;height:22px;shape-rendering:crispEdges}
+.upk.run .face{animation:rlbr 2.8s ease-in-out infinite}.upk.run svg{animation:updl 1.2s steps(4) infinite}
+@keyframes updl{0%{transform:translateY(-2px)}100%{transform:translateY(2px)}}
+.upnote{position:absolute;z-index:4;left:14px;right:14px;transform:translateY(-100%);background:#f1e4c3;color:#2a1a0e;border-radius:12px;padding:10px 12px 11px;
+  box-shadow:0 0 0 3px #b8662c,0 0 0 5px #6a3412,0 8px 20px #000a;font:14px/1.35 Figtree,system-ui,sans-serif;animation:upin .26s var(--arrive) both}
+.upnote.out{animation:upout .16s var(--leave) both}
+.upnote b{display:block;font:600 14px "Pixelify Sans";color:#5a3410;margin-bottom:4px}
+.upnote .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}.upnote .r span:first-child{color:#2a1a0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.upnote .r span:last-child{color:#7a5a30;white-space:nowrap}
+.upnote .t{color:#7a6446;font-size:13px;margin-top:5px}
+@keyframes upin{from{opacity:0;transform:translateY(calc(-100% + 8px))}to{opacity:1;transform:translateY(-100%)}}
+@keyframes upout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.upk.run .face,.upk.run svg,.upnote,.upnote.out{animation:none}.upk.run .face{box-shadow:inset 0 -3px 0 #5a3208,0 0 10px #ffd36b88}}
 .wowcoin svg{width:32px;height:28px}
 .wowcoin .lv{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font:600 13px "Pixelify Sans";color:#2a1405;background:var(--hot);border-radius:9px;padding:0 7px;box-shadow:0 0 0 2px #3a1a08}
 .wowcoin .n{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#c8509a;color:#fff;font:600 13px "Pixelify Sans";display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #2a0a1a}
@@ -716,7 +734,37 @@ const $=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=
 const BUBBLE='<svg viewBox="0 0 30 26"><path d="M4 2 h22 a3 3 0 0 1 3 3 v11 a3 3 0 0 1 -3 3 h-12 l-6 5 v-5 h-4 a3 3 0 0 1 -3 -3 v-11 a3 3 0 0 1 3 -3 z" fill="#ffd36b" stroke="#140904" stroke-width="2"/><rect x="8" y="8" width="14" height="2" fill="#7a4a1e"/><rect x="8" y="12" width="9" height="2" fill="#7a4a1e"/></svg>';
 const wowCoin=$('div','wowcoin');wowCoin.innerHTML='<span class="ic"></span><span class="lv" hidden></span><span class="n" hidden></span><span class="dot" hidden></span>';app.appendChild(wowCoin);
 wowCoin.addEventListener('click',()=>{knock();openHome()});
-function place(){const r=cv.getBoundingClientRect(),k=r.width/PW;wowCoin.style.left=(r.left+QX*k-33)+'px';wowCoin.style.top=(r.top+QY*k-33)+'px'}
+// sheet 34: Update key. Hold 0.5 s: the laptop runs WowUp hidden; the note says what changed (live at the next reload)
+const UP_ARROW=[".....###.....",".....###.....",".....###.....",".....###.....","..#########..","...#######...","....#####....",".....###.....","......#......",".............","##.........##","##.........##","#############"];
+const upKey={el:null,coinTop:0,p:0,raf:0,t0:0,holding:false,busy:false,note:null,noteT:0,
+  init(){let r='';UP_ARROW.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='#')r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));
+    const k=this.el=$('div','upk');k.innerHTML=`<div class="face"><svg viewBox="0 0 13 13" fill="#3a1e06">${r}</svg></div>`;
+    k.setAttribute('role','button');k.setAttribute('aria-label','Hold to update WoW add-ons');app.appendChild(k);
+    const set=v=>{this.p=v;k.style.setProperty('--p',v)};
+    const tick=()=>{set(Math.min(1,(performance.now()-this.t0)/500));if(this.p>=1)return this.fire(set);this.raf=requestAnimationFrame(tick)};
+    const drain=()=>{cancelAnimationFrame(this.raf);this.holding=false;k.classList.remove('down');const s0=this.p,t=performance.now();
+      const d=()=>{const q=Math.max(0,s0*(1-(performance.now()-t)/160));set(q);if(q>0)this.raf=requestAnimationFrame(d)};d()};
+    k.addEventListener('pointerdown',e=>{if(this.busy)return;e.preventDefault();e.stopPropagation();try{k.setPointerCapture(e.pointerId)}catch(_){}
+      cancelAnimationFrame(this.raf);this.holding=true;k.classList.add('down');this.t0=performance.now()-this.p*500;this.raf=requestAnimationFrame(tick)});
+    for(const n of['pointerup','pointercancel','lostpointercapture'])k.addEventListener(n,()=>{if(this.holding&&this.p<1)drain()});
+    k.addEventListener('contextmenu',e=>e.preventDefault())},
+  async fire(set){this.holding=false;this.busy=true;const k=this.el;k.classList.remove('down');set(0);k.classList.add('run');
+    try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}knock();this.hide();
+    let why='';try{const r=await api('/api/addons',{});if(!r.ok){const j=await r.json().catch(()=>({}));why=j.why||String(r.status)}}catch(e){why='asleep'}
+    if(why&&why!=='busy'){k.classList.remove('run');this.busy=false;this.show(null,why);return}
+    let a=null;for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,2000));
+      try{const r=await api('/api/addons');if(r.ok){a=await r.json();if(!a.running)break}}catch(e){}}
+    k.classList.remove('run');this.busy=false;this.show(a&&!a.running?a.done:null,a&&!a.running?'':'slow')},
+  show(done,why){this.hide();const n=$('div','upnote');
+    n.innerHTML=why?`<b>${why==='slow'?'Still updating':'Couldn’t reach the laptop'}</b><div class="t">${why==='slow'?'It’s taking a while. Try again in a minute.':'Wake it and try again.'}</div>`
+      :done.length?`<b>Updated</b>${done.map(d=>`<div class="r"><span>${esc(d.name)}</span><span>${esc(d.from)} → ${esc(d.to)}</span></div>`).join('')}<div class="t">Live at your next reload.</div>`
+      :'<b>All up to date</b><div class="t">Nothing new.</div>';
+    n.style.top=(this.coinTop-14)+'px';n.addEventListener('click',()=>this.hide());app.appendChild(n);this.note=n;
+    clearTimeout(this.noteT);this.noteT=setTimeout(()=>this.hide(),done&&done.length?9000:5000)},
+  hide(){const n=this.note;if(!n)return;this.note=null;n.classList.add('out');setTimeout(()=>n.remove(),170)}};
+upKey.init();
+function place(){const r=cv.getBoundingClientRect(),k=r.width/PW;wowCoin.style.left=(r.left+QX*k-33)+'px';wowCoin.style.top=(r.top+QY*k-33)+'px';
+  upKey.el.style.left=(r.left+QX*k+47)+'px';upKey.el.style.top=(r.top+QY*k-20)+'px';upKey.coinTop=r.top+QY*k-33}
 function fit(){const k=3;cv.style.width=PW*k+'px';cv.style.height=PH*k+'px';cv.style.left=Math.round((innerWidth-PW*k)/2)+'px';cv.style.top=Math.round((innerHeight-PH*k)/2)+'px';place()}
 fit();addEventListener('resize',fit);
 
@@ -1551,9 +1599,9 @@ function updateBadges(){
   num(wowCoin.querySelector('.n'));spot(wowCoin.querySelector('.dot'));
   if(home.el){num(home.el.querySelector('.bk[data-p="chat"] .n'));spot(home.el.querySelector('.bk[data-p="now"] .dot'))}}
 function setCoin(){
-  wowCoin.classList.toggle('on',chat.on);
-  const ic=wowCoin.querySelector('.ic'),k=book.on?'pal':'wow';
-  if(ic.dataset.k!==k){ic.dataset.k=k;ic.innerHTML=book.on?`<img src="${BI('classicon_paladin')}" alt="">`:BUBBLE}
+  wowCoin.classList.toggle('on',chat.on);upKey.el.classList.toggle('on',chat.on);if(!chat.on)upKey.hide();
+  const ic=wowCoin.querySelector('.ic');
+  if(!ic.dataset.k){ic.dataset.k='horde';ic.innerHTML=`<img src="${BI('inv_bannerpvp_01')}" alt="">`}   // sheet 34 B: the Horde banner
   const lv=wowCoin.querySelector('.lv');lv.hidden=!book.on||!book.level;lv.textContent=book.level||'';
   updateBadges()}
 

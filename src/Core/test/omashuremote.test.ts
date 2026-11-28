@@ -700,3 +700,22 @@ test('chat list (sheet 28 C): rows grouped NEW then QUIET, whispers one row per 
   const { buildLine } = await import('../src/omashu.ts');
   for (const id of ['all', 'w:Hadrik Stone', 'guild', 'party', 'def', 'gen', 'lfg', 'trade']) assert.ok(buildLine({ ...C.replyTo(id, more, {}), text: 'hi' }), id);
 });
+
+test('add-on updates (sheet 34): the Update key starts one pass; the result lists what changed, clean strings only', async () => {
+  const r = await rig();
+  try {
+    r.lap.startWow();
+    const first = await r.as(JOSH).post('/api/addons', {}); assert.equal(first.status, 200, await first.clone().text());
+    assert.equal(r.lap.addonUpdates, 1, 'one pass started on the laptop');
+    assert.equal((await r.as(JOSH).post('/api/addons', {})).status, 409, 'a second press while it runs is turned away');
+    let a = await (await r.as(JOSH).get('/api/addons')).json() as { running: boolean; done: unknown[] };
+    assert.equal(a.running, true);
+    r.lap.addonsRunning = false;
+    r.lap.addonsDone = [{ name: 'auxForever', from: '0.8.1', to: '0.9.0.1' }, { name: '<b>x</b>', from: '1', to: '2' }, { name: 'Odd', from: 3, to: '4' }];
+    a = await (await r.as(JOSH).get('/api/addons')).json() as { running: boolean; done: unknown[] };
+    assert.equal(a.running, false);
+    assert.deepEqual(a.done, [{ name: 'auxForever', from: '0.8.1', to: '0.9.0.1' }], 'markup and non-strings dropped');
+    assert.equal((await r.as(GUEST).post('/api/addons', {})).status, 403, 'a phone without chat cannot update');
+    assert.equal((await r.as(GUEST).get('/api/addons')).status, 403);
+  } finally { await r.done(); }
+});

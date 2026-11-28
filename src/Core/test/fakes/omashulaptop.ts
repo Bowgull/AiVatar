@@ -33,6 +33,9 @@ export interface FakeOpts { key: string; mac: string; me?: string; wakeDelayMs?:
 export class FakeLaptop {
   awake = false;
   swaps = 0;
+  addonUpdates = 0;
+  addonsRunning = false;
+  addonsDone: unknown[] = [];
   /** Awake but the fire is out: no picture, no game, campfire closed. */
   dark = false;
   wakePosts = 0;
@@ -207,6 +210,11 @@ export class FakeLaptop {
       });
       return;
     }
+    if (req.method === 'POST' && url.pathname === '/addons/update') {
+      if (this.addonsRunning) { j(409, { ok: false, why: 'busy' }); return; }
+      this.addonUpdates++; this.addonsRunning = true; j(200, { ok: true }); return;
+    }
+    if (req.method === 'GET' && url.pathname === '/addons') { j(200, { running: this.addonsRunning, asked: null, done: this.addonsDone }); return; }
     if (req.method === 'POST' && url.pathname === '/ah/swap') {
       if (this.game !== 'wow') { j(409, { ok: false, why: 'not-in-wow' }); return; }
       if (!this.ah) { j(409, { ok: false, why: 'no-ah' }); return; }
