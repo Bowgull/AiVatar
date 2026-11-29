@@ -341,6 +341,11 @@ const DANGER_BUZZ_MS = 10 * 60_000;   // the phone buzzes once per zone per 10 m
 
 /** A Polestar quest the phone asks for (sheet 27, "Add to Polestar"): {omq: id}, an id 1..999999, nothing else. */
 export function omqLine(v: unknown): string | null {
+  // {omqdrop: id}: abandon that quest (the phone's Drop card, 2026-11-28); OmaRoute does it in game, never /run
+  if (v && typeof v === 'object' && Object.keys(v).length === 1 && 'omqdrop' in v) {
+    const n = (v as { omqdrop: unknown }).omqdrop;
+    return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 999999 ? `/omq drop ${n}` : null;
+  }
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const o = v as Record<string, unknown>;
   if (Object.keys(o).length !== 1 || typeof o.omq !== 'number' || !Number.isInteger(o.omq) || o.omq < 1 || o.omq > 999999) return null;
@@ -837,7 +842,7 @@ export class OmashuRemote {
     if (p === '/api/send') {
       const ask = await body(req) as SendAsk | null;
       // "Add to Polestar" (sheet 27): /omq <quest id>, typed like any chat line; Couch Mode's allow-list still decides
-      const line = ask && typeof ask === 'object' && 'omq' in ask ? omqLine(ask) : ask ? buildLine(ask) : null;
+      const line = ask && typeof ask === 'object' && ('omq' in ask || 'omqdrop' in ask) ? omqLine(ask) : ask ? buildLine(ask) : null;
       if (!line) { json(res, 400, { ok: false, why: 'refused' }); return; }
       if (this.game !== 'wow') { json(res, 409, { ok: false, why: 'not-in-wow' }); return; }
       const r = await this.laptop.send(line);

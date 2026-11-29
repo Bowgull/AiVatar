@@ -394,6 +394,12 @@ svg.px{shape-rendering:crispEdges}
 .wh .pgo.no{background:#2a1c0e;color:#ff9a7a;box-shadow:inset 0 0 0 2px #b5413a}
 .wh .pgo.busy{filter:brightness(.85)}
 .wh .pgo svg{width:18px;height:18px}
+/* a detour quest in his log he has outgrown (2026-11-28): warm edge = it waits on him; the reward greyed = outgrown */
+.wh .dtc.old{box-shadow:inset 0 0 0 2px #a8701e}
+.wh .dtc.old img.rw{filter:saturate(.2) brightness(.65);box-shadow:0 0 0 2px #000,0 0 0 3px #5a4a30}
+.wh .dtc.old .rwn{color:#8a7b63}
+.wh .dtc .two{display:flex;gap:8px}.wh .dtc .two .pgo{flex:1}
+.wh .pgo.keep{background:#2a1c0e;color:#c8b890;box-shadow:inset 0 -3px 0 #120a04,inset 0 0 0 2px #4a3a26}
 /* a detour's weapon he can't use yet: the skill to learn first, in the page's warm gold (2026-11-28) */
 .wh .dtc .lf{font:600 13px Figtree,system-ui;color:#e6b850;margin-top:2px}
 /* adding an errand: the auction search look (sheet 22) */
@@ -1594,7 +1600,7 @@ const TICK='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 6h
 const PLUS='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 2h2v3h3v2h-3v3h-2v-3h-3v-2h3z" fill="#9a8f78"/></svg>';
 const LENS='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 1h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1zM3 3v3h1v1h3v-1h1v-3h-1v-1h-3v1z" fill="#c8962e"/><path d="M8 8h1v1h1v1h1v1h-1v-1h-1v-1h-1z" fill="#c8962e"/></svg>';
 const STAR='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 1h2v3h3v2h-2v2h1v3h-2v-1h-2v1h-2v-3h1v-2h-2v-2h3z" fill="currentColor"/></svg>';
-const home={el:null,well:null,page:null,ask:null,sent:{},nowSig:''};
+const home={el:null,well:null,page:null,ask:null,sent:{},dropped:{},nowSig:''};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const homePages=()=>book.on?['now','chat','pad','book']:['now','chat','pad'];
 function openHome(){
@@ -1693,6 +1699,11 @@ function drawNow(){
   const sig=nowSig();if(sig===home.nowSig)return;home.nowSig=sig;const top=w.scrollTop;
   let h='';
   for(const d of D)h+=`<div class="danger"><img src="${BI('achievement_pvp_h_01')}" alt=""><div><div class="ti">${esc(d.kind==='attack'?d.text:'Alliance seen nearby')}</div><div class="de">${d.kind==='attack'?'Your zone'+(d.zone?' · '+esc(d.zone):''):esc((d.who?d.who+': ':'')+d.text)}</div></div><div class="ago">${agoHtml(d.at)}</div></div>`;
+  // detour quests he took that his weapon has outgrown: drop or keep (Joshua 2026-11-28: "be prompted to be able to drop that quest")
+  const kept=keptDrops(),gone=(B&&B.drops||[]).filter(d=>!kept.includes(d.id));
+  if(gone.length){h+='<div class="k">Not worth it now <b>you found better</b></div>';
+    for(const d of gone)h+=`<div class="dtc old"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)} · ${d.dps.toFixed(1)} DPS</div><div class="de">Your ${esc(B.weapon.word)} does ${d.mine.toFixed(1)} DPS. Not worth the trip anymore.</div></div></div>
+      <div class="two"><div class="pgo${home.dropped[d.id]?' sent':''}" data-drop="${d.id}">${home.dropped[d.id]?TICK+'Dropped':'Drop quest'}</div><div class="pgo keep" data-keep="${d.id}">Keep</div></div></div>`}
   h+='<div class="k">Errands <b>next time in town</b></div>';
   const T=B&&B.train;
   if(T&&(T.fresh.length||T.ups.length)){const n=T.fresh.length,u=T.ups.length;
@@ -1710,8 +1721,20 @@ function drawNow(){
   w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
   w.querySelectorAll('.it').forEach(e=>e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;saveErrands(a);e.classList.toggle('done',m.done);home.nowSig=nowSig()}));
   w.querySelector('.add').addEventListener('click',openAsk);
-  w.querySelectorAll('.pgo').forEach(g=>g.addEventListener('click',()=>addPolestar(+g.dataset.q,g)));
+  w.querySelectorAll('.pgo[data-q]').forEach(g=>g.addEventListener('click',()=>addPolestar(+g.dataset.q,g)));
+  w.querySelectorAll('.pgo[data-drop]').forEach(g=>g.addEventListener('click',()=>dropQuest(+g.dataset.drop,g)));
+  w.querySelectorAll('.pgo[data-keep]').forEach(g=>g.addEventListener('click',()=>{knock();keepDrop(+g.dataset.keep);home.nowSig='';drawNow()}));
 }
+// Drop: the laptop types /omq drop <quest id>; OmaRoute abandons it in WoW (never /run). Keep: this card stays away.
+const KEEP_KEY=()=>'omashu.keepquests.'+(myName()||'wow');
+function keptDrops(){try{const a=JSON.parse(localStorage.getItem(KEEP_KEY())||'[]');return Array.isArray(a)?a.filter(Number.isInteger):[]}catch(e){return []}}
+function keepDrop(id){try{localStorage.setItem(KEEP_KEY(),JSON.stringify([...new Set([...keptDrops(),id])].slice(-50)))}catch(e){}}
+async function dropQuest(id,el){
+  if(home.dropped[id]||el.classList.contains('busy')||el.classList.contains('no'))return;knock();el.classList.add('busy');
+  const {ok,j}=await api('/api/send',{omqdrop:id});el.classList.remove('busy');
+  if(ok){home.dropped[id]=true;el.classList.add('sent');el.innerHTML=TICK+'Dropped';home.nowSig=nowSig();return}
+  el.classList.add('no');el.textContent=j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';
+  setTimeout(()=>{if(!el.isConnected)return;el.classList.remove('no');el.textContent='Drop quest'},2500)}
 // Add to Polestar: the laptop types /omq <quest id>; Polestar builds its own guide to that quest in a new tab
 async function addPolestar(id,el){
   if(home.sent[id]||el.classList.contains('busy')||el.classList.contains('no'))return;knock();el.classList.add('busy');
