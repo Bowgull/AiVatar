@@ -173,7 +173,9 @@ export const LADDER: Rung[] = [
   { id: 270018, name: 'Hammerbone', icon: 'inv_hammer_15', lvl: 20, dps: 20.44, from: 'Wailing Caverns quest reward' },
   { id: 268484, name: 'Moonsilver Blade', icon: 'inv_sword_25', lvl: 20, dps: 21.03, from: 'Class quest "The Moonsilver Blade" · Polestar guides it', skill: 'Two-Handed Swords', quest: 95126 },
   { id: 267369, name: 'Wolfsbane', icon: 'inv_sword_25', lvl: 25, dps: 25.59, from: 'Kill Old Fire-Eye with the Moonsilver Blade · Silverpine', skill: 'Two-Handed Swords', quest: 95140 },
-  { id: 6687, name: 'Corpsemaker', icon: 'inv_weapon_halbard_01', lvl: 29, dps: 28.95, from: 'Polearm · Razorfen Kraul', skill: 'Polearms' },
+  // (the Forsaken Greataxe, 20.5 at 22, can't be a rung: the Moonsilver Blade before it is better; it is a detour instead)
+  // 2026-11-28 (reports/Undead Ret paladin leveling gear.md): a two-hand axe in Forever's own item table, not a polearm
+  { id: 6687, name: 'Corpsemaker', icon: 'inv_weapon_halbard_01', lvl: 29, dps: 28.95, from: 'Two-hand axe · Razorfen Kraul', skill: 'Two-Handed Axes' },
   { id: 274601, name: 'Harpoon of Command', icon: 'inv_spear_04', lvl: 35, dps: 35.74, from: 'Polearm · The Drowned City', skill: 'Polearms' },
   { id: 7723, name: "Mograine's Might", icon: 'inv_mace_13', lvl: 39, dps: 38.82, from: 'Scarlet Monastery Cathedral' },
   { id: 9413, name: 'The Rockpounder', icon: 'inv_hammer_12', lvl: 44, dps: 42.70, from: 'Uldaman' },
@@ -181,6 +183,29 @@ export const LADDER: Rung[] = [
   { id: 280056, name: 'Flameslash Crescent', icon: 'inv_weapon_halberd_10', lvl: 54, dps: 50.56, from: 'Polearm · Blackmaw Hold', skill: 'Polearms' },
   { id: 279260, name: "Forest Defender's Axe", icon: 'inv_axe_2h_raidhyjalc60_d_01', lvl: 60, dps: 61.52, from: 'Crafted', skill: 'Two-Handed Axes' },
 ];
+
+/** Horde weapon masters on Forever (Warcraft Tavern's weapon trainer guide, reports/Undead Ret paladin leveling gear.md):
+ *  where each skill a Ret paladin wants is taught, its cost in copper, and from which level the phone reminds him (a
+ *  little before the first weapon that needs it; Two-Handed Swords early, so it is levelled before Old Fire-Eye). */
+export const WEAPON_MASTERS: Record<string, { where: string; cost: number; from: number; minLvl?: number; icon: string; for: string }> = {
+  'Two-Handed Swords': { where: 'Archibald, Undercity', cost: 1000, from: 10, icon: 'inv_sword_25', for: 'the Moonsilver Blade and Wolfsbane' },
+  'Two-Handed Axes': { where: 'Sayoc, Orgrimmar', cost: 1000, from: 12, icon: 'inv_axe_04', for: 'the Axe of Orgrimmar and Corpsemaker' },
+  'Polearms': { where: 'Archibald, Undercity', cost: 10000, from: 32, minLvl: 20, icon: 'inv_spear_04', for: 'the Harpoon of Command at 35' },
+};
+/** Errands for the next town trip: each weapon skill he doesn't have yet, once due and while a weapon that needs it would
+ *  still be an upgrade; plate armor at 40 (his class trainer) until he wears it. */
+export interface Learn { skill: string; where: string; cost: number; icon: string; why: string }
+export function learnErrands(level: number, skills: Record<string, number>, myDps: number, spells: Set<string>): Learn[] {
+  const out: Learn[] = [];
+  for (const [skill, m] of Object.entries(WEAPON_MASTERS)) {
+    if (skills[skill] !== undefined || level < m.from || level < (m.minLvl ?? 0)) continue;
+    if (!LADDER.some(r => r.skill === skill && r.dps > myDps + 0.5)) continue;
+    out.push({ skill, where: m.where, cost: m.cost, icon: m.icon, why: 'For ' + m.for });
+  }
+  if (level >= 40 && level < 43 && skills['Plate Mail'] === undefined && !spells.has('Plate Mail'))
+    out.push({ skill: 'Plate Mail', where: 'your paladin trainer', cost: 0, icon: 'inv_chest_plate01', why: 'Every armor upgrade from 40 is plate' });
+  return out;
+}
 
 /** Forsaken paladin class quests (Polestar's Horde guides "Tyr's Watch and Redemption" and "Moonsilver Blade and
  *  Wolfsbane", quest ids from its quest data, 2026-11-27). Each reads as done by the spell it gives, the last quest of its
@@ -252,15 +277,15 @@ export const BANDAGE: Ware[] = [
  *  the quest's level, min = the lowest level that can take it. dps for a two-hander reward, stats for armor, xp for a
  *  quest worth only its XP. Icons: the reward's own where known, else a stand-in of the same kind. The Lumina chain
  *  (95126, 95140) is left out on purpose: Polestar's class guide does it. */
-export interface DetourQuest { id: number; name: string; lvl: number; min: number; zone: string; giver: string; reward: string; icon: string; note: string; dps?: number; stats?: string; xp?: number }
+export interface DetourQuest { id: number; name: string; lvl: number; min: number; zone: string; giver: string; reward: string; icon: string; note: string; dps?: number; stats?: string; xp?: number; skill?: string }
 export const DETOURS: DetourQuest[] = [
   // 1-30
-  { id: 99156, name: 'Rear Guard Patrol', lvl: 13, min: 6, zone: 'Tirisfal Glades', giver: 'Deathguard Linnea, Deathknell', reward: "Riptear's Cleaver", dps: 8.9, icon: 'inv_axe_10', note: "Polestar's route stops one quest short. It also opens the Forsaken Greataxe at 15." },
-  { id: 99, name: "Arugal's Folly", lvl: 15, min: 9, zone: 'Silverpine Forest', giver: 'Dalar Dawnweaver', reward: 'Logsplitter', dps: 10.8, icon: 'inv_axe_10', note: "After Arugal's Folly (424), same giver as the route's 423." },
-  { id: 5730, name: 'Hidden Enemies', lvl: 16, min: 9, zone: 'Orgrimmar', giver: 'Neeru Fireblade', reward: 'Axe of Orgrimmar', dps: 16.1, icon: 'inv_axe_04', note: 'Runs through Ragefire Chasm.' },
+  { id: 99156, name: 'Rear Guard Patrol', lvl: 13, min: 6, zone: 'Tirisfal Glades', giver: 'Deathguard Linnea, Deathknell', reward: "Riptear's Cleaver", dps: 8.9, icon: 'inv_axe_10', note: "Polestar's route stops one quest short. It also opens the Forsaken Greataxe at 15.", skill: 'Two-Handed Axes' },
+  { id: 99, name: "Arugal's Folly", lvl: 15, min: 9, zone: 'Silverpine Forest', giver: 'Dalar Dawnweaver', reward: 'Logsplitter', dps: 10.8, icon: 'inv_axe_10', note: "After Arugal's Folly (424), same giver as the route's 423.", skill: 'Two-Handed Axes' },
+  { id: 5730, name: 'Hidden Enemies', lvl: 16, min: 9, zone: 'Orgrimmar', giver: 'Neeru Fireblade', reward: 'Axe of Orgrimmar', dps: 16.1, icon: 'inv_axe_04', note: 'Runs through Ragefire Chasm.', skill: 'Two-Handed Axes' },
   { id: 5725, name: 'The Power to Destroy...', lvl: 16, min: 9, zone: 'Undercity', giver: 'Varimathras', reward: 'Gargoyle Leggings', stats: 'mail legs', icon: 'inv_chest_chain_05', note: 'Same Ragefire Chasm run. 2950 XP.' },
-  { id: 92422, name: "The Wrath of Rath'mael", lvl: 22, min: 15, zone: 'Tirisfal Glades', giver: 'Deathguard Kristof', reward: 'Forsaken Greataxe', dps: 20.5, icon: 'inv_axe_10', note: 'Runs through the Ruins of Lordaeron.' },
-  { id: 914, name: 'Leaders of the Fang', lvl: 22, min: 10, zone: 'Thunder Bluff', giver: 'Nara Wildmane', reward: 'Hammerbone', dps: 20.4, icon: 'inv_hammer_15', note: 'Runs through Wailing Caverns, where the route already sends you.' },
+  { id: 92422, name: "The Wrath of Rath'mael", lvl: 22, min: 15, zone: 'Tirisfal Glades', giver: 'Deathguard Kristof', reward: 'Forsaken Greataxe', dps: 20.5, icon: 'inv_axe_10', note: 'Runs through the Ruins of Lordaeron.', skill: 'Two-Handed Axes' },
+  { id: 914, name: 'Leaders of the Fang', lvl: 22, min: 10, zone: 'Thunder Bluff', giver: 'Nara Wildmane', reward: 'Hammerbone', dps: 20.4, icon: 'inv_hammer_15', note: 'Runs through Wailing Caverns, where the route already sends you.', skill: 'Two-Handed Maces' },
   { id: 95216, name: 'The New Plague', lvl: 22, min: 15, zone: 'Undercity', giver: 'Theodore Griffs', reward: '5450 XP', xp: 5450, icon: 'inv_misc_book_09', note: "Finishes the route's A Recipe For Death, in the Ruins of Lordaeron." },
   { id: 442, name: 'Assault on Fenris Isle', lvl: 24, min: 10, zone: 'Silverpine Forest', giver: 'High Executor Hadrec', reward: 'Gnollhide Pants', stats: 'Str 6 Sta 4', icon: 'inv_chest_chain_05', note: 'The Rot Hide chain comes first: four short quests.' },
   { id: 1013, name: 'The Book of Ur', lvl: 26, min: 16, zone: 'Undercity', giver: "Keeper Bel'dugur", reward: '5600 XP', xp: 5600, icon: 'inv_misc_book_09', note: 'Shadowfang Keep, which the route already runs.' },
@@ -268,25 +293,25 @@ export const DETOURS: DetourQuest[] = [
   { id: 6571, name: 'Warsong Supplies', lvl: 27, min: 22, zone: 'Ashenvale', giver: 'Locke Okarr', reward: 'Warsong Gauntlets', stats: 'Str 10 Sta 3', icon: 'inv_chest_chain_05', note: 'Best hands before 30. Nothing to do first.' },
   { id: 1089, name: 'The Den', lvl: 29, min: 20, zone: 'Stonetalon Mountains', giver: 'Braelyn Firehand', reward: 'Juggernaut Leggings', stats: 'Str 10', icon: 'inv_chest_chain_05', note: "After 1088, same giver as the route's 1087." },
   // 30-60
-  { id: 98823, name: 'Earthen Echo', lvl: 31, min: 24, zone: 'Thunder Bluff', giver: 'Bashana Runetotem', reward: 'Heavehammer', dps: 27.7, icon: 'inv_hammer_15', note: 'Starts from an item in the Excavation Site.' },
+  { id: 98823, name: 'Earthen Echo', lvl: 31, min: 24, zone: 'Thunder Bluff', giver: 'Bashana Runetotem', reward: 'Heavehammer', dps: 27.7, icon: 'inv_hammer_15', note: 'Starts from an item in the Excavation Site.', skill: 'Two-Handed Maces' },
   { id: 79242, name: 'No Honor Among Thieves', lvl: 40, min: 30, zone: 'Stranglethorn Vale', giver: 'Tokal', reward: "Soldier's Visor", stats: 'plate head Str 14 Sta 10', icon: 'inv_chest_plate01', note: "A short chain in the route's zone." },
-  { id: 1383, name: 'Nothing But The Truth', lvl: 42, min: 37, zone: 'Duskwood', giver: 'Apothecary Faustin', reward: 'Cragwood Maul', dps: 37.1, icon: 'inv_hammer_15', note: "Finishes the route's 1372. Items from Swamp of Sorrows and Desolace." },
-  { id: 93128, name: 'Khan Jehn', lvl: 42, min: 35, zone: "Shen'dralas", giver: 'Nerlokh', reward: 'Abandoned Ferocity', dps: 37.2, icon: 'inv_axe_10', note: "The Gelkis chain (14 quests). Or Magram's from Orgrul, not both." },
-  { id: 94968, name: 'Eye of Mugg', lvl: 45, min: 40, zone: 'Riverglades', giver: "Krom'rosh", reward: 'Bigger Rock on Bigger Stick', dps: 41.2, icon: 'inv_hammer_15', note: "Krol'dok Stronghold. 11500 XP." },
-  { id: 95433, name: 'Death to the Executioner', lvl: 46, min: 36, zone: 'Riverglades', giver: "Crag'rog", reward: 'Thud Hammer', dps: 35.6, icon: 'inv_hammer_15', note: "Polestar's route stops one quest short. One elite to kill." },
+  { id: 1383, name: 'Nothing But The Truth', lvl: 42, min: 37, zone: 'Duskwood', giver: 'Apothecary Faustin', reward: 'Cragwood Maul', dps: 37.1, icon: 'inv_hammer_15', note: "Finishes the route's 1372. Items from Swamp of Sorrows and Desolace.", skill: 'Two-Handed Maces' },
+  { id: 93128, name: 'Khan Jehn', lvl: 42, min: 35, zone: "Shen'dralas", giver: 'Nerlokh', reward: 'Abandoned Ferocity', dps: 37.2, icon: 'inv_axe_10', note: "The Gelkis chain (14 quests). Or Magram's from Orgrul, not both.", skill: 'Two-Handed Axes' },
+  { id: 94968, name: 'Eye of Mugg', lvl: 45, min: 40, zone: 'Riverglades', giver: "Krom'rosh", reward: 'Bigger Rock on Bigger Stick', dps: 41.2, icon: 'inv_hammer_15', note: "Krol'dok Stronghold. 11500 XP.", skill: 'Two-Handed Maces' },
+  { id: 95433, name: 'Death to the Executioner', lvl: 46, min: 36, zone: 'Riverglades', giver: "Crag'rog", reward: 'Thud Hammer', dps: 35.6, icon: 'inv_hammer_15', note: "Polestar's route stops one quest short. One elite to kill.", skill: 'Two-Handed Maces' },
   { id: 793, name: 'Broken Alliances', lvl: 50, min: 40, zone: 'Badlands', giver: 'Gorn', reward: 'Warforged Chestplate', stats: 'plate chest Str 24', icon: 'inv_chest_plate01', note: 'Same trip as the Blackrock Depths quests.' },
   { id: 7862, name: 'Job Opening: Guard Captain of Revantusk Village', lvl: 51, min: 46, zone: 'The Hinterlands', giver: 'the board at Revantusk', reward: 'Rune of the Guard Captain', stats: 'trinket, hit and AP', icon: 'inv_misc_book_09', note: '80 Vilebranch kills, in the zone the route takes you at 49.' },
   { id: 91685, name: 'Ley of the Land', lvl: 54, min: 45, zone: 'Azshara', giver: 'Izvi Gildfizz', reward: "Honor Guard's Plate", stats: 'plate chest Str 18 Sta 9', icon: 'inv_chest_plate01', note: "Finishes the route's Blue Gold." },
-  { id: 4134, name: 'Lost Thunderbrew Recipe', lvl: 55, min: 50, zone: 'Badlands', giver: 'Shadowmage Vivian Lagrave', reward: 'Limb Cleaver', dps: 42.7, icon: 'inv_axe_10', note: 'Blackrock Depths. 11300 XP.' },
+  { id: 4134, name: 'Lost Thunderbrew Recipe', lvl: 55, min: 50, zone: 'Badlands', giver: 'Shadowmage Vivian Lagrave', reward: 'Limb Cleaver', dps: 42.7, icon: 'inv_axe_10', note: 'Blackrock Depths. 11300 XP.', skill: 'Two-Handed Axes' },
   { id: 86814, name: 'Blackmaw Counter-Offensive', lvl: 55, min: 47, zone: 'Felwood', giver: 'Gorn One Eye', reward: "Cliff Walker's Cinch", stats: 'plate waist Str 17 Sta 9', icon: 'inv_chest_plate01', note: 'Kill Prince Halanox, in the zone the route takes you at 53.' },
-  { id: 7877, name: "The Treasure of the Shen'dralar", lvl: 60, min: 56, zone: 'Dire Maul', giver: "Shen'dralar Ancient", reward: 'Bonecrusher', dps: 53.8, icon: 'inv_hammer_15', note: 'Dire Maul.' },
-  { id: 5466, name: 'The Lich, Ras Frostwhisper', lvl: 60, min: 57, zone: 'Western Plaguelands', giver: 'Magistrate Marduke', reward: 'Warblade of Caer Darrow', dps: 57.4, icon: 'inv_sword_25', note: 'A Scholomance chain.' },
+  { id: 7877, name: "The Treasure of the Shen'dralar", lvl: 60, min: 56, zone: 'Dire Maul', giver: "Shen'dralar Ancient", reward: 'Bonecrusher', dps: 53.8, icon: 'inv_hammer_15', note: 'Dire Maul.', skill: 'Two-Handed Maces' },
+  { id: 5466, name: 'The Lich, Ras Frostwhisper', lvl: 60, min: 57, zone: 'Western Plaguelands', giver: 'Magistrate Marduke', reward: 'Warblade of Caer Darrow', dps: 57.4, icon: 'inv_sword_25', note: 'A Scholomance chain.', skill: 'Two-Handed Swords' },
 ];
 /** The Now page's detours for this level (sheet 27): of the two-handers that beat what he holds and are within reach
  *  (he can take it within 3 levels, it is at most 10 levels off), the nearest and the biggest; only when that makes
  *  fewer than two, the nearest armor or XP quest he can take now. Never a quest done or outgrown (2 levels past it). */
-export interface Detour extends DetourQuest { /** times his weapon's DPS (two-handers, when his DPS is known) */ gain?: number; /** in his zone now */ here: boolean }
-export function detours(level: number, myDps: number, done: Set<number>, zone: string): Detour[] {
+export interface Detour extends DetourQuest { /** times his weapon's DPS (two-handers, when his DPS is known) */ gain?: number; /** in his zone now */ here: boolean; /** the weapon skill to learn first, and where (2026-11-28) */ learn?: string }
+export function detours(level: number, myDps: number, done: Set<number>, zone: string, skills: Record<string, number> = {}): Detour[] {
   const open = DETOURS.filter(d => !done.has(d.id) && d.lvl + 2 >= level);
   const weapons = open.filter(d => d.dps && d.min <= level + 3 && d.lvl <= level + 10 && d.dps > myDps + 0.5).sort((a, b) => a.lvl - b.lvl || a.id - b.id);
   const pick: DetourQuest[] = [];
@@ -294,7 +319,12 @@ export function detours(level: number, myDps: number, done: Set<number>, zone: s
   const big = [...weapons].sort((a, b) => b.dps! - a.dps! || a.lvl - b.lvl)[0];
   if (big && !pick.includes(big)) pick.push(big);
   for (const d of open.filter(d => !d.dps && d.min <= level).sort((a, b) => a.lvl - b.lvl)) { if (pick.length >= 2) break; pick.push(d); }
-  return pick.map(d => ({ ...d, ...(d.dps && myDps > 0 ? { gain: Math.round(d.dps / myDps * 10) / 10 } : {}), here: !!zone && d.zone === zone }));
+  const learn = (d: DetourQuest) => {
+    if (!d.skill || skills[d.skill] !== undefined || !Object.keys(skills).length) return {};   // no skills read yet: say nothing
+    const m = WEAPON_MASTERS[d.skill];
+    return { learn: `Learn ${d.skill} first${m ? ` (${m.where.replace(/^.*, /, '')})` : ''}` };
+  };
+  return pick.map(d => ({ ...d, ...(d.dps && myDps > 0 ? { gain: Math.round(d.dps / myDps * 10) / 10 } : {}), here: !!zone && d.zone === zone, ...learn(d) }));
 }
 /** The two profession switches (DECISIONS 2026-11-27), as errands once due, until the new one is learned. */
 export interface Swap { lvl: number; from: string; to: string; icon: string }
@@ -349,7 +379,7 @@ export interface BookView {
   road: RoadPoint[]; off: OffPath[];
   bracket: string;
   /** The WoW home's Now page (sheet 27): quests worth a detour, the two profession switches once due, bag counts. */
-  detours: Detour[]; swaps: Swap[]; bags: Record<string, number>;
+  detours: Detour[]; swaps: Swap[]; bags: Record<string, number>; /** weapon skills and plate to learn next time in town */ learn: Learn[];
   /** What he holds: its DPS (0 = unknown) and a plain word for it ("mace"). */
   weapon: { dps: number; word: string };
   /** Cheap Upgrades (sheet 17): its mode (rich = biggest in budget), budget in copper, and its list from the last scan.
@@ -541,7 +571,8 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
 
   // the WoW home's Now page (sheet 27)
   const doneIds = new Set<number>([...doneSet].map(Number).filter(Number.isInteger));
-  const dets = detours(level, myDps, doneIds, typeof s.zone === 'string' ? s.zone : '');
+  const dets = detours(level, myDps, doneIds, typeof s.zone === 'string' ? s.zone : '', skills);
+  const learn = learnErrands(level, skills, myDps, known);
   const sw = swaps(level, skills);
 
   // the spec: the tree with the most points
@@ -558,7 +589,7 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
     spec: spec && spec[1] > 0 ? spec[0] : '', zone: typeof s.zone === 'string' ? s.zone : '', at: num(s.at), money: Math.max(0, Math.floor(num(s.money))),
     cards, restock, fine: fine.length ? `All stocked: ${fine.join(', ')}.` : '',
     ranks, next: nt?.name ?? nextTalent(ranks, level + 1)?.name ?? null, ...(({ road: r, off }) => ({ road: r, off }))(road(ranks)),
-    detours: dets, swaps: sw, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
+    detours: dets, swaps: sw, learn, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
     cu: {
       rich: s.cu?.rich === true, max: num(s.cu?.max) > 0 ? num(s.cu?.max) : null,
       list: cuRows.filter(u => Number.isInteger(u.id) && num(u.id) > 0 && typeof u.name === 'string').slice(0, 10)

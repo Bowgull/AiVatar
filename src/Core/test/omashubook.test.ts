@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { makeBook, nextTalent, road, coin, rotation, detours, swaps, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
+import { makeBook, nextTalent, road, coin, rotation, detours, swaps, learnErrands, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
 
 // the Horde book (2026-11-27): Icy Veins' order at 23, holding the Moonsilver Blade, the Bandarion and Redemption chains done
 const at23 = { Deflection: 5, 'Sanctified Judgement': 3, 'Improved Judgement': 2, 'Seal of Command': 1, 'Pursuit of Justice': 2, Conviction: 1 };   // the path through level 23
@@ -92,10 +92,12 @@ test('weapon: the best open rung that beats what you hold; the Moonsilver Blade 
 });
 
 test('weapon skill: three levels before the rung that needs it', () => {
-  assert.ok(!makeBook(base({ level: 25 }))!.cards.some(c => /Polearms/.test(c.t)));
+  // 2026-11-28: Corpsemaker (29) is a two-hand axe, so 26 asks for axes; polearms wait for the Harpoon (35) at 32
+  assert.ok(!makeBook(base({ level: 25 }))!.cards.some(c => /Two-Handed Axes/.test(c.t)));
   const b = makeBook(base({ level: 26, talents: {} }))!;
-  assert.ok(b.cards.some(c => c.t === 'Learn Polearms soon'));
-  assert.ok(!makeBook(base({ level: 26, skills: { Polearms: 1 } }))!.cards.some(c => /Polearms/.test(c.t)));
+  assert.ok(b.cards.some(c => c.t === 'Learn Two-Handed Axes soon'), JSON.stringify(b.cards));
+  assert.ok(!makeBook(base({ level: 26, skills: { 'Two-Handed Axes': 1 } }))!.cards.some(c => /Two-Handed Axes/.test(c.t)));
+  assert.ok(makeBook(base({ level: 32, talents: {}, skills: { 'Two-Handed Axes': 1, 'Two-Handed Swords': 1 }, weapon: { id: 6687, dps: 28.95, sub: 1 } }))!.cards.some(c => c.t === 'Learn Polearms soon'));
   assert.ok(!makeBook(base({ level: 13 }))!.cards.some(c => /Two-Handed Axes/.test(c.t)), 'no nag for an axe weaker than what he holds');
 });
 
@@ -277,4 +279,30 @@ test('detours and profession switches reach the book', () => {
   assert.deepEqual(swaps(60, { Engineering: 1, Alchemy: 1 }), [], 'gone once learned');
   assert.deepEqual(swaps(49, {}), []);
   assert.deepEqual(makeBook(base({ bags: { 858: 3 } }))!.bags, { 858: 3 }, 'bag counts for his own errands');
+});
+
+// 2026-11-28 (reports/Undead Ret paladin leveling gear.md, Joshua: "Do all of it")
+test('ladder: Corpsemaker is a two-hand axe (not a polearm); the Greataxe is a detour with its skill', () => {
+  assert.equal(LADDER.find(r => r.name === 'Corpsemaker')!.skill, 'Two-Handed Axes');
+  assert.equal(DETOURS.find(d => d.reward === 'Forsaken Greataxe')!.skill, 'Two-Handed Axes');
+});
+test('learn errands: each missing weapon skill once due, with trainer and cost; none once learned or outgrown', () => {
+  const sk = { Maces: 1, 'Two-Handed Maces': 1 };
+  const at10 = learnErrands(10, sk, 7.2, new Set());
+  assert.deepEqual(at10.map(l => l.skill), ['Two-Handed Swords'], 'swords from 10 (before Old Fire-Eye)');
+  assert.match(at10[0].where, /Archibald/); assert.equal(at10[0].cost, 1000);
+  assert.deepEqual(learnErrands(12, sk, 7.2, new Set()).map(l => l.skill), ['Two-Handed Swords', 'Two-Handed Axes'], 'axes from 12');
+  assert.deepEqual(learnErrands(12, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1 }, 7.2, new Set()).map(l => l.skill), [], 'learned: gone');
+  assert.ok(!learnErrands(33, sk, 70, new Set()).length, 'nothing that needs it would be an upgrade: no errand');
+  assert.ok(learnErrands(32, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1 }, 30, new Set()).some(l => l.skill === 'Polearms'), 'polearms from 32, for the Harpoon');
+  assert.ok(learnErrands(40, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1, Polearms: 1 }, 30, new Set()).some(l => l.skill === 'Plate Mail'), 'plate at 40');
+  assert.ok(!learnErrands(40, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1, Polearms: 1, 'Plate Mail': 1 }, 30, new Set()).some(l => l.skill === 'Plate Mail'), 'plate learned: gone');
+});
+test('detours: a weapon he cannot use yet says which skill to learn first, and where', () => {
+  const d = detours(13, 7.2, new Set(), 'Tirisfal Glades', { Maces: 1, 'Two-Handed Maces': 1 });
+  const axe = d.find(x => x.skill === 'Two-Handed Axes');
+  assert.equal(axe?.learn, 'Learn Two-Handed Axes first (Orgrimmar)', JSON.stringify(axe));
+  const known = detours(13, 7.2, new Set(), 'Tirisfal Glades', { 'Two-Handed Axes': 1 });
+  assert.ok(known.every(x => !x.learn), 'skill known: no line');
+  assert.ok(detours(13, 7.2, new Set(), '', {}).every(x => !x.learn), 'skills not read yet: no line');
 });

@@ -394,6 +394,8 @@ svg.px{shape-rendering:crispEdges}
 .wh .pgo.no{background:#2a1c0e;color:#ff9a7a;box-shadow:inset 0 0 0 2px #b5413a}
 .wh .pgo.busy{filter:brightness(.85)}
 .wh .pgo svg{width:18px;height:18px}
+/* a detour's weapon he can't use yet: the skill to learn first, in the page's warm gold (2026-11-28) */
+.wh .dtc .lf{font:600 13px Figtree,system-ui;color:#e6b850;margin-top:2px}
 /* adding an errand: the auction search look (sheet 22) */
 .wh .askdim{position:absolute;inset:0;border-radius:30px;z-index:4;background:#0006;animation:whdi .3s var(--arrive)}
 .wh .ask{position:absolute;left:0;right:0;bottom:0;top:194px;background:#0d0906;border-radius:22px;box-shadow:0 0 0 6px #b8662c,0 0 0 9px #6a3412;padding:12px;animation:whup .3s var(--arrive);z-index:5;overflow:auto;scrollbar-width:none;color:#f0e2bf}
@@ -1680,7 +1682,9 @@ function dropTicked(){const a=errands();if(a.some(x=>x.done))saveErrands(a.filte
 function qty(m){const B=book.data,have=B&&B.bags?B.bags[m.id]||0:null;return have==null||!m.id?'×'+m.c:`${have}/${m.c}`}
 function detourWhere(d,B){
   const parts=[d.here?`${d.giver} · in your zone now`:`${d.zone}, ${d.giver}`,d.note.replace(/\.$/,'')];
-  if(B&&B.level<d.min)parts.push('from '+d.min);
+  // 2026-11-28 (Joshua: "is it showing me these quests before I'm ready?"): a quest more than 2 levels above him says
+  // when he's ready for it first (he may pick it up from d.min, but it's built for its own level)
+  if(B&&B.level<d.lvl-2)parts.unshift('Ready at '+(d.lvl-2));
   return parts.join(' · ')}
 // what the Now page shows, so a poll redraws it only when something on it changed (a redraw under a finger loses taps)
 function nowSig(){const B=book.data;return JSON.stringify([chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name],errands(),home.sent])}
@@ -1694,11 +1698,13 @@ function drawNow(){
   if(T&&(T.fresh.length||T.ups.length)){const n=T.fresh.length,u=T.ups.length;
     h+=`<div class="er"><div class="top"><div><div class="ti">Train at your paladin trainer</div><div class="de">${[n?n+' new':'',u?u+(u>1?' ranks up':' rank up'):''].filter(Boolean).join(' · ')}</div></div><div class="cost">${moneyHtml(T.cost)}</div></div>
     <div class="spells">${[...T.fresh,...T.ups].slice(0,8).map(s=>`<img src="${BI(s.icon)}" alt="">`).join('')}</div></div>`}
+  // weapon skills and plate to learn (2026-11-28, reports/Undead Ret paladin leveling gear.md): the same row as the swaps
+  for(const l of (B&&B.learn)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(l.icon)}" alt=""><div><div class="ti">Learn ${esc(l.skill)}</div><div class="de">${esc(l.where)} · ${esc(l.why)}</div></div>${l.cost?`<div class="cost">${moneyHtml(l.cost)}</div>`:''}</div></div>`;
   for(const s of (B&&B.swaps)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(s.icon)}" alt=""><div><div class="ti">Unlearn ${esc(s.from)}, learn ${esc(s.to)}</div><div class="de">You've reached ${s.lvl}</div></div></div></div>`;
   h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${esc(m.n)}</div><span class="q">${qty(m)}</span><span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
   const dets=(B&&B.detours)||[];
   if(dets.length){h+=`<div class="k" style="margin-top:14px">Worth a detour <b>${dets.every(d=>d.dps)?'for your weapon':'near your level'}</b></div>`;
-    for(const d of dets)h+=`<div class="dtc"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)}${d.dps?' · '+d.dps.toFixed(1)+' DPS':d.stats?' · '+esc(d.stats):''}</div><div class="de">${esc(detourWhere(d,B))}</div></div>${d.gain?`<div class="gain">×${d.gain.toFixed(1)}<small>vs your ${esc(B.weapon.word)}</small></div>`:''}</div>
+    for(const d of dets)h+=`<div class="dtc"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)}${d.dps?' · '+d.dps.toFixed(1)+' DPS':d.stats?' · '+esc(d.stats):''}</div>${d.learn?`<div class="lf">${esc(d.learn)}</div>`:''}<div class="de">${esc(detourWhere(d,B))}</div></div>${d.gain?`<div class="gain">×${d.gain.toFixed(1)}<small>vs your ${esc(B.weapon.word)}</small></div>`:''}</div>
       <div class="pgo${home.sent[d.id]?' sent':''}" data-q="${d.id}">${home.sent[d.id]?TICK+'Sent to Polestar':STAR+'Add to Polestar'}</div></div>`}
   w.innerHTML=h;w.scrollTop=top;
   w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
