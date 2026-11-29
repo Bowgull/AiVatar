@@ -17,7 +17,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseChatLine, parseGuildLine, tooltipLines, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
 import { writeFileAtomic } from './atomic.ts';
-import { makeBook, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
+import { makeBook, spike, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
 
 export const REMOTE_PORT = 47880;
 const ASSETS = path.join(import.meta.dirname, '..', 'assets', 'omashu');
@@ -511,7 +511,12 @@ export class OmashuRemote {
       this.bookAskedAt = this.now();
       const bk = await this.laptop.book(PRICE_IDS);
       if (bk) {
-        const book = makeBook(bk.book, bk.prices);
+        // sell now (2026-11-28): Improved Forever's price days for what is in his bags, and the names of the spiking ones
+        const bagIds = Object.keys((bk.book as { bags?: Record<string, unknown> } | null)?.bags ?? {}).filter(k => /^\d{1,7}$/.test(k)).slice(0, 60).map(Number);
+        const hist = bagIds.length ? await this.laptop.ahPrices(bagIds) : null;
+        const names: Record<string, string> = {};
+        for (const [id, days] of Object.entries(hist?.items ?? {})) if (spike(days)) { const t = await this.wowhead.byId('item', +id); if (t) names[id] = t.name; }
+        const book = makeBook(bk.book, bk.prices, hist?.items ?? {}, names);
         // Cheap Upgrades' items: their icon, quality and level from Wowhead (cached), for the Upgrades tab
         for (const u of book?.cu.list ?? []) {
           const t = await this.wowhead.byId('item', u.id);
@@ -681,7 +686,9 @@ export class OmashuRemote {
     if (req.method === 'GET' && itemPic) {
       if (!phone.chat) { res.writeHead(403).end(); return; }
       const id = Number(itemPic);
-      if (!this.items?.items.some(x => x[3] === id)) { res.writeHead(404).end(); return; }
+      // the auction list's items, or an item on a profession nudge or its guide (2026-11-28)
+      const onNudge = this.book?.nudges.some(n => n.item === id || n.guide.items?.some(i => i.id === id));
+      if (!this.items?.items.some(x => x[3] === id) && !onNudge) { res.writeHead(404).end(); return; }
       let name = this.itemIcons.get(id);
       if (name === undefined) { const t = await this.wowhead.byId('item', id); name = t?.icon ?? null; this.itemIcons.set(id, name); if (this.itemIcons.size > 2000) this.itemIcons.delete(this.itemIcons.keys().next().value!); }
       const img = name ? await this.iconFromWowhead(name) : null;

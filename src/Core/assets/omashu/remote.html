@@ -423,6 +423,31 @@ svg.px{shape-rendering:crispEdges}
 .wh .ahdr{font:12px "Pixelify Sans";color:#8a7b63;letter-spacing:.6px;margin:12px 2px 0}
 .wh .ask .pgo{margin-top:12px}
 .wh .ask .pgo.off{opacity:.45}
+/* professions and gold (2026-11-28): the errand row, tappable; a warm edge when it waits on him (a rank wall), green coin for a sale */
+.wh .er.nu{cursor:pointer;transition:filter .12s}.wh .er.nu:active{filter:brightness(.85)}
+.wh .er.nu.hot{box-shadow:inset 0 0 0 2px #a8701e}
+.wh .er.nu .top>div:nth-child(2){flex:1;min-width:0}
+.wh .er.nu .cost{display:flex;align-items:center;gap:7px}
+.wh .er.nu .cost.gain{color:#2fdc3a}
+.wh .er.nu .chev{font:600 16px "Pixelify Sans";color:#8a6a3a}
+/* its guide: the add-errand sheet's look */
+.wh .gd h4{font:600 18px "Pixelify Sans";color:var(--hot);margin:2px 2px 3px;letter-spacing:.3px}
+.wh .gd .lead{font:14px/1.4 Figtree,system-ui;color:#e6d6b0;margin:0 2px}
+.wh .gd .nd{display:flex;align-items:center;gap:8px;font:600 13px Figtree,system-ui;color:#c8b890;margin:6px 2px 0}
+.wh .gd .nd i{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 2px #6a4a2a;background:#120a05;display:grid;place-items:center;flex:none}
+.wh .gd .nd i svg{width:12px;height:12px}
+.wh .gd .nd.no{color:#ff9a7a}.wh .gd .nd.no i{box-shadow:inset 0 0 0 2px #b5413a}
+.wh .gd .asg{cursor:default}
+.wh .gd .asg .pin{width:32px;height:32px;border-radius:6px;background:#2a1a0e;box-shadow:0 0 0 2px #000;display:grid;place-items:center;flex:none}
+.wh .gd .asg .pin svg{width:18px;height:18px}
+.wh .gd .asg .ti small{display:block;font:12px Figtree,system-ui;color:#8a7b63;white-space:normal}
+.wh .gd .asg .xy{font:600 14px "Pixelify Sans";color:#e6b850;flex:none;text-align:right}
+.wh .gd .asg .xy small{display:block;font:11px Figtree,system-ui;color:#8a7b63}
+.wh .gd .asg.on{box-shadow:inset 0 0 0 2px #ffd36b88}
+.wh .gd .note{font:12px/1.4 Figtree,system-ui;color:#a8987a;margin:10px 2px 0}
+.wh .gd .chart{margin:6px 0 2px;height:84px;border-radius:10px;background:#0a0503;box-shadow:inset 0 0 0 2px #2a1a0e;position:relative}
+.wh .gd .chart svg{position:absolute;left:10px;right:10px;top:8px;bottom:18px;width:calc(100% - 20px);height:calc(100% - 26px)}
+.wh .gd .chart .ax{position:absolute;left:10px;right:10px;bottom:3px;display:flex;justify-content:space-between;font:10px Figtree,system-ui,sans-serif;color:#6a5a40}
 .mg{color:#ffd700}.ms{color:#c7c7cf}.mc{color:#e08a4a}
 /* Chat (sheet 28 C) */
 .wh .cwrap{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -1693,7 +1718,7 @@ function detourWhere(d,B){
   if(B&&B.level<d.lvl-2)parts.unshift('Ready at '+(d.lvl-2));
   return parts.join(' · ')}
 // what the Now page shows, so a poll redraws it only when something on it changed (a redraw under a finger loses taps)
-function nowSig(){const B=book.data;return JSON.stringify([chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name],errands(),home.sent])}
+function nowSig(){const B=book.data;return JSON.stringify([chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name,(B.nudges||[]).map(n=>n.t+n.d)],errands(),home.sent])}
 function drawNow(){
   if(!home.el||home.page!=='now')return;const B=book.data,w=home.well,D=chat.danger.slice(0,2),mine=errands();
   const sig=nowSig();if(sig===home.nowSig)return;home.nowSig=sig;const top=w.scrollTop;
@@ -1713,6 +1738,11 @@ function drawNow(){
   for(const l of (B&&B.learn)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(l.icon)}" alt=""><div><div class="ti">Learn ${esc(l.skill)}</div><div class="de">${esc(l.where)} · ${esc(l.why)}</div></div>${l.cost?`<div class="cost">${moneyHtml(l.cost)}</div>`:''}</div></div>`;
   for(const s of (B&&B.swaps)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(s.icon)}" alt=""><div><div class="ti">Unlearn ${esc(s.from)}, learn ${esc(s.to)}</div><div class="de">You've reached ${s.lvl}</div></div></div></div>`;
   h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${esc(m.n)}</div><span class="q">${qty(m)}</span><span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
+  // professions and gold (2026-11-28): at most 3, a tap opens its guide (nothing happens in game)
+  const NU=(B&&B.nudges)||[];
+  if(NU.length){h+=`<div class="k" style="margin-top:14px">Professions and gold <b>${B.money?esc(money(B.money))+' carried':''}</b></div>`;
+    NU.forEach((n,i)=>{const hot=n.kind==='wall';
+      h+=`<div class="er nu${hot?' hot':''}" data-nu="${i}"><div class="top"><img class="sw" src="${n.icon?BI(n.icon):'/api/item/'+n.item+'.jpg'}" alt=""><div><div class="ti">${esc(n.t)}</div><div class="de">${esc(n.d)}</div></div><div class="cost${n.kind==='sell'?' gain':''}">${n.cost?`<span>${n.kind==='sell'?'+':''}${moneyHtml(n.cost)}</span>`:''}<span class="chev">›</span></div></div></div>`})}
   const dets=(B&&B.detours)||[];
   if(dets.length){h+=`<div class="k" style="margin-top:14px">Worth a detour <b>${dets.every(d=>d.dps)?'for your weapon':'near your level'}</b></div>`;
     for(const d of dets)h+=`<div class="dtc"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)}${d.dps?' · '+d.dps.toFixed(1)+' DPS':d.stats?' · '+esc(d.stats):''}</div>${d.learn?`<div class="lf">${esc(d.learn)}</div>`:''}<div class="de">${esc(detourWhere(d,B))}</div></div>${d.gain?`<div class="gain">×${d.gain.toFixed(1)}<small>vs your ${esc(B.weapon.word)}</small></div>`:''}</div>
@@ -1721,6 +1751,7 @@ function drawNow(){
   w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
   w.querySelectorAll('.it').forEach(e=>e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;saveErrands(a);e.classList.toggle('done',m.done);home.nowSig=nowSig()}));
   w.querySelector('.add').addEventListener('click',openAsk);
+  w.querySelectorAll('.er.nu').forEach(e=>e.addEventListener('click',()=>openGuide(NU[+e.dataset.nu])));
   w.querySelectorAll('.pgo[data-q]').forEach(g=>g.addEventListener('click',()=>addPolestar(+g.dataset.q,g)));
   w.querySelectorAll('.pgo[data-drop]').forEach(g=>g.addEventListener('click',()=>dropQuest(+g.dataset.drop,g)));
   w.querySelectorAll('.pgo[data-keep]').forEach(g=>g.addEventListener('click',()=>{knock();keepDrop(+g.dataset.keep);home.nowSig='';drawNow()}));
@@ -1742,6 +1773,23 @@ async function addPolestar(id,el){
   if(ok){home.sent[id]=true;el.classList.add('sent');el.innerHTML=TICK+'Sent to Polestar';home.nowSig=nowSig();return}
   el.classList.add('no');el.textContent=j&&j.why==='refused'?'WoW won’t take that yet':j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';
   setTimeout(()=>{if(!el.isConnected)return;el.classList.remove('no');el.innerHTML=STAR+'Add to Polestar'},2500)}
+// a profession or gold nudge's guide (2026-11-28): where to go, what it needs, what to buy and for how much. Read only.
+const PIN='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h1v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-4h1v-1h1zM5 4v2h2v-2z" fill="#e6b850"/></svg>';
+function openGuide(n){
+  if(!home.el||home.ask||!n)return;knock();const G=n.guide;
+  const dim=$('div','askdim');dim.addEventListener('click',()=>closeAsk());
+  const a=$('div','ask gd');let h=`<h4>${esc(G.title)}</h4><p class="lead">${esc(G.lead)}</p>`;
+  if(G.history){const d=G.history.days;h+=`<div class="ahdr">MARKET PRICE, LAST ${d.length} DAYS</div>`+chart({days:d.map(v=>[0,v]),usual:G.history.usual,tone:''})}
+  if(G.needs&&G.needs.length){h+='<div class="ahdr">YOU NEED</div>';
+    for(const t of G.needs){const m=/(\d+) · you(?: have|'re) (\d+)/.exec(t),ok=!m||+m[2]>=+m[1];h+=`<div class="nd${ok?'':' no'}"><i>${ok?TICK:''}</i>${esc(t)}</div>`}}
+  if(G.places&&G.places.length){h+=`<div class="ahdr">${n.kind==='wall'||n.kind==='recipe'&&!n.cost?'TRAINERS, NEAREST FIRST':'WHERE'}</div>`;
+    for(const p of G.places)h+=`<div class="asg"><span class="pin">${PIN}</span><div class="ti">${esc(p.who)}<small>${esc(p.town===p.zone?p.town:p.town+', '+p.zone)}</small></div>${p.x!=null?`<div class="xy">${p.x.toFixed(1)}, ${p.y.toFixed(1)}</div>`:''}</div>`}
+  if(G.items&&G.items.length){h+=`<div class="ahdr">${n.kind==='sell'?'IN YOUR BAGS':n.kind==='eat'?'BY LEVEL':n.kind==='buy'?'BUY':n.kind==='quest'?'BRING':'MATERIALS'}</div>`;
+    for(const it of G.items){const need=it.n&&n.kind!=='sell'&&n.kind!=='eat';
+      h+=`<div class="asg${it.on?' on':''}">${it.icon?`<img src="${BI(it.icon)}" alt="">`:it.id?`<img src="/api/item/${it.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${need?it.n+' × ':''}${esc(it.name)}${it.does?`<small>${esc(it.does)}</small>`:''}</div><div class="xy">${it.price?moneyHtml(it.price):''}<small>${need?`you have ${it.have||0}`:it.have?`you have ${it.have}`:''}</small></div></div>`}}
+  for(const t of G.notes||[])h+=`<p class="note">${esc(t)}</p>`;
+  a.innerHTML=h;a.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
+  home.el.append(dim,a);home.ask={el:a,dim,sel:null,c:1}}
 // adding an errand: the auction search's suggestions, pictures and prices, then how many
 function openAsk(){
   if(!home.el||home.ask)return;knock();
