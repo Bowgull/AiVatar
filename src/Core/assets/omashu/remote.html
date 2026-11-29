@@ -1740,7 +1740,7 @@ function drawNow(){
   h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${esc(m.n)}</div><span class="q">${qty(m)}</span><span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
   // professions and gold (2026-11-28): at most 3, a tap opens its guide (nothing happens in game)
   const NU=(B&&B.nudges)||[];
-  if(NU.length){h+=`<div class="k" style="margin-top:14px">Professions and gold <b>${B.money?esc(money(B.money))+' carried':''}</b></div>`;
+  if(NU.length){h+=`<div class="k" style="margin-top:14px">Professions and gold <b>next time out</b></div>`;
     NU.forEach((n,i)=>{const hot=n.kind==='wall';
       h+=`<div class="er nu${hot?' hot':''}" data-nu="${i}"><div class="top"><img class="sw" src="${n.icon?BI(n.icon):'/api/item/'+n.item+'.jpg'}" alt=""><div><div class="ti">${esc(n.t)}</div><div class="de">${esc(n.d)}</div></div><div class="cost${n.kind==='sell'?' gain':''}">${n.cost?`<span>${n.kind==='sell'?'+':''}${moneyHtml(n.cost)}</span>`:''}<span class="chev">›</span></div></div></div>`})}
   const dets=(B&&B.detours)||[];
