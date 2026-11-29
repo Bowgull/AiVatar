@@ -569,6 +569,14 @@ svg.px{shape-rendering:crispEdges}
 .ichip.bare{padding-left:5px}
 /* the log, grouped: one name, its lines under it */
 .wh .cwrap .log{gap:2px}
+/* the keyboard up in a chat (sheet 38, approved 2026-11-28; Joshua: "the keyboard is pushing everything so high up"):
+   only the chat and the reply box. The character bar, the page keys, the guild's "On now" and the swipe dots fold away
+   and the channel header slims to one line; all of it comes back when the keyboard goes. */
+.typing .wh .grip,.typing .wh .head,.typing .wh .hbar,.typing .wh .cwrap .roster,.typing .wh .cdots{display:none}
+.typing .wh .well{margin-top:10px;margin-bottom:10px}
+.typing .wh .ctop{padding:5px 8px}
+.typing .wh .ctop .back{width:36px;height:36px}
+.typing .wh .ctop small{display:none}
 .when{align-self:center;font:12px "Pixelify Sans";color:#6e5f48;margin:8px 0 6px;letter-spacing:.6px}
 .lg{display:flex;gap:9px;padding:6px 4px 6px 8px;border-left:3px solid var(--cc,#ffc0c0);margin-top:4px}
 .lg .bd{flex:1;min-width:0}
