@@ -344,8 +344,8 @@ export function detours(level: number, myDps: number, done: Set<number>, zone: s
 export interface Swap { lvl: number; from: string; to: string; icon: string }
 export function swaps(level: number, skills: Record<string, number>): Swap[] {
   const out: Swap[] = [];
-  if (level >= 50 && skills['Engineering'] === undefined) out.push({ lvl: 50, from: 'Skinning', to: 'Engineering', icon: 'trade_engineering' });
-  if (level >= 60 && skills['Alchemy'] === undefined) out.push({ lvl: 60, from: 'Herbalism', to: 'Alchemy', icon: 'trade_alchemy' });
+  // 2026-11-28 decision: Skinning -> Alchemy at 50 (was Engineering); Herbalism stays
+  if (level >= 50 && skills['Alchemy'] === undefined) out.push({ lvl: 50, from: 'Skinning', to: 'Alchemy', icon: 'trade_alchemy' });
   return out;
 }
 // ------------------------------------------------------------------ professions and gold (2026-11-28)

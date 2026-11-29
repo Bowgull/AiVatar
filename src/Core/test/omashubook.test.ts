@@ -275,9 +275,9 @@ test('detours and profession switches reach the book', () => {
   assert.deepEqual(b.detours.map(x => x.id), [99156, 5730]);
   assert.deepEqual(b.weapon, { dps: 1.84, word: 'mace' });
   assert.deepEqual(b.swaps, []);
-  assert.deepEqual(swaps(50, { Skinning: 200 }).map(s => s.to), ['Engineering']);
-  assert.deepEqual(swaps(60, { Skinning: 200, Herbalism: 250 }).map(s => s.to), ['Engineering', 'Alchemy']);
-  assert.deepEqual(swaps(60, { Engineering: 1, Alchemy: 1 }), [], 'gone once learned');
+  assert.deepEqual(swaps(50, { Skinning: 200 }).map(s => s.to), ['Alchemy'], 'Skinning -> Alchemy at 50 (2026-11-28)');
+  assert.deepEqual(swaps(60, { Skinning: 200, Herbalism: 250 }).map(s => s.to), ['Alchemy'], 'Herbalism stays for good');
+  assert.deepEqual(swaps(60, { Alchemy: 1 }), [], 'gone once learned');
   assert.deepEqual(swaps(49, {}), []);
   assert.deepEqual(makeBook(base({ bags: { 858: 3 } }))!.bags, { 858: 3 }, 'bag counts for his own errands');
 });
