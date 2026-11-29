@@ -609,6 +609,8 @@ test('danger, the pure parts: zone from the channel tag, attacks and Alliance ca
   assert.equal(lineAt('5:10', now), new Date(2026, 10, 27, 5, 10).getTime(), 'a 12-hour time later than now is the morning one');
   assert.equal(lineAt('', now), now);
   assert.equal(omqLine({ omq: 5730 }), '/omq 5730');
+  assert.equal(omqLine({ omqdrop: 99 }), '/omq drop 99', 'the Drop card (2026-11-28)');
+  for (const bad of [{ omqdrop: '99' }, { omqdrop: 0 }, { omqdrop: 1.5 }, { omqdrop: 99, x: 1 }]) assert.equal(omqLine(bad), null, JSON.stringify(bad));
   assert.equal(omqLine({ omq: 0 }), null); assert.equal(omqLine({ omq: 5730, x: 1 }), null); assert.equal(omqLine([5730]), null);
 });
 

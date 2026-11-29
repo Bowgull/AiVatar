@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { makeBook, nextTalent, road, coin, rotation, detours, swaps, learnErrands, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
+import { makeBook, nextTalent, road, coin, rotation, detours, drops, swaps, learnErrands, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
 
 // the Horde book (2026-11-27): Icy Veins' order at 23, holding the Moonsilver Blade, the Bandarion and Redemption chains done
 const at23 = { Deflection: 5, 'Sanctified Judgement': 3, 'Improved Judgement': 2, 'Seal of Command': 1, 'Pursuit of Justice': 2, Conviction: 1 };   // the path through level 23
@@ -305,4 +305,13 @@ test('detours: a weapon he cannot use yet says which skill to learn first, and w
   const known = detours(13, 7.2, new Set(), 'Tirisfal Glades', { 'Two-Handed Axes': 1 });
   assert.ok(known.every(x => !x.learn), 'skill known: no line');
   assert.ok(detours(13, 7.2, new Set(), '', {}).every(x => !x.learn), 'skills not read yet: no line');
+});
+test('detours: 25% better to be worth the trip; an outgrown quest in the log is offered to drop (Joshua 2026-11-28)', () => {
+  const ids = (l: { id: number }[]) => l.map(x => x.id);
+  assert.ok(!ids(detours(10, 10, new Set(), '', {})).includes(99), 'Logsplitter 10.8 vs 10: x1.08, hidden');
+  assert.ok(ids(detours(10, 10, new Set(), '', {})).includes(5730), 'Axe of Orgrimmar 16.1 vs 10: x1.6, shown');
+  assert.deepEqual(drops([99, 5730], 12, new Set()).map(d => d.id), [99], 'with a 12 DPS mace only Arugal\'s Folly is outgrown');
+  assert.deepEqual(drops([99], 12, new Set([99])), [], 'done: nothing to drop');
+  assert.deepEqual(drops([99], 0, new Set()), [], 'weapon unknown: never offer to drop');
+  assert.deepEqual(drops(undefined, 12, new Set()), [], 'no log read');
 });

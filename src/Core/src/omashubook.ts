@@ -311,9 +311,21 @@ export const DETOURS: DetourQuest[] = [
  *  (he can take it within 3 levels, it is at most 10 levels off), the nearest and the biggest; only when that makes
  *  fewer than two, the nearest armor or XP quest he can take now. Never a quest done or outgrown (2 levels past it). */
 export interface Detour extends DetourQuest { /** times his weapon's DPS (two-handers, when his DPS is known) */ gain?: number; /** in his zone now */ here: boolean; /** the weapon skill to learn first, and where (2026-11-28) */ learn?: string }
+/** A detour weapon is worth the trip at 25% better than what he holds (DECISIONS 2026-11-28); with no weapon read, any upgrade. */
+export const WORTH = 1.25;
+export function worthIt(dps: number, myDps: number): boolean { return myDps > 0 ? dps >= myDps * WORTH : dps > 0; }
+/** A detour quest already in his log whose weapon no longer pays (he found better): the phone offers to drop it. */
+export interface Drop { id: number; name: string; reward: string; dps: number; mine: number; icon: string }
+export function drops(log: unknown, myDps: number, done: Set<number>): Drop[] {
+  if (!Array.isArray(log) || !(myDps > 0)) return [];
+  const inLog = new Set(log.map(Number).filter(Number.isInteger));
+  return DETOURS.filter(d => d.dps && inLog.has(d.id) && !done.has(d.id) && !worthIt(d.dps, myDps))
+    .map(d => ({ id: d.id, name: d.name, reward: d.reward, dps: d.dps!, mine: myDps, icon: d.icon }));
+}
 export function detours(level: number, myDps: number, done: Set<number>, zone: string, skills: Record<string, number> = {}): Detour[] {
   const open = DETOURS.filter(d => !done.has(d.id) && d.lvl + 2 >= level);
-  const weapons = open.filter(d => d.dps && d.min <= level + 3 && d.lvl <= level + 10 && d.dps > myDps + 0.5).sort((a, b) => a.lvl - b.lvl || a.id - b.id);
+  // 2026-11-28 (Joshua: "if I'm going to go out of my way for a quest item, it should be a decent upgrade"): 25% better
+  const weapons = open.filter(d => d.dps && d.min <= level + 3 && d.lvl <= level + 10 && worthIt(d.dps, myDps)).sort((a, b) => a.lvl - b.lvl || a.id - b.id);
   const pick: DetourQuest[] = [];
   if (weapons.length) pick.push(weapons[0]);
   const big = [...weapons].sort((a, b) => b.dps! - a.dps! || a.lvl - b.lvl)[0];
@@ -379,7 +391,7 @@ export interface BookView {
   road: RoadPoint[]; off: OffPath[];
   bracket: string;
   /** The WoW home's Now page (sheet 27): quests worth a detour, the two profession switches once due, bag counts. */
-  detours: Detour[]; swaps: Swap[]; bags: Record<string, number>; /** weapon skills and plate to learn next time in town */ learn: Learn[];
+  detours: Detour[]; swaps: Swap[]; bags: Record<string, number>; /** weapon skills and plate to learn next time in town */ learn: Learn[]; /** detour quests in his log no longer worth it */ drops: Drop[];
   /** What he holds: its DPS (0 = unknown) and a plain word for it ("mace"). */
   weapon: { dps: number; word: string };
   /** Cheap Upgrades (sheet 17): its mode (rich = biggest in budget), budget in copper, and its list from the last scan.
@@ -573,6 +585,7 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
   const doneIds = new Set<number>([...doneSet].map(Number).filter(Number.isInteger));
   const dets = detours(level, myDps, doneIds, typeof s.zone === 'string' ? s.zone : '', skills);
   const learn = learnErrands(level, skills, myDps, known);
+  const drop = drops(s.log, myDps, doneIds);
   const sw = swaps(level, skills);
 
   // the spec: the tree with the most points
@@ -589,7 +602,7 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
     spec: spec && spec[1] > 0 ? spec[0] : '', zone: typeof s.zone === 'string' ? s.zone : '', at: num(s.at), money: Math.max(0, Math.floor(num(s.money))),
     cards, restock, fine: fine.length ? `All stocked: ${fine.join(', ')}.` : '',
     ranks, next: nt?.name ?? nextTalent(ranks, level + 1)?.name ?? null, ...(({ road: r, off }) => ({ road: r, off }))(road(ranks)),
-    detours: dets, swaps: sw, learn, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
+    detours: dets, swaps: sw, learn, drops: drop, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
     cu: {
       rich: s.cu?.rich === true, max: num(s.cu?.max) > 0 ? num(s.cu?.max) : null,
       list: cuRows.filter(u => Number.isInteger(u.id) && num(u.id) > 0 && typeof u.name === 'string').slice(0, 10)
