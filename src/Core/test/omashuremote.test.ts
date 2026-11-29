@@ -744,3 +744,35 @@ test('music (sheet 35 v3): status cleaned for the phone, commands and balance pa
     m = await (await r.as(JOSH).get('/api/music')).json() as any; assert.equal(m.up, false); assert.equal(m.playing, false);
   } finally { await r.done(); }
 });
+
+test('a touch meant for the mouse pad never puts the fire out (2026-11-29: a tap on the dim edge closed the home, the next pad touch hit the fire and closed WoW)', async () => {
+  const html = readFileSync(path.join(import.meta.dirname, '..', 'assets', 'omashu', 'remote.html'), 'utf8');
+  assert.ok(html.includes('<script src="/firegate.js"></script>'), 'the page loads the fire gate');
+  assert.match(html, /FireGate\.touch\(/, 'the fire asks the gate before it takes a touch');
+  assert.match(html, /FireGate\.homeClosed\(/, 'closing the home tells the gate');
+  const vm = await import('node:vm');
+  vm.runInThisContext(readFileSync(path.join(import.meta.dirname, '..', 'assets', 'omashu', 'firegate.js'), 'utf8'));
+  const F = (globalThis as { FireGate?: any }).FireGate!;
+  const g = F.create();
+  assert.equal(F.touch(g, 1000, true, 1), false, 'never while the WoW home is up');
+  F.homeClosed(g, 5000);                                     // the edge tap closes the home
+  assert.equal(F.touch(g, 5400, false, 2), false, 'the next pad touch, a moment later, does not reach the fire');
+  assert.equal(F.lift(g, 2, 'up'), 'ignore', 'so its lift does nothing');
+  assert.equal(F.touch(g, 5000 + F.QUIET_MS, false, 3), true, 'after the quiet spell a touch on the fire works again');
+  assert.equal(F.lift(g, 9, 'up'), 'ignore', 'another finger lifting does not count');
+  assert.equal(F.lift(g, 3, 'cancel'), 'drop', 'iPhone taking the touch away does nothing');
+  assert.equal(F.touch(g, 20000, false, 4), true);
+  assert.equal(F.lift(g, 4, 'up'), 'act', 'a real touch and lift on the fire still lights it or puts it out');
+  // one answer saying WoW's chat is gone is a blip: the home stays up; two in a row close it
+  assert.equal(F.chatOff(g, false, true), false);
+  assert.equal(F.chatOff(g, true, true), false);
+  assert.equal(F.chatOff(g, false, true), false);
+  assert.equal(F.chatOff(g, false, true), true);
+  assert.equal(F.chatOff(g, false, false), true, 'already off stays off');
+  const r = await rig();
+  try {
+    const s = await r.as(JOSH).get('/firegate.js');
+    assert.equal(s.status, 200, 'served to the phone');
+    assert.match(await s.text(), /root\.FireGate/);
+  } finally { await r.done(); }
+});
