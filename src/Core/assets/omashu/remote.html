@@ -698,6 +698,7 @@ svg.px{shape-rendering:crispEdges}
 </div></template>
 <script src="/forest.js"></script>
 <script src="/wowchat.js"></script>
+<script src="/firegate.js"></script>
 <script>
 // The phone grid, every pixel 3 CSS pixels (sheet 02 is 130 x 281 on a 390 x 844 iPhone). Wider or taller phones get
 // more grid, not a blurrier scale: the Couch Mode scene (320 x 180) is cropped to the middle and sits 43 above the bottom.
@@ -832,6 +833,7 @@ const cv=document.createElement('canvas');cv.className='scene';cv.width=PW;cv.he
 const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
 const BG=background();
 const S={lv:0,target:0,touch:null,t:0,heldUntil:0};
+const FG=FireGate.create();   // who may touch the fire: never a touch meant for the mouse pad (firegate.js, 2026-11-29)
 const $=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const BUBBLE='<svg viewBox="0 0 30 26"><path d="M4 2 h22 a3 3 0 0 1 3 3 v11 a3 3 0 0 1 -3 3 h-12 l-6 5 v-5 h-4 a3 3 0 0 1 -3 -3 v-11 a3 3 0 0 1 3 -3 z" fill="#ffd36b" stroke="#140904" stroke-width="2"/><rect x="8" y="8" width="14" height="2" fill="#7a4a1e"/><rect x="8" y="12" width="9" height="2" fill="#7a4a1e"/></svg>';
 const wowCoin=$('div','wowcoin');wowCoin.innerHTML='<span class="ic"></span><span class="lv" hidden></span><span class="n" hidden></span><span class="dot" hidden></span>';app.appendChild(wowCoin);
@@ -888,9 +890,11 @@ app.addEventListener('pointerdown',e=>{
   if(e.target!==cv)return;
   const p=pos(e);
   if(!chat.on&&Math.hypot(p.x-QX,p.y-QY)<12){openSheet();return}   // the "?" (Zelda controls) is hidden while WoW is on
-  if(onFire(p)){S.touch={x:p.x,y:Math.max(FY-50,p.y),k:0,spread:1,down:true};cv.setPointerCapture(e.pointerId)}});
+  if(onFire(p)&&FireGate.touch(FG,performance.now(),!!home.el,e.pointerId)){S.touch={x:p.x,y:Math.max(FY-50,p.y),k:0,spread:1,down:true};cv.setPointerCapture(e.pointerId)}});
 app.addEventListener('pointermove',e=>{if(S.touch&&S.touch.down){const p=pos(e);S.touch.x=p.x;S.touch.y=Math.max(FY-50,p.y)}});
-const lift=()=>{if(!S.touch||!S.touch.down)return;S.touch.down=false;S.heldUntil=performance.now()+5000;
+const lift=e=>{if(!S.touch||!S.touch.down)return;const a=FireGate.lift(FG,e.pointerId,e.type==='pointerup'?'up':'cancel');
+  if(a==='ignore')return;if(a==='drop'){S.touch=null;return}   // iPhone took the touch away: the fire stays as it is
+  S.touch.down=false;S.heldUntil=performance.now()+5000;
   if(S.target<.5){S.target=1;S.touch.spread=0;api('/api/wake',{}).then(fireAnswer)}            // light it from here: the laptop wakes
   else{S.target=0;S.touch=null;api('/api/sleep',{}).then(fireAnswer)}};                         // put it out: the game closes, the laptop goes dark
 // Aang's answer is the truth: a touch while the game is still closing does not light it, so the fire goes straight back
@@ -1650,7 +1654,7 @@ function openHome(){
 }
 function closeHome(){
   if(!home.el)return;leavePage();closeAsk(true);
-  const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;
+  const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());
   el.classList.add('out');if(dim)dim.classList.add('out');setTimeout(()=>{el.remove();if(dim)dim.remove()},reduced()?0:160);
 }
 function leavePage(){if(home.page==='pad')closePad();else if(home.page==='chat')unmountChat()}
@@ -2174,7 +2178,8 @@ async function poll(){
   const {ok,j}=await api(`/api/poll?after=${after}&session=${encodeURIComponent(chat.session||'')}`);
   if(ok){
     if(performance.now()>S.heldUntil){const want=j.fire==='lit'||j.fire==='waking'?1:0;if(!S.known){S.known=true;S.lv=want}if(want!==S.target){S.target=want;if(want===0)S.touch=null}}
-    const was=chat.on;chat.on=!!j.chat;if(chat.on&&!was)closeSheet();if(!chat.on&&tp.el)closePad();
+    const was=chat.on,blip=!FireGate.chatOff(FG,!!j.chat,was)&&!j.chat;   // one answer saying WoW's chat is gone is a blip: keep everything as it was
+    if(!blip){chat.on=!!j.chat;if(chat.on&&!was)closeSheet();if(!chat.on&&tp.el)closePad();
     if(!chat.on){chat.ah=false;chat.ahWin=null;chat.typing=false;chat.danger=[];chat.zone=null;if(was){closeHome();chat.lines=[];chat.session=null;chat.whispers=0;chat.seen={}}}
     else{
       const newSession=j.session!==chat.session;if(newSession){chat.session=j.session;chat.lines=[];chat.seen={};chat.chans={}}
@@ -2193,7 +2198,7 @@ if(chat.lines.length>2000)chat.lines.splice(0,chat.lines.length-2000);
       chat.danger=Array.isArray(j.danger)?j.danger:[];chat.zone=j.zone||null;
       const dz=JSON.stringify([chat.danger,chat.zone]);if(dz!==chat.dz){chat.dz=dz;drawHead();drawNow()}else drawNow();
       if(j.lines&&j.lines.length||!was||newSession)render(newSession)}
-    takeBook(chat.on?j.book:null);setCoin();
+    takeBook(chat.on?j.book:null);setCoin()}
     place();
   }
   }finally{polling=false;pollT=setTimeout(poll,document.hidden?5000:tp.el?700:1500)}
