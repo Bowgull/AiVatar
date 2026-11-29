@@ -21,6 +21,8 @@ export interface BookSave {
   bags?: Record<string, number>; done?: Record<string, boolean> | (number | string)[]; log?: number[];
   /** slot: Cheap Upgrades gives the inventory slot number (16 = main hand); older saves had a name */
   cu?: { rich?: boolean; max?: number; list?: { id?: number; name?: string; slot?: string | number; price?: number; pct?: number }[] } | null;
+  /** each profession's current cap (GetProfessionInfo's maxRank, 2026-11-28): 75, 150, 225 or 300. Not saved yet: the rank-wall card stays off until it is */
+  caps?: Record<string, number>;
 }
 
 export interface TreeNode { sid: string; name: string; max: number; icon: string; tree: 'Holy' | 'Protection' | 'Retribution'; col: number; tier: number }
@@ -346,23 +348,245 @@ export function swaps(level: number, skills: Record<string, number>): Swap[] {
   if (level >= 60 && skills['Alchemy'] === undefined) out.push({ lvl: 60, from: 'Herbalism', to: 'Alchemy', icon: 'trade_alchemy' });
   return out;
 }
+// ------------------------------------------------------------------ professions and gold (2026-11-28)
+// The Now page's profession and gold nudges (omashu reports/WoW Forever professions for Ret leveling.md, "Twelve phone
+// cards"; DECISIONS 2026-11-28): Bunji only, at most 3 at once, a tap opens a phone guide (nothing happens in game).
+// Every fact below is hand-written from public sources (Warcraft Tavern, Wowhead Forever, timesaver.gg, warcraft.wiki.gg,
+// via that report). Never Mastercraft's data: its licence forbids copying. Prices are the report's AH prices on 28 Nov,
+// used only when the laptop has no live price for the item.
+
+/** A place on the map: who, the town, the map zone the coordinates are for. x,y left out where no source gave them. */
+export interface Place { who: string; town: string; zone: string; x?: number; y?: number }
+/** A profession trainer and the highest rank it teaches (1 Apprentice, 2 Journeyman, 3 Expert, 4 Artisan). */
+export interface Trainer extends Place { upTo: number }
+const P = (who: string, town: string, zone: string, x?: number, y?: number, upTo = 4): Trainer => ({ who, town, zone, ...(x !== undefined ? { x, y } : {}), upTo });
+/** Horde trainers (Warcraft Tavern's trainer list, report table "Every rank step"). Cooking and First Aid trainers teach to Journeyman. */
+export const PROF_TRAINERS: Record<string, Trainer[]> = {
+  Herbalism: [P('Jandi', "Orgrimmar's Drag", 'Orgrimmar', 55.6, 40.0), P('Mishiki', "Sen'jin Village", 'Durotar', 55.4, 75.0), P('Faruza', 'Brill', 'Tirisfal Glades', 59.9, 52.1), P('Martha Alliestar', 'Undercity', 'Undercity', 54.8, 50.1)],
+  Skinning: [P('Thuwd', "Orgrimmar's Drag", 'Orgrimmar', 63.1, 45.3), P('Dranh', 'Camp Taurajo', 'The Barrens', 45.1, 59.0), P('Rand Rhobart', 'Brill', 'Tirisfal Glades', 65.6, 60.1)],
+  Cooking: [P('Cook Torka', 'Razor Hill', 'Durotar', 51.2, 42.4, 2), P('Zamja', 'Orgrimmar', 'Orgrimmar', 57.4, 53.4, 2), P('William Pickman', 'Brill', 'Tirisfal Glades', 61.8, 51.4, 2)],
+  'First Aid': [P('Rawrk', 'Razor Hill', 'Durotar', 54.0, 42.0, 2), P('Arnok', 'Orgrimmar', 'Orgrimmar', 34.0, 84.4, 2), P('Nurse Neela', 'Brill', 'Tirisfal Glades', 61.8, 52.8, 2)],
+  Alchemy: [P('Carolai Anise', 'Brill', 'Tirisfal Glades', 59.4, 52.2, 1), P('Doctor Marsh', 'Undercity', 'Undercity', 51.2, 75.0, 2), P('Doctor Herbert Halsey', 'Undercity', 'Undercity', 47.4, 72.0, 3),
+    P('Rogvar', 'Stonard', 'Swamp of Sorrows', 48.4, 55.6), P('Master Mycologist Shurome', 'Felwood', 'Felwood', 51.4, 82.0)],
+};
+/** The rank steps: the cap you hit, the rank that lifts it, the skill and level it needs, and what it costs (copper).
+ *  Gathering costs are Classic's, kept in Forever (timesaver.gg, Warcraft Tavern); no source gave crafting or secondary
+ *  training costs, so those are null. Cooking and First Aid Expert and Artisan come from a book and a quest (SECONDARY_STEPS). */
+export const RANK_STEPS: { cap: number; rank: string; n: number; skill: number; lvl: number }[] = [
+  { cap: 75, rank: 'Journeyman', n: 2, skill: 50, lvl: 10 }, { cap: 150, rank: 'Expert', n: 3, skill: 125, lvl: 20 }, { cap: 225, rank: 'Artisan', n: 4, skill: 200, lvl: 35 },
+];
+const GATHER_COST: Record<number, number> = { 2: 500, 3: 5000, 4: 50000 };
+/** The highest rank the plan trains each profession to (DECISIONS 2026-11-28: Skinning only to 50, then Alchemy). */
+const PLAN_TOP: Record<string, number> = { Herbalism: 4, Skinning: 3, Alchemy: 4, Cooking: 2, 'First Aid': 2 };
+export const PROF_ICON: Record<string, string> = { Herbalism: 'trade_herbalism', Skinning: 'inv_misc_pelt_wolf_01', Cooking: 'inv_misc_food_15', 'First Aid': 'spell_holy_sealofsacrifice', Alchemy: 'trade_alchemy' };
+
+/** Zones next to each other on the Horde's usual roads, for "nearest trainer first". Then same continent, then the rest. */
+const KALIMDOR = new Set(['Durotar', 'Orgrimmar', 'The Barrens', 'Mulgore', 'Thunder Bluff', 'Ashenvale', 'Stonetalon Mountains', 'Desolace', 'Dustwallow Marsh', 'Thousand Needles', 'Tanaris', 'Feralas', 'Azshara', 'Felwood', 'Winterspring', "Un'Goro Crater", 'Silithus', 'Moonglade', 'Darkshore']);
+const NEXT_TO: Record<string, string[]> = {
+  Durotar: ['Orgrimmar', 'The Barrens'], Orgrimmar: ['Durotar', 'The Barrens'], 'The Barrens': ['Durotar', 'Orgrimmar', 'Mulgore'], Mulgore: ['Thunder Bluff', 'The Barrens'],
+  'Tirisfal Glades': ['Undercity', 'Silverpine Forest'], Undercity: ['Tirisfal Glades'], 'Silverpine Forest': ['Tirisfal Glades', 'Undercity', 'Hillsbrad Foothills'],
+};
+const continent = (z: string) => KALIMDOR.has(z) ? 'K' : z ? 'E' : '';
+export function nearest<T extends Place>(list: T[], zone: string, n = 3): T[] {
+  const far = (p: T) => p.zone === zone ? 0 : (NEXT_TO[zone] ?? []).includes(p.zone) ? 1 : continent(p.zone) === continent(zone) ? 2 : 3;
+  return list.map((p, i) => ({ p, i })).sort((a, b) => far(a.p) - far(b.p) || a.i - b.i).slice(0, n).map(x => x.p);
+}
+
+/** Cooking and First Aid steps (report "Cooking route without Fishing" and "First Aid route on looted cloth only"; card
+ *  triggers from "Twelve phone cards"). kind: recipe = card 3, book or quest = card 2. at: the skill it fires at; lvl: the
+ *  level it needs. Recipe cards show for 10 points (OmaBook doesn't save known recipes, so they can't tell it was bought). */
+export interface SecStep { prof: 'Cooking' | 'First Aid'; at: number; lvl?: number; kind: 'recipe' | 'book' | 'quest'; name: string; cost: number | null; places: Place[] | 'trainer';
+  /** what to bring or buy: id for its picture and AH price; price = the report's 28 Nov price per one */
+  items?: { id: number; name: string; n: number; price?: number }[]; why: string }
+export const SECONDARY_STEPS: SecStep[] = [
+  { prof: 'Cooking', at: 50, kind: 'recipe', name: 'Longjaw Mud Snapper', cost: 400, places: [{ who: 'Lizbeth Cromwell', town: 'Undercity', zone: 'Undercity' }, { who: 'Naal Mistrunner', town: 'Thunder Bluff', zone: 'Thunder Bluff' }],
+    items: [{ id: 6289, name: 'Raw Longjaw Mud Snapper', n: 60, price: 5 }], why: 'Cook to 90. Every one is a +10 AP food you eat.' },
+  { prof: 'Cooking', at: 90, kind: 'recipe', name: 'Bristle Whisker Catfish', cost: 1200, places: [{ who: 'Derak Nightfall', town: 'Tarren Mill', zone: 'Hillsbrad Foothills', x: 63.0, y: 19.4 }],
+    items: [{ id: 6308, name: 'Raw Bristle Whisker Catfish', n: 50 }], why: 'Cook it from 90 to 140.' },
+  { prof: 'Cooking', at: 125, kind: 'book', name: 'Expert Cookbook', cost: 10000, places: [{ who: 'Wulan', town: 'Shadowprey Village', zone: 'Desolace', x: 26.2, y: 69.8 }], why: 'Lifts Cooking to 225.' },
+  { prof: 'Cooking', at: 175, kind: 'recipe', name: 'Mithril Headed Trout', cost: 2200, places: [{ who: 'Shankys', town: 'Orgrimmar', zone: 'Orgrimmar', x: 69.4, y: 29.0 }],
+    items: [{ id: 8365, name: 'Raw Mithril Head Trout', n: 30 }], why: 'Cook it to 215. +20 AP food.' },
+  { prof: 'Cooking', at: 225, lvl: 35, kind: 'quest', name: 'Clamlette Surprise', cost: 0, places: [{ who: 'Dirge Quikcleave', town: 'Gadgetzan', zone: 'Tanaris', x: 52.6, y: 28.0 }],
+    items: [{ id: 12207, name: 'Giant Egg', n: 12 }, { id: 7974, name: 'Zesty Clam Meat', n: 10 }, { id: 8932, name: 'Alterac Swiss', n: 20 }], why: 'Lifts Cooking to 300.' },
+  { prof: 'First Aid', at: 40, kind: 'recipe', name: 'Heavy Linen Bandage', cost: null, places: 'trainer', items: [{ id: 2589, name: 'Linen Cloth', n: 2 }], why: 'Make them to 80. Use looted cloth only.' },
+  { prof: 'First Aid', at: 80, kind: 'recipe', name: 'Wool Bandage', cost: null, places: 'trainer', items: [{ id: 2592, name: 'Wool Cloth', n: 1 }], why: 'Make them to 115. Looted cloth only: Wool sells for more than the bandage.' },
+  { prof: 'First Aid', at: 125, kind: 'book', name: 'Expert First Aid - Under Wraps', cost: 10000, places: [{ who: "Balai Lok'Wein", town: 'Brackenwall Village', zone: 'Dustwallow Marsh', x: 36.4, y: 30.4 }], why: 'Lifts First Aid to 225. No level needed.' },
+  { prof: 'First Aid', at: 150, kind: 'recipe', name: 'Silk Bandage', cost: null, places: 'trainer', items: [{ id: 4306, name: 'Silk Cloth', n: 1 }], why: 'Make them to 180.' },
+  { prof: 'First Aid', at: 180, kind: 'recipe', name: 'Heavy Silk Bandage', cost: 2200, places: [{ who: "Balai Lok'Wein", town: 'Brackenwall Village', zone: 'Dustwallow Marsh', x: 36.4, y: 30.4 }], items: [{ id: 4306, name: 'Silk Cloth', n: 2 }], why: 'Make them to 210.' },
+  { prof: 'First Aid', at: 210, kind: 'recipe', name: 'Mageweave Bandage', cost: 5000, places: [{ who: "Balai Lok'Wein", town: 'Brackenwall Village', zone: 'Dustwallow Marsh', x: 36.4, y: 30.4 }], items: [{ id: 4338, name: 'Mageweave Cloth', n: 1 }], why: 'Make them to 225.' },
+  { prof: 'First Aid', at: 225, lvl: 35, kind: 'quest', name: 'Triage', cost: 0, places: [{ who: 'Doctor Gregory Victor', town: 'Hammerfall', zone: 'Arathi Highlands', x: 73.4, y: 36.4 }], why: '"Horde Trauma" first, then save 15 patients before 6 die. Lifts First Aid to 300.' },
+];
+
+/** Cooked food with Forever's +5% kill XP, by the level it needs (report "Forever's real perks"; Wowhead Forever tooltips). price = AH 28 Nov. */
+export const XP_FOOD: { lvl: number; id: number; name: string; does: string; price: number }[] = [
+  { lvl: 1, id: 787, name: 'Slitherskin Mackerel', does: '+6 AP', price: 68 },
+  { lvl: 5, id: 4592, name: 'Longjaw Mud Snapper', does: '+10 AP', price: 17 },
+  { lvl: 25, id: 8364, name: 'Mithril Head Trout', does: '+20 AP', price: 96 },
+  { lvl: 35, id: 13927, name: 'Cooked Glossy Mightfish', does: '+30 AP', price: 275 },
+  { lvl: 45, id: 13932, name: 'Poached Sunscale Salmon', does: '+40 AP', price: 539 },
+];
+/** Other cooked foods that carry the XP line too (he cooks the boar himself), so carrying them counts as fed. */
+const XP_FOOD_ALSO = [2681, 2888, 2687, 724, 5480];
+
+/** Cheap buys at a level (report "Cheap consumables do more for a Ret than any craft"). stone: the weapon stone tier of
+ *  that level, weightstone or sharpening stone from his weapon. price = AH 28 Nov per one (stones: the middle of the report's range). */
+export interface LevelBuy { lvl: number; items: { id: number; name: string; n: number; does: string; price: number }[]; stone?: number; stonePrice?: number }
+export const LEVEL_BUYS: LevelBuy[] = [
+  { lvl: 15, items: [{ id: 252437, name: 'Forceful Medium Armor Kit', n: 4, does: '+4 AP and +16 armor each: chest, legs, hands, feet', price: 1480 }], stone: 15, stonePrice: 500 },
+  { lvl: 20, items: [{ id: 3391, name: 'Elixir of Ogre Strength', n: 2, does: '+8 Strength for 1 hour', price: 725 }, { id: 5634, name: 'Free Action Potion', n: 1, does: 'No stuns or roots for 30 sec', price: 1550 }] },
+  { lvl: 25, items: [], stone: 25, stonePrice: 250 },
+  { lvl: 30, items: [{ id: 252453, name: 'Forceful Heavy Armor Kit', n: 4, does: '+6 AP and +24 armor each', price: 3060 }] },
+  { lvl: 35, items: [], stone: 35, stonePrice: 700 },
+  { lvl: 40, items: [{ id: 252463, name: 'Forceful Thick Armor Kit', n: 4, does: '+8 AP and +32 armor each', price: 5970 }] },
+  { lvl: 48, items: [{ id: 9206, name: 'Elixir of Greater Strength', n: 2, does: '+25 Strength for 1 hour', price: 6500 }] },
+  { lvl: 50, items: [{ id: 252488, name: 'Forceful Rugged Armor Kit', n: 4, does: '+10 AP and +40 armor each (few listed)', price: 57000 }] },
+];
+/** A level-up buy shows for this many levels from its level (the save can't tell a kit was used). */
+const BUY_LEVELS = 2;
+
+/** "Hold for raids": a quiet tag only, never a nudge, and never a "sell now" (report "What the raids change"). */
+export const RAID_HERBS: Record<number, string> = { 13468: 'Black Lotus', 248822: 'Death Lotus', 248823: 'Marefoil', 248821: 'Demonsage', 13463: 'Dreamfoil', 13467: 'Icecap',
+  13464: 'Golden Sansam', 13465: 'Mountain Silversage', 8846: 'Gromsblood', 7068: 'Elemental Fire' };
+/** Forever-only items: the remote's Wowhead lookups are Classic's, which don't know them, so their icons are named here (Wowhead Forever). */
+export const FOREVER_ICONS: Record<number, string> = { 249399: 'inv_misc_food_109_honeylichen', 252437: 'inv_misc_armorkit_15', 252453: 'inv_misc_armorkit_16', 252463: 'inv_misc_armorkit_07', 252488: 'inv_misc_armorkit_09' };
+/** Herb names for a "sell now" card when Wowhead isn't reachable (or doesn't know a Forever item). Classic ids; Frilled Lichen is Forever's. */
+export const HERB_NAMES: Record<number, string> = { 249399: 'Frilled Lichen', 2447: 'Peacebloom', 765: 'Silverleaf', 2449: 'Earthroot', 785: 'Mageroyal', 2450: 'Briarthorn',
+  2452: 'Swiftthistle', 2453: 'Bruiseweed', 3820: 'Stranglekelp', 3355: 'Wild Steelbloom', 3356: 'Kingsblood', 3357: 'Liferoot', 3369: 'Grave Moss', 3818: 'Fadeleaf',
+  3819: 'Wintersbite', 4625: 'Firebloom', 8836: "Arthas' Tears", 8838: 'Sungrass' };
+export const HOLD_FOR_RAIDS = new Set(Object.keys(RAID_HERBS).map(Number));
+
+/** Sell now (report "'Sell now' needs a fair baseline"; DECISIONS 2026-11-28): today's market at least 1.5x the middle
+ *  market price of the last 7 scan days, with at least 50 listed. Off until 7 scan days exist. */
+export const SPIKE = 1.5, SPIKE_LISTED = 50, SPIKE_DAYS = 7;
+/** Improved Forever's history for one item: [day, lowest, market, listed] in copper, oldest first (Couch Mode's /ah/prices). */
+export type PriceDay = [number, number, number, number];
+export function spike(days: PriceDay[] | undefined): { today: number; usual: number; listed: number; days: number[] } | null {
+  if (!Array.isArray(days) || days.length < SPIKE_DAYS) return null;
+  const last = days.slice(-SPIKE_DAYS), m = last.map(d => d[2]).filter(v => v > 0).sort((a, b) => a - b);
+  if (m.length < SPIKE_DAYS) return null;
+  const usual = m[Math.floor((m.length - 1) / 2)], t = last[last.length - 1];
+  if (!(t[2] >= usual * SPIKE) || t[3] < SPIKE_LISTED) return null;
+  return { today: t[2], usual, listed: t[3], days: days.slice(-14).map(d => d[2]) };
+}
+
+/** What a tap opens: a phone guide only (nothing happens in game). */
+export interface Guide {
+  title: string; lead: string;
+  /** trainers or vendors, nearest first */
+  places?: (Place & { note?: string })[];
+  /** what it needs, in plain words ("Level 10 · you're 10") */
+  needs?: string[];
+  /** things to buy or bring: have = in his bags; price per one (live AH, else the report's 28 Nov price); on = the one for now */
+  items?: { id?: number; icon?: string; name: string; n?: number; have?: number; price?: number | null; does?: string; on?: boolean }[];
+  /** sell now: market price by day (oldest first), the usual, number listed today */
+  history?: { days: number[]; usual: number; listed: number };
+  notes?: string[];
+}
+export interface Nudge { kind: 'wall' | 'sell' | 'buy' | 'eat' | 'book' | 'quest' | 'recipe'; icon?: string; item?: number; t: string; d: string; cost?: number | null; guide: Guide }
+/** Priority (report "Twelve phone cards"): rank wall, sell now, (switch, milestone, raid checklist later), level-up buys
+ *  (the eat card is a buy too, after the level's own), then Cooking and First Aid steps. At most 3 show. */
+const ORDER: Nudge['kind'][] = ['wall', 'sell', 'buy', 'eat', 'book', 'quest', 'recipe'];
+export const MAX_NUDGES = 3;
+
+const where = (p: Place) => `${p.who}, ${p.town}`;
+export function profNudges(o: { level: number; zone: string; skills: Record<string, number>; caps: Record<string, number>; bags: Record<string, number>;
+  weaponSub?: number; price: (id: number) => number | null; history: Record<string, PriceDay[]>; names?: Record<string, string> }): Nudge[] {
+  const { level, zone, skills, caps, bags } = o;
+  const out: Nudge[] = [];
+  const pr = (id: number, fallback?: number) => o.price(id) ?? fallback ?? null;
+  // 1. rank wall: within 5 of the cap, the level for the next rank reached, a trainer teaches it (needs the cap: OmaBook's maxRank)
+  for (const [prof, skill] of Object.entries(skills)) {
+    const cap = caps[prof], top = PLAN_TOP[prof], list = PROF_TRAINERS[prof];
+    if (typeof skill !== 'number' || typeof cap !== 'number' || !top || !list) continue;
+    const step = RANK_STEPS.find(r => r.cap === cap);
+    if (!step || step.n > top || skill < cap - 5 || level < (prof === 'Cooking' || prof === 'First Aid' ? 0 : step.lvl)) continue;
+    const teach = nearest(list.filter(t => t.upTo >= step.n), zone);
+    if (!teach.length) continue;
+    const cost = prof === 'Herbalism' || prof === 'Skinning' ? GATHER_COST[step.n] : null;
+    const capped = skill >= cap, left = cap - skill;
+    out.push({ kind: 'wall', icon: PROF_ICON[prof], t: `Train ${step.rank} ${prof}`, cost,
+      d: `${prof} ${skill}/${cap}${capped ? ': capped' : ''} · ${where(teach[0])}`,
+      guide: { title: `${step.rank} ${prof}`,
+        lead: capped ? `${prof} is capped at ${cap}. It won't go up again until you train.` : `${prof} is ${left} short of its cap. Train before then, or it stops going up.`,
+        places: teach, needs: [`Skill ${step.skill} · you have ${skill}`, ...(prof === 'Cooking' || prof === 'First Aid' ? [] : [`Level ${step.lvl} · you're ${level}`])],
+        notes: [cost ? `Costs ${coin(cost)} at any of these trainers.` : 'Cost: no source gave it.'] } });
+  }
+  // 6. sell now: a spike on something in his bags (never a "hold for raids" herb)
+  for (const [id, n] of Object.entries(bags)) {
+    if (HOLD_FOR_RAIDS.has(+id)) continue;
+    const sp = spike(o.history[id]); if (!sp) continue;
+    const name = HERB_NAMES[+id] ?? o.names?.[id] ?? `Item ${id}`;
+    out.push({ kind: 'sell', item: +id, ...(FOREVER_ICONS[+id] ? { icon: FOREVER_ICONS[+id] } : {}), t: `Sell ${name}`, d: `${coin(sp.today)} each, usually ${coin(sp.usual)} · you have ${n}`, cost: sp.today * n,
+      guide: { title: `Sell ${name}`, lead: `${coin(sp.today)} today. The usual is ${coin(sp.usual)}.`, history: { days: sp.days, usual: sp.usual, listed: sp.listed },
+        items: [{ id: +id, icon: FOREVER_ICONS[+id], name, n, have: n, price: sp.today }],
+        notes: [`${sp.listed} listed today.`, 'The auction house keeps 5% of the sale.'] } });
+  }
+  // 5. level-up buy: for two levels from its level
+  const blunt = o.weaponSub === undefined || o.weaponSub === 4 || o.weaponSub === 5 || o.weaponSub === 10;
+  const stoneOf = (tier: number) => (blunt ? WEIGHTSTONE : SHARPENING).find(w => w.lvl === tier) ?? null;
+  const lb = LEVEL_BUYS.filter(b => level >= b.lvl && level < b.lvl + BUY_LEVELS).pop();
+  if (lb) {
+    const st = lb.stone ? stoneOf(lb.stone) : null;
+    const items = [...lb.items.map(i => ({ id: i.id, icon: FOREVER_ICONS[i.id], name: i.name, n: i.n, does: i.does, have: bags[i.id] ?? 0, price: pr(i.id, i.price) })),
+      ...(st ? [{ id: st.id, name: st.name, n: 5, does: `+${STONE_BONUS[st.lvl]} weapon damage, 30 min (your ${weaponWord(o.weaponSub)})`, have: bags[st.id] ?? 0, price: pr(st.id, lb.stonePrice) }] : [])];
+    const want = items.filter(i => i.have < i.n);
+    if (want.length) {
+      const main = want[0], total = want.reduce((a, i) => a + (i.price ?? 0) * (i.n - i.have), 0);
+      out.push({ kind: 'buy', item: main.id, ...(main.icon ? { icon: main.icon } : {}), t: `Level ${lb.lvl}: ${/Armor Kit$/.test(main.name) ? main.n + ' ' + main.name.replace(' Armor Kit', ' kits') : main.name}`, cost: total || null,
+        d: `${main.does.split(':')[0]}${main.price ? ` · ${coin(main.price)} each` : ''}`,
+        guide: { title: `Level ${lb.lvl} buys`, lead: 'Cheap on the auction house. Worth more than anything you could craft.', items: want } });
+    }
+  }
+  // 4. eat for XP: no cooked food of his level's band (or better) in his bags
+  const band = [...XP_FOOD].reverse().find(f => f.lvl <= level);
+  if (band) {
+    const fed = XP_FOOD.some(f => f.lvl >= band.lvl && f.lvl <= level && bags[f.id]) || (band.lvl <= 5 && XP_FOOD_ALSO.some(id => bags[id]));
+    if (!fed) {
+      const p = pr(band.id, band.price);
+      out.push({ kind: 'eat', item: band.id, t: `Eat ${band.name}`, d: `${band.does}, +5% kill XP${p ? ` · ${coin(p)} on the AH` : ''}`, cost: null,
+        guide: { title: 'Eat for XP', lead: 'Cooked food gives +5% XP from kills for 15 minutes. The fish add Attack Power too.',
+          items: XP_FOOD.map(f => ({ id: f.id, name: f.name, does: `Level ${f.lvl} · ${f.does}`, have: bags[f.id] ?? 0, price: pr(f.id, f.price), on: f === band })),
+          notes: ['Kills only, not quest XP.'] } });
+    }
+  }
+  // 2 and 3. Cooking and First Aid: the book, the quest, the next recipe
+  for (const s of SECONDARY_STEPS) {
+    const skill = skills[s.prof], cap = caps[s.prof];
+    if (typeof skill !== 'number' || skill < s.at || level < (s.lvl ?? 0)) continue;
+    if (s.kind === 'recipe' && skill >= s.at + 10) continue;
+    if (s.kind === 'book' && (skill >= 150 || (typeof cap === 'number' && cap > 150))) continue;
+    if (s.kind === 'quest' && typeof cap === 'number' && cap > 225) continue;
+    const places = s.places === 'trainer' ? nearest(PROF_TRAINERS[s.prof], zone) : nearest(s.places, zone);
+    const items = (s.items ?? []).map(i => ({ id: i.id, name: i.name, n: i.n, have: bags[i.id] ?? 0, price: pr(i.id, i.price) }));
+    const head = s.kind === 'book' ? `Buy the ${s.name.replace(/ - .*/, '')} book` : s.kind === 'quest' ? `Do ${s.name}` : `Learn ${s.name}`;
+    out.push({ kind: s.kind, icon: PROF_ICON[s.prof], t: head, cost: s.cost || null,
+      d: `${s.prof} ${skill}${s.lvl ? ` · level ${s.lvl}` : ''} · ${s.places === 'trainer' ? 'your ' + s.prof + ' trainer' : where(places[0])}`,
+      guide: { title: s.kind === 'book' ? s.name : s.kind === 'quest' ? `Quest: ${s.name}` : `${s.name} recipe`, lead: s.why, places,
+        needs: [`${s.prof} ${s.at} · you have ${skill}`, ...(s.lvl ? [`Level ${s.lvl} · you're ${level}`] : [])], items,
+        notes: [s.cost ? `Costs ${coin(s.cost)}.` : s.cost === 0 ? 'Free.' : 'Cost: no source gave it.'] } });
+  }
+  return out.map((n, i) => ({ n, i })).sort((a, b) => ORDER.indexOf(a.n.kind) - ORDER.indexOf(b.n.kind) || a.i - b.i).slice(0, MAX_NUDGES).map(x => x.n);
+}
+/** Item ids whose AH prices the nudges use (Couch Mode's /book?ids=). */
+export const PROF_PRICE_IDS: number[] = [...XP_FOOD.map(f => f.id), ...LEVEL_BUYS.flatMap(b => b.items.map(i => i.id)), ...SECONDARY_STEPS.flatMap(s => (s.items ?? []).map(i => i.id))];
+
 /** The item subclass OmaBook saves for the weapon, as a plain word. */
 export function weaponWord(sub: unknown): string {
   return ({ 0: 'axe', 1: 'axe', 4: 'mace', 5: 'mace', 6: 'polearm', 7: 'sword', 8: 'sword', 10: 'staff', 15: 'dagger' } as Record<number, string>)[typeof sub === 'number' ? sub : -1] ?? 'weapon';
 }
 
 /** The item ids whose auction prices the book uses (Couch Mode's /book?ids=). */
-export const PRICE_IDS: number[] = [...POTION, ...WEIGHTSTONE, ...SHARPENING].map(w => w.id);
+export const PRICE_IDS: number[] = [...new Set([...[...POTION, ...WEIGHTSTONE, ...SHARPENING].map(w => w.id), ...PROF_PRICE_IDS])];
 
 /** Every icon the book can show: shipped in assets/omashu/book/icons. */
 export const ICONS: string[] = [...new Set([
   ...TREE.map(t => t.icon), ...LADDER.map(r => r.icon), ...CLASS_QUESTS.map(q => q.icon),
   ...[FOOD, WATER, POTION, WEIGHTSTONE, SHARPENING, BANDAGE].flat().map(w => w.icon),
   ...Object.values(FIGHTS).flat().map(f => f[3]), ...Object.values(SPELLS).map(g => g.icon), ...CLASS_QUESTS.map(q => q.icon), 'spell_holy_devotionaura', 'spell_holy_fistofjustice', 'spell_holy_resurrection', 'classicon_paladin', 'inv_misc_book_09', 'inv_chest_chain_05',
-  ...DETOURS.map(d => d.icon), 'trade_engineering', 'trade_alchemy', 'achievement_pvp_h_01', 'inv_bannerpvp_01',
+  ...DETOURS.map(d => d.icon), 'trade_engineering', 'trade_alchemy', 'achievement_pvp_h_01', 'inv_bannerpvp_01', ...Object.values(PROF_ICON), ...Object.values(FOREVER_ICONS),
 ])].sort();
 /** Icons the remote fetches from Wowhead's icon store on first use instead of shipping them. */
-export const FETCHED_ICONS: string[] = [...new Set([...LADDER.map(r => r.icon), 'trade_engineering', 'trade_alchemy'])];
+export const FETCHED_ICONS: string[] = [...new Set([...LADDER.map(r => r.icon), 'trade_engineering', 'trade_alchemy', 'inv_misc_pelt_wolf_01', 'spell_holy_sealofsacrifice', ...Object.values(FOREVER_ICONS)])];
 
 // ------------------------------------------------------------------ what the phone draws
 
@@ -391,6 +615,8 @@ export interface BookView {
   road: RoadPoint[]; off: OffPath[];
   bracket: string;
   /** The WoW home's Now page (sheet 27): quests worth a detour, the two profession switches once due, bag counts. */
+  /** Professions and gold (2026-11-28): at most 3 nudges, each with the guide a tap opens. */
+  nudges: Nudge[];
   detours: Detour[]; swaps: Swap[]; bags: Record<string, number>; /** weapon skills and plate to learn next time in town */ learn: Learn[]; /** detour quests in his log no longer worth it */ drops: Drop[];
   /** What he holds: its DPS (0 = unknown) and a plain word for it ("mace"). */
   weapon: { dps: number; word: string };
@@ -461,7 +687,8 @@ function lowerCarried(bags: Record<string, number>, list: Ware[], lvl: number): 
   let b: Ware | null = null; for (const w of list) if (w.lvl < lvl && bags[w.id] && (!b || w.lvl > b.lvl)) b = w; return b;
 }
 
-export function makeBook(raw: unknown, prices: Record<string, number> = {}): BookView | null {
+/** history: Improved Forever's price days for items in his bags (sell now); names: their names (the remote asks Wowhead). */
+export function makeBook(raw: unknown, prices: Record<string, number> = {}, history: Record<string, PriceDay[]> = {}, itemNames: Record<string, string> = {}): BookView | null {
   if (!raw || typeof raw !== 'object') return null;
   const s = raw as BookSave;
   if (s.class !== 'PALADIN') return null;
@@ -587,6 +814,11 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
   const learn = learnErrands(level, skills, myDps, known);
   const drop = drops(s.log, myDps, doneIds);
   const sw = swaps(level, skills);
+  const caps: Record<string, number> = {};
+  for (const [k, v] of Object.entries(s.caps ?? {})) if (typeof v === 'number' && v > 0) caps[k] = v;
+  const nskills: Record<string, number> = {};
+  for (const [k, v] of Object.entries(skills)) if (typeof v === 'number') nskills[k] = v;
+  const nudges = profNudges({ level, zone: typeof s.zone === 'string' ? s.zone : '', skills: nskills, caps, bags, weaponSub: typeof owned?.sub === 'number' ? owned.sub : undefined, price, history: history ?? {}, names: itemNames });
 
   // the spec: the tree with the most points
   const per: Record<string, number> = {};
@@ -602,7 +834,7 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}): Boo
     spec: spec && spec[1] > 0 ? spec[0] : '', zone: typeof s.zone === 'string' ? s.zone : '', at: num(s.at), money: Math.max(0, Math.floor(num(s.money))),
     cards, restock, fine: fine.length ? `All stocked: ${fine.join(', ')}.` : '',
     ranks, next: nt?.name ?? nextTalent(ranks, level + 1)?.name ?? null, ...(({ road: r, off }) => ({ road: r, off }))(road(ranks)),
-    detours: dets, swaps: sw, learn, drops: drop, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
+    nudges, detours: dets, swaps: sw, learn, drops: drop, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
     cu: {
       rich: s.cu?.rich === true, max: num(s.cu?.max) > 0 ? num(s.cu?.max) : null,
       list: cuRows.filter(u => Number.isInteger(u.id) && num(u.id) > 0 && typeof u.name === 'string').slice(0, 10)

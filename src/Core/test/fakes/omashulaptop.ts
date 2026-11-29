@@ -61,6 +61,8 @@ export class FakeLaptop {
   /** OmaBook's newest save as Couch Mode's GET /book serves it (null until a character saved), aux's prices, and the ids asked. */
   bookSave: unknown = null;
   bookPrices: Record<string, number> = {};
+  /** /ah/prices' days per item ([day, lowest, market, listed]); null = the fixed answer the remote tests expect */
+  ahHistory: Record<string, [number, number, number, number][]> | null = null;
   bookIds: string[] = [];
   /** What the trackpad sent, in order. */
   mouse: Record<string, unknown>[] = [];
@@ -201,7 +203,7 @@ export class FakeLaptop {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/ah/items') { j(200, { at: '2026-11-11T00:00:00.000Z', items: this.ahItems }); return; }
-    if (req.method === 'GET' && url.pathname === '/ah/prices') { this.pricesAsked = url.searchParams.get('ids') ?? ''; j(200, { at: '2026-11-27T00:00:00.000Z', items: { 2770: [[20783, 93, 99, 11618], [20784, 78, 213, 3638]], 2771: [[20784, -5, 'x', 1]] } }); return; }
+    if (req.method === 'GET' && url.pathname === '/ah/prices') { this.pricesAsked = url.searchParams.get('ids') ?? ''; if (this.ahHistory) { const want = this.pricesAsked.split(','); j(200, { at: '2026-11-28T00:00:00.000Z', items: Object.fromEntries(Object.entries(this.ahHistory).filter(([k]) => want.includes(k))) }); return; } j(200, { at: '2026-11-27T00:00:00.000Z', items: { 2770: [[20783, 93, 99, 11618], [20784, 78, 213, 3638]], 2771: [[20784, -5, 'x', 1]] } }); return; }
     if (req.method === 'POST' && url.pathname === '/type') {
       let b = '';
       req.on('data', d => { b += d; });

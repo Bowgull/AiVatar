@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { profNudges, spike, nearest, PROF_TRAINERS, MAX_NUDGES, type PriceDay } from '../src/omashubook.ts';
 import { makeBook, nextTalent, road, coin, rotation, detours, drops, swaps, learnErrands, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
 
 // the Horde book (2026-11-27): Icy Veins' order at 23, holding the Moonsilver Blade, the Bandarion and Redemption chains done
@@ -314,4 +315,89 @@ test('detours: 25% better to be worth the trip; an outgrown quest in the log is 
   assert.deepEqual(drops([99], 12, new Set([99])), [], 'done: nothing to drop');
   assert.deepEqual(drops([99], 0, new Set()), [], 'weapon unknown: never offer to drop');
   assert.deepEqual(drops(undefined, 12, new Set()), [], 'no log read');
+});
+
+// ---- professions and gold (2026-11-28; omashu reports/WoW Forever professions for Ret leveling.md, "Twelve phone cards")
+const days = (markets: number[], listed = 314): PriceDay[] => markets.map((m, k) => [20779 + k, m, m, listed]);
+const lich = days([3200, 3300, 3400, 3500, 3400, 3600, 3300, 5400]);
+const durotar = (o: Partial<BookSave> = {}) => base({ level: 10, zone: 'Durotar', weapon: { id: 1194, dps: 7.4, sub: 5 }, bags: { 2447: 14, 249399: 3, 117: 5 },
+  skills: { Herbalism: 57, Skinning: 73, 'First Aid': 1, Cooking: 1 }, caps: { Herbalism: 75, Skinning: 75, 'First Aid': 75, Cooking: 75 }, ...o });
+
+test('level 10 in Durotar: Skinning wall, then the Frilled Lichen spike, then Longjaw, in that order', () => {
+  const b = makeBook(durotar(), { 4592: 17 }, { 249399: lich })!;
+  assert.deepEqual(b.nudges.map(n => n.kind), ['wall', 'sell', 'eat']);
+  const [wall, sell, eat] = b.nudges;
+  assert.equal(wall.t, 'Train Journeyman Skinning'); assert.equal(wall.cost, 500);
+  assert.match(wall.d, /Skinning 73\/75 · Thuwd/);
+  assert.deepEqual(wall.guide.places!.map(p => p.who), ['Thuwd', 'Dranh', 'Rand Rhobart'], 'nearest first: Orgrimmar and the Barrens before Tirisfal');
+  assert.equal(sell.t, 'Sell Frilled Lichen'); assert.equal(sell.cost, 5400 * 3); assert.match(sell.d, /54s each, usually 34s · you have 3/);
+  assert.equal(sell.guide.history!.listed, 314);
+  assert.equal(eat.item, 4592); assert.match(eat.d, /17c on the AH/);
+});
+
+test('rank wall: off without a cap, off below cap - 5, off before the level, "capped" at the cap, never past the plan', () => {
+  const kinds = (o: Partial<BookSave>) => makeBook(durotar({ bags: { 4592: 5 }, ...o }))!.nudges.filter(n => n.kind === 'wall');
+  assert.equal(kinds({ caps: undefined }).length, 0, 'no maxRank saved yet: say nothing');
+  assert.equal(kinds({ skills: { Skinning: 69 } }).length, 0);
+  assert.equal(kinds({ level: 9 }).length, 0, 'Journeyman needs level 10');
+  const at = kinds({ skills: { Herbalism: 75 } })[0];
+  assert.match(at.d, /Herbalism 75\/75: capped · Mishiki/, "Sen'jin is in Durotar: Mishiki first");
+  assert.match(at.guide.lead, /capped/);
+  assert.equal(kinds({ level: 35, skills: { Skinning: 222 }, caps: { Skinning: 225 } }).length, 0, 'Skinning only goes to Expert: it is unlearned at 50');
+  assert.equal(kinds({ level: 35, skills: { Herbalism: 222 }, caps: { Herbalism: 225 } })[0].cost, 50000);
+});
+
+test('sell now: 1.5x the 7-day middle price, 50 listed, 7 scan days; never a "hold for raids" herb', () => {
+  assert.ok(spike(lich));
+  assert.equal(spike(lich.slice(-6)), null, 'fewer than 7 scan days: off');
+  assert.equal(spike(days([3200, 3300, 3400, 3500, 3400, 3600, 3300, 5000])), null, '5000 < 1.5 x 3400');
+  assert.equal(spike(days([3200, 3300, 3400, 3500, 3400, 3600, 3300, 5400], 49)), null, 'too few listed');
+  const b = makeBook(durotar({ bags: { 13468: 2, 4592: 5 } }), {}, { 13468: lich })!;
+  assert.ok(!b.nudges.some(n => n.kind === 'sell'), 'Black Lotus is held for the raids');
+});
+
+test('eat for XP: off while he carries food of his band, the band moves with his level', () => {
+  assert.ok(!makeBook(durotar({ bags: { 4592: 4 } }))!.nudges.some(n => n.kind === 'eat'));
+  assert.ok(!makeBook(durotar({ bags: { 2681: 4 } }))!.nudges.some(n => n.kind === 'eat'), 'his own Roasted Boar Meat counts at 10');
+  const e = makeBook(durotar({ level: 26, bags: { 4592: 4 }, caps: {} }))!.nudges.find(n => n.kind === 'eat')!;
+  assert.equal(e.item, 8364, 'at 25 the Longjaw is a band behind: Mithril Head Trout');
+});
+
+test('level-up buy: two levels from its level; weightstone for a mace, sharpening stone for an axe', () => {
+  const at = (level: number, sub: number) => makeBook(durotar({ level, weapon: { id: 1, dps: 9, sub }, bags: { 4592: 5 }, caps: {} }))!.nudges.find(n => n.kind === 'buy');
+  const mace = at(15, 5)!;
+  assert.equal(mace.t, 'Level 15: 4 Forceful Medium kits');
+  assert.ok(mace.guide.items!.some(i => i.name === 'Heavy Weightstone'));
+  assert.ok(at(16, 1)!.guide.items!.some(i => i.name === 'Heavy Sharpening Stone'));
+  assert.equal(at(17, 5), undefined, 'gone after two levels');
+  assert.equal(at(14, 5), undefined);
+  assert.equal(at(20, 5)!.t, 'Level 20: Elixir of Ogre Strength');
+});
+
+test('Cooking and First Aid: the book at 125, the recipe for 10 points, Triage only from 35', () => {
+  const nu = (o: Partial<BookSave>) => makeBook(durotar({ bags: { 4592: 5 }, caps: {}, level: 21, ...o }))!.nudges;
+  const book = nu({ skills: { 'First Aid': 128 } }).find(n => n.kind === 'book')!;
+  assert.equal(book.cost, 10000); assert.equal(book.guide.places![0].who, "Balai Lok'Wein");
+  assert.equal(nu({ skills: { 'First Aid': 128 }, caps: { 'First Aid': 225 } }).find(n => n.kind === 'book'), undefined, 'already read');
+  assert.equal(nu({ skills: { Cooking: 52 } }).find(n => n.kind === 'recipe')!.t, 'Learn Longjaw Mud Snapper');
+  assert.equal(nu({ skills: { Cooking: 61 } }).find(n => n.kind === 'recipe'), undefined, 'ten points on: he has it');
+  assert.equal(nu({ skills: { 'First Aid': 225 }, caps: { 'First Aid': 225 } }).find(n => n.kind === 'quest'), undefined, 'Triage needs level 35');
+  assert.equal(nu({ level: 35, skills: { 'First Aid': 225 }, caps: { 'First Aid': 225 } }).find(n => n.kind === 'quest')!.t, 'Do Triage');
+  const fa = nu({ skills: { 'First Aid': 41 } }).find(n => n.kind === 'recipe')!;
+  assert.equal(fa.guide.places![0].who, 'Rawrk', 'a trainer recipe: the nearest First Aid trainer');
+});
+
+test('never more than 3 nudges, in the report\'s order', () => {
+  const n = profNudges({ level: 20, zone: 'Durotar', skills: { Herbalism: 148, Skinning: 150, 'First Aid': 128, Cooking: 52 }, caps: { Herbalism: 150, Skinning: 150 },
+    bags: { 249399: 3 }, weaponSub: 5, price: () => null, history: { 249399: lich } });
+  assert.equal(MAX_NUDGES, 3);
+  assert.deepEqual(n.map(x => x.kind), ['wall', 'wall', 'sell'], 'eat, buy, book and recipe all qualify but wait');
+  const m = profNudges({ level: 20, zone: 'Durotar', skills: { 'First Aid': 128, Cooking: 52 }, caps: {}, bags: {}, weaponSub: 5, price: () => null, history: {} });
+  assert.deepEqual(m.map(x => x.kind), ['buy', 'eat', 'book']);
+});
+
+test('nearest trainer: his zone, then next door, then his continent', () => {
+  assert.deepEqual(nearest(PROF_TRAINERS.Herbalism, 'Tirisfal Glades').map(t => t.who), ['Faruza', 'Martha Alliestar', 'Jandi']);
+  assert.deepEqual(nearest(PROF_TRAINERS.Herbalism, 'The Barrens', 2).map(t => t.who), ['Jandi', 'Mishiki']);
+  assert.equal(nearest(PROF_TRAINERS.Herbalism, '').length, 3, 'no zone read: table order');
 });
