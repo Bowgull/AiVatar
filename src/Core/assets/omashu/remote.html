@@ -699,6 +699,10 @@ svg.px{shape-rendering:crispEdges}
 .wh .talk.hold .tk-cancel{display:flex}.wh .talk.hold .tk-chev{display:block}.wh .talk.arm .tk-chev{display:none}
 .wh .tk-lbl{position:relative;z-index:2;text-shadow:0 1px 0 #000,0 0 6px #000;margin-top:6px;font:600 13px "Pixelify Sans";color:#f6e6c4;letter-spacing:.3px;text-align:center;min-height:18px}
 .wh .talk.hold .tk-lbl{color:#ffcf7a}.wh .talk.arm .tk-lbl{color:#ff7a5a}
+/* at full voice the ring's bottom flames reach 120 px under the mic's centre, 32 px past the stage: the label sits below
+   them while holding, and the hidden Type key gives up that room so nothing else moves (spacing only, 2026-12-01) */
+.wh .talk .tk-lbl,.wh .talk .tk-type{transition:margin-top .22s var(--arrive)}
+.wh .talk.hold .tk-lbl{margin-top:38px}.wh .talk.hold .tk-type{margin-top:-22px}
 .wh .tk-type,.wh .tk-stop{margin-top:10px;height:44px;padding:0 22px;border-radius:22px;display:flex;align-items:center;gap:10px;cursor:pointer;
   background:#24160c;box-shadow:inset 0 0 0 2px #6a3a1e,0 2px 0 #0008;font:500 15px Figtree,system-ui;color:#f0e2bf}
 .wh .tk-type svg{width:28px;height:16px}
@@ -734,6 +738,10 @@ svg.px{shape-rendering:crispEdges}
 .wh .upc .de{margin-top:2px}
 .wh .upc .src{font:12px Figtree,system-ui;color:#8a7b63;margin-top:2px}
 .wh .upc a.pgo{text-decoration:none}
+/* "Explain" beside "Full changelog" (h-updates): the add sheet's parchment key; Claude's take under the notes */
+.wh .upc .two{display:flex;gap:8px}.wh .upc .two .pgo:first-child{flex:1.6}.wh .upc .two .pgo{flex:1}
+.wh .upc .pgo.pa{background:#e7d8b4;color:#3a2212;box-shadow:inset 0 -3px 0 #0002,0 0 0 2px #3a1a08}
+.wh .upc .tx.ex{font-style:normal;max-height:none}
 .wh .swr{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 12px;border-top:1px solid #2a1a0e;font:600 15px Figtree,system-ui;color:#f0e2bf;cursor:pointer}
 .wh .swr:first-child{border-top:0}
 .wh .swr i{position:relative;width:52px;height:30px;border-radius:15px;background:#120a05;box-shadow:inset 0 0 0 2px #4a3018,inset 0 3px 6px #000;flex:none;transition:background .2s var(--arrive)}
@@ -805,6 +813,7 @@ svg.px{shape-rendering:crispEdges}
 <script src="/omacorrect.js"></script>
 <script src="/omatalk.js"></script>
 <script src="/flamering.js"></script>
+<script src="/omasay.js"></script>
 <script>
 // The phone grid, every pixel 3 CSS pixels (sheet 02 is 130 x 281 on a 390 x 844 iPhone). Wider or taller phones get
 // more grid, not a blurrier scale: the Couch Mode scene (320 x 180) is cropped to the middle and sits 43 above the bottom.
@@ -980,7 +989,7 @@ fit();addEventListener('resize',fit);
 
 // every ask gives up after 6 s (the book 8 s), so a hung one never leaves polling or a busy flag stuck (2026-11-26)
 const wait=ms=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
-const api=(p,body)=>fetch(p,{...(body===undefined?{cache:'no-store'}:{method:'POST',headers:{'x-omashu':'1','Content-Type':'application/json'},body:JSON.stringify(body)}),signal:wait(p.startsWith('/api/omahome/words')?20000:p.startsWith('/api/book')?8000:6000)})
+const api=(p,body)=>fetch(p,{...(body===undefined?{cache:'no-store'}:{method:'POST',headers:{'x-omashu':'1','Content-Type':'application/json'},body:JSON.stringify(body)}),signal:wait(p.startsWith('/api/omahome/words')?20000:p.startsWith('/api/updates/explain')?60000:p.startsWith('/api/book')?8000:6000)})
   .then(r=>r.json().then(j=>({ok:r.ok,status:r.status,j}),()=>({ok:r.ok,status:r.status,j:{}}))).catch(()=>({ok:false,status:0,j:{}}));
 
 // ---------- the controls sheet ----------
@@ -1100,7 +1109,7 @@ function openConvo(id,dir){
   logEl=$('div','log'+(dir?' '+dir:''));shownSeq=0;
   logStuck=true;logEl.addEventListener('scroll',()=>{logStuck=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40});
   if(window.ResizeObserver){logRO=logRO||new ResizeObserver(()=>{if(logStuck&&logEl)logEl.scrollTop=logEl.scrollHeight});logRO.observe(logEl)}
-  swipeOn(logEl);
+  swipeOn(logEl);sayOn(logEl,logWord);
   dotsEl=$('div','cdots');
   trayEl=tray(null);moreEl=$('div','emsheet');
   sendEl=$('div','send');
@@ -1515,6 +1524,38 @@ function tooltip(s){
       const row=$('div',(x.r?'two ':'')+(x.c||''));row.appendChild($('span',null,x.l));if(x.r)row.appendChild($('span',null,x.r));body.appendChild(row)})});
 }
 
+// ---------- Say it (omahome PLAN.md "Voice", 2026-12-01): hold a word in chat, or a name in errands or bags ----------
+// The phone says it (the page's speechSynthesis) and shows a sound-it-out spelling in the WoW tooltip's own look.
+// "how it's usually said" only where the word list names a source; a guess carries no label. A hold never taps:
+// the row's own tap, the click after it, the fire and hold-to-talk all stay out of it.
+const SAYQ={swallow:false};
+document.addEventListener('pointerdown',()=>{SAYQ.swallow=false},true);
+document.addEventListener('click',e=>{if(SAYQ.swallow){SAYQ.swallow=false;e.stopPropagation();e.preventDefault()}},true);
+function sayPop(word){
+  if(talk)return;const I=OmaSay.info(word,OH.cfg&&OH.cfg.words&&OH.cfg.words.say);if(!I)return;
+  closeMenus();OmaSay.say(I.word);NB.buzz('tap');
+  const t=$('div','tip'),nm=$('div','nm',I.word);nm.style.color='#fff';t.append(nm,$('div',null,I.spelling));
+  if(I.sourced)t.appendChild($('div','fine','how it’s usually said'));
+  app.appendChild(t);
+  const close=()=>{document.removeEventListener('pointerdown',close,true);t.remove()};
+  document.addEventListener('pointerdown',close,true)}
+function sayOn(el,get){
+  const pr=OmaSay.press({onFire:(x,y)=>{
+    for(let n=el;n&&n.classList;n=n.parentElement)n.classList.remove('down');   // a row's own tap (onTap) never fires after a hold
+    SAYQ.swallow=true;const w=get(x,y);if(w)sayPop(w)}});
+  el.addEventListener('pointerdown',e=>pr.down(e.clientX,e.clientY));
+  el.addEventListener('pointermove',e=>pr.move(e.clientX,e.clientY));
+  el.addEventListener('pointerup',()=>pr.up());el.addEventListener('pointercancel',()=>pr.cancel());
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+// the word under the finger: each word's own boxes on screen (works with selection off, unlike a caret lookup)
+function wordAtPoint(el,x,y){const r=document.createRange(),tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+  while((n=tw.nextNode()))for(const m of OmaSay.words(n.data)){r.setStart(n,m.i);r.setEnd(n,m.i+m.w.length);
+    for(const b of r.getClientRects())if(x>=b.left-3&&x<=b.right+3&&y>=b.top-3&&y<=b.bottom+3)return m.w}
+  return null}
+function logWord(x,y){const t=document.elementFromPoint(x,y);if(!t||!logEl||!logEl.contains(t)||t.closest('.tm,.when'))return null;
+  const lk=t.closest('.lk');if(lk)return lk.dataset.name||lk.textContent.trim()||null;   // an item or quest link: its whole name
+  return wordAtPoint(t.closest('.bub,.ln,.gw,.l')||t,x,y)}
+
 // ---------- say it, send it (Joshua 2026-11-09: no confirm card for typed lines) ----------
 // Enter or the Send button sends straight away and the keyboard stays up. The line shows in the log at once, faded,
 // until WoW's own copy arrives; if Couch Mode refuses it the text goes back in the box with a short note.
@@ -1881,6 +1922,7 @@ function drawNow(){
       <div class="pgo${home.sent[d.id]?' sent':''}" data-q="${d.id}">${home.sent[d.id]?TICK+'Sent to Polestar':STAR+'Add to Polestar'}</div></div>`}
   w.innerHTML=h;w.scrollTop=top;
   w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
+  w.querySelectorAll('.it').forEach(e=>sayOn(e,()=>{const m=errands()[+e.dataset.i];return m?m.n:null}));
   w.querySelectorAll('.it').forEach(e=>e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;saveErrands(a);e.classList.toggle('done',m.done);home.nowSig=nowSig()}));
   w.querySelector('.add').addEventListener('click',openAsk);
   w.querySelectorAll('.er[data-auto]').forEach(e=>e.addEventListener('click',()=>{knock();toggleAuto(e.dataset.auto)}));
@@ -1938,7 +1980,7 @@ function closeAsk(now){const A=home.ask;if(!A)return;home.ask=null;const i=A.el.
 function askRow(n,id,q,on,bare){
   const g=$('div','asg'+(on?' on':''));
   if(id){const im=$('img');im.alt='';im.src='/api/item/'+id+'.jpg';im.onerror=()=>im.replaceWith($('span','noimg'));g.appendChild(im)}else g.appendChild($('span','noimg'));
-  const t=$('div','ti',n);t.style.color=QCOLOR[q]||'#fff';g.appendChild(t);
+  const t=$('div','ti',n);t.style.color=QCOLOR[q]||'#fff';g.appendChild(t);sayOn(t,()=>n);
   const p=id&&!bare?priceOf(id):null;if(p){const pr=$('div','p');pr.innerHTML=prMoney(p.low)+(p.usual?`<small>usually ${prMoney(p.usual).replace(/<[^>]+>/g,'')}</small>`:'');g.appendChild(pr)}
   return g}
 // a tap acts when the finger lifts on the row, and keeps the keyboard up (as the mouse pad's suggestions, 2026-11-27)
@@ -1950,7 +1992,7 @@ function findRow(icon,title,sub,btn,cls){
   const g=$('div','asg'+(cls?' '+cls:''));
   if(icon&&icon[0]==='<'){const n=$('span','nt');n.innerHTML=icon;g.appendChild(n)}
   else if(icon){const im=$('img');im.alt='';im.src=icon;im.onerror=()=>im.replaceWith($('span','noimg'));g.appendChild(im)}else g.appendChild($('span','noimg'));
-  const t=$('div','ti');t.append(title);if(sub)t.appendChild($('small',null,sub));g.appendChild(t);
+  const t=$('div','ti');t.append(title);if(sub)t.appendChild($('small',null,sub));g.appendChild(t);sayOn(t,()=>String(title).replace(/^“|”$/g,''));
   if(btn){const b=$('span','sb'+(btn[2]?' '+btn[2]:''),btn[0]);onTap(b,btn[1]);g.appendChild(b)}
   return g}
 function itemSub(id){const p=id?priceOf(id):null;return p?`${prMoney(p.low).replace(/<[^>]+>/g,'').trim()} on the AH`:'No AH price yet'}
@@ -1970,7 +2012,7 @@ function drawAsk(){
     if(foundFirst||ib)hdr('BEST MATCH');
     if(foundFirst){
       if(fb.kind==='train')rows.appendChild(findRow(BI(fb.icon),fb.n,fb.where,['Guide me',()=>{knock();trainGuide(fb)}],'best'));
-      else if(fb.kind==='quest')rows.appendChild(findRow(BI(fb.icon),fb.n,fb.where,['Guide me',()=>{knock();api('/api/send',{omq:fb.quest});closeAsk()}],'best'));
+      else if(fb.kind==='quest')rows.appendChild(findRow(BI(fb.icon),fb.n,fb.where,['Guide me',()=>guideQuest(fb)],'best'));
       else rows.appendChild(findRow(PIN,fb.n,fb.where,null,'best'));
       const g=rows.lastChild;onTap(g.querySelector('.ti'),()=>{knock();addErrand(fb.kind==='place'?{n:fb.n,kind:'note'}:{n:fb.n,kind:fb.kind,where:fb.where,...(fb.quest?{quest:fb.quest}:{})})});
     }else if(ib){const g=findRow('/api/item/'+ib.it.id+'.jpg',ib.it.n,itemSub(ib.it.id),null,'best'+(A.sel&&A.sel.n===ib.it.n?' on':''));g.querySelector('.ti').style.color=QCOLOR[ib.it.q]||'#fff';onTap(g,()=>pick(ib.it));rows.appendChild(g);ids.push(ib.it.id)}
@@ -1978,8 +2020,11 @@ function drawAsk(){
     rows.appendChild(findRow(QUILL,`“${raw}”`,'Just a reminder, no item',['Add note',()=>{knock();addErrand({n:raw,kind:'note'})},'pa']));
     const rest=items.map(x=>x.it).filter(it=>foundFirst||it!==ib.it).slice(0,3);
     if(rest.length){hdr('ITEMS');for(const it of rest){const g=findRow('/api/item/'+it.id+'.jpg',it.n,itemSub(it.id),null,A.sel&&A.sel.n===it.n?'on':'');g.querySelector('.ti').style.color=QCOLOR[it.q]||'#fff';onTap(g,()=>pick(it));rows.appendChild(g);ids.push(it.id)}}
-    const more=F?[...F.train,...F.quests,...F.places].filter(x=>!foundFirst||x!==fb&&x.n!==fb.n).slice(0,3):[];
-    if(more.length){hdr('TRAINERS, QUESTS AND PLACES');for(const f of more){const g=findRow(f.kind==='place'?PIN:BI(f.icon),f.n,f.where,f.kind==='train'?['Guide me',()=>{knock();trainGuide(f)}]:null);onTap(g.querySelector('.ti'),()=>{knock();addErrand(f.kind==='place'?{n:f.n,kind:'note'}:{n:f.n,kind:f.kind,where:f.where,...(f.quest?{quest:f.quest}:{})})});rows.appendChild(g)}}
+    // trainers and skills, then quests and places (Polestar Codex): a quest's Guide me hands it to Polestar (/omq <id>)
+    const notBest=x=>!foundFirst||x!==fb&&x.n!==fb.n;
+    const groups=F?[['TRAINERS AND SKILLS',F.train.filter(notBest).slice(0,3)],['QUESTS AND PLACES',[...F.quests,...F.places].filter(notBest).slice(0,4)]]:[];
+    for(const [title,list] of groups){if(!list.length)continue;hdr(title);
+      for(const f of list){const g=findRow(f.kind==='place'?PIN:BI(f.icon),f.n,f.where,f.kind==='train'?['Guide me',()=>{knock();trainGuide(f)}]:f.kind==='quest'?['Guide me',()=>guideQuest(f)]:null);onTap(g.querySelector('.ti'),()=>{knock();addErrand(f.kind==='place'?{n:f.n,kind:'note'}:{n:f.n,kind:f.kind,where:f.where,...(f.quest?{quest:f.quest}:{})})});rows.appendChild(g)}}
   }
   const sel=A.sel;
   if(sel){hdr('HOW MANY');const g=askRow(sel.n,sel.id,sel.q,false,true);g.style.cursor='default';
@@ -2443,18 +2488,28 @@ async function openUpdates(){home.sub='updates';home.upd=null;home.nowSig='';dra
 function updLine(){const u=chat.upd;if(!u||!u.wow&&!u.addons)return '';
   const t=u.wow&&u.addons?`WoW + ${u.addons} add-on${u.addons>1?'s':''} updated today`:u.wow?'WoW updated today':`${u.addons} add-on${u.addons>1?'s':''} updated today`;
   return `<div class="upl" data-go="updates">${t}<span>›</span></div>`}
+// "Explain this" (PLAN.md): Claude's short plain-English take, asked only on a tap; Aang keeps it, so the next tap is free
+const EXL=[];
+const exText=e=>e.explain?`<div class="tx ex">${esc(e.explain)}</div><div class="src">explained by Claude</div>`:'';
+function exKeys(e,link){if(!e.text||e.explain)return link;EXL.push(e);return `<div class="two">${link}<div class="pgo pa" data-ex="${EXL.length-1}">Explain</div></div>`}
+async function explainUpd(e,b){if(!e||b.classList.contains('busy'))return;knock();b.classList.add('busy');
+  const {ok,j}=await api('/api/updates/explain',{at:e.at,kind:e.kind,name:e.name});b.classList.remove('busy');
+  if(ok&&j&&j.text){e.explain=j.text;if(home.sub==='updates'){home.nowSig='';drawNow()}return}
+  b.classList.add('no');b.textContent=j&&j.why==='no-claude'?'Claude isn’t here':'Try again';setTimeout(()=>{b.classList.remove('no');b.textContent='Explain'},2500)}
 function drawUpdates(){
   const w=home.well,U=home.upd;if(!U){w.innerHTML='';return}
+  EXL.length=0;
   const st=U.wow||{},facts=!st.addonsOutOfDate||!st.luaErrors?'':st.addonsOutOfDate.length||st.luaErrors.length?[st.addonsOutOfDate.length?`Behind: ${st.addonsOutOfDate.join(', ')}.`:'',st.luaErrors.length?`${st.luaErrors.length} Lua error${st.luaErrors.length>1?'s':''} from Oma add-ons.`:''].filter(Boolean).join(' '):'All Oma add-ons still load, no new errors.';
   let h='';
   (U.days||[]).forEach((d,k)=>{h+=`<div class="k"${k?' style="margin-top:12px"':''}>${k?esc(dayWord(d.day)):'Updates'}<b>${k?'':'since you last looked'}</b></div>`;
     for(const e of d.items){const when=`${dayWord(d.day)} ${clock(e.at)}`;
-      if(e.kind==='wow')h+=`<div class="upc"><div class="top"><div class="ic">${SCROLL_PX}</div><div><div class="ti">WoW updated</div><div class="vv">Build ${esc(build(e.from))} → ${esc(build(e.to))} · ${esc(when)}</div>${e.text?`<div class="tx">${esc(e.text)}</div>`:`<div class="de">Blizzard hasn’t posted notes for this build yet.${facts?' '+esc(facts):''}</div>`}</div></div>${e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">Open Blizzard’s notes</a>`:''}</div>`;
-      else if(e.kind==='addon')h+=`<div class="upc"><div class="top"><div class="ic">${BOX_PX}</div><div><div class="ti">${esc(e.name)}</div><div class="vv">${esc(e.from)} → ${esc(e.to)} · ${esc(when)}</div>${e.text?`<div class="tx">“${esc(e.text)}”</div><div class="src">the author’s changelog</div>`:'<div class="de">The author didn’t write notes for this version.</div>'}</div></div>${e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">${e.text?'Full changelog':'Find its page'}</a>`:''}</div>`;
+      if(e.kind==='wow')h+=`<div class="upc"><div class="top"><div class="ic">${SCROLL_PX}</div><div><div class="ti">WoW updated</div><div class="vv">Build ${esc(build(e.from))} → ${esc(build(e.to))} · ${esc(when)}</div>${e.text?`<div class="tx">${esc(e.text)}</div>${exText(e)}`:`<div class="de">Blizzard hasn’t posted notes for this build yet.${facts?' '+esc(facts):''}</div>`}</div></div>${exKeys(e,e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">Open Blizzard’s notes</a>`:'')}</div>`;
+      else if(e.kind==='addon')h+=`<div class="upc"><div class="top"><div class="ic">${BOX_PX}</div><div><div class="ti">${esc(e.name)}</div><div class="vv">${esc(e.from)} → ${esc(e.to)} · ${esc(when)}</div>${e.text?`<div class="tx">“${esc(e.text)}”</div><div class="src">the author’s changelog</div>${exText(e)}`:'<div class="de">The author didn’t write notes for this version.</div>'}</div></div>${exKeys(e,e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">${e.text?'Full changelog':'Find its page'}</a>`:'')}</div>`;
       else h+=`<div class="upc"><div class="top"><div class="ic">${WARN_PX}</div><div><div class="ti">${e.kind==='lua'?'New Lua error':esc(e.name)+' is out of date'}</div><div class="vv">${esc(when)}</div>${e.kind==='lua'?`<div class="tx">${esc(e.text||e.name)}</div>`:'<div class="de">Its .toc doesn’t list this WoW version yet.</div>'}</div></div></div>`}});
   const A=OH.cfg&&OH.cfg.alerts;
   if(A){h+=`<div class="k" style="margin-top:14px">Alerts <b>to this phone</b></div><div class="swl">${[['whisper','Whispers'],['guild','Guild'],['party','Party'],['say','Say'],['updates','Updates']].map(([k,t])=>`<div class="swr${A[k]?' on':''}" data-k="${k}">${t}<i></i></div>`).join('')}</div>`}
   w.innerHTML=h;
+  w.querySelectorAll('.pgo[data-ex]').forEach(b=>b.addEventListener('click',()=>explainUpd(EXL[+b.dataset.ex],b)));
   w.querySelectorAll('.swr').forEach(r=>r.addEventListener('click',async()=>{knock();const A=OH.cfg.alerts,k=r.dataset.k,next={...A,[k]:!A[k]};
     r.classList.toggle('on',next[k]);const {ok,j}=await api('/api/omahome/alerts',next);if(ok&&j.alerts)OH.cfg.alerts=j.alerts;else r.classList.toggle('on',A[k])}))}
 
@@ -2467,6 +2522,7 @@ function drawBags(){
   w.innerHTML=`<div class="k">Bags <b>${m==null?'':m<1?'just now':m+' min ago'}</b></div><div class="bgrid">${B.bags.map((b,i)=>`<div class="bs" data-i="${i}"><img src="/api/item/${b.id}.jpg" alt="">${b.count>1?`<b>${b.count}</b>`:''}</div>`).join('')}</div><div class="bnm"></div>`;
   w.querySelectorAll('.bs img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
   const nm=w.querySelector('.bnm');
+  w.querySelectorAll('.bs').forEach(e=>sayOn(e,()=>{const b=B.bags[+e.dataset.i];return b&&b.name||null}));   // a hold says it, never uses it
   w.querySelectorAll('.bs').forEach(e=>e.addEventListener('click',async()=>{
     if(e.classList.contains('busy'))return;const b=B.bags[+e.dataset.i];knock();e.classList.add('busy');nm.textContent=b.name||'';
     const {ok,j}=await api('/api/use',{bag:b.bag,slot:b.slot});e.classList.remove('busy');
@@ -2490,6 +2546,8 @@ function findSoon(){clearTimeout(findT);findT=setTimeout(async()=>{const A=home.
 function addErrand(e){const a=errands().slice(),same=a.find(x=>x.n.toLowerCase()===e.n.toLowerCase());
   if(same){if(e.kind==='item')same.c=Math.min(999,(same.c||0)+(e.c||1));same.done=false}else a.push({...e,done:false});
   saveErrands(a);closeAsk();home.nowSig='';drawNow()}
+// a quest's Guide me: the laptop types /omq <id> through the normal send path; Polestar builds its guide in game
+function guideQuest(f){knock();if(f&&Number.isInteger(f.quest))api('/api/send',{omq:f.quest});closeAsk()}
 function trainGuide(f){closeAsk(true);openGuide({kind:'wall',guide:{title:f.n,lead:f.cost?`Costs ${money(f.cost)}.`:'',places:f.places||[]}})}
 // Talk to add: the same mic, held on the bar at the bottom of the add sheet ("buy 20 linen")
 function sayBar(A){

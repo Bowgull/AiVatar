@@ -17,7 +17,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseBagsLine, parseChatLine, parseGuildLine, tooltipLines, useLine, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
 import { writeFileAtomic } from './atomic.ts';
-import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanInfo, cleanWowState, ensureTopic, expiryPush, fetchChangelog, findErrands, HomeStore, loadWords, migrateErrands, postNtfy, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
+import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanExplain, cleanInfo, cleanWowState, ensureTopic, explainAsk, expiryPush, fetchChangelog, findErrands, HomeStore, loadCodex, loadWords, migrateErrands, postNtfy, readVoice, updateKey, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
 import { makeBook, spike, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
 
 export const REMOTE_PORT = 47880;
@@ -398,6 +398,13 @@ export interface RemoteOpts {
   push?: (p: Push) => Promise<boolean> | boolean | void;
   /** The internet for pushes and changelogs (tests pass a fake; default fetch). */
   external?: Fetch;
+  /** Polestar Codex's quests and places for the errands search (omahome-codex.json); missing = that group is absent. */
+  codexFile?: string;
+  /** "Explain this" on an update card: one Claude turn (core.ts: the quick model), null when it could not answer.
+   *  Left out, the button answers that nobody is there to explain. Tests pass a stub; nothing real is ever called. */
+  explain?: (prompt: string, system: string, facts: string) => Promise<string | null>;
+  /** His voice guide (default ~/.claude/skills/job-hunt/references/voice.md), read when a tap asks. */
+  voiceFile?: string;
 }
 
 export class OmashuRemote {
@@ -453,6 +460,8 @@ export class OmashuRemote {
   readonly bags = new BagSnapshot();
   private updatesAskedAt = -Infinity;
   private bagNames = new Map<number, string | null>();
+  /** "Explain this" asks still running, by update: a second tap waits on the first instead of asking again. */
+  private explaining = new Map<string, Promise<string | null>>();
 
   private o: RemoteOpts;
   constructor(o: RemoteOpts) {
@@ -561,6 +570,26 @@ export class OmashuRemote {
     const d = new Date(this.now()); d.setHours(0, 0, 0, 0);
     const today = this.home.s.updates.filter(e => e.at >= d.getTime());
     return { wow: today.some(e => e.kind === 'wow'), addons: new Set(today.filter(e => e.kind === 'addon').map(e => e.name)).size };
+  }
+  /** "Explain this" (PLAN.md): Claude's short take on one update's notes, asked once and kept on the entry. */
+  async explainUpdate(at: number, kind: string, name: string): Promise<{ ok: true; text: string } | { ok: false; why: 'unknown' | 'no-notes' | 'no-claude' | 'failed' }> {
+    const e = this.home.s.updates.find(x => x.at === at && x.kind === kind && x.name === name);
+    if (!e) return { ok: false, why: 'unknown' };
+    if (e.explain) return { ok: true, text: e.explain };
+    const voice = readVoice(this.o.voiceFile), ask = explainAsk(e, voice);
+    if (!ask) return { ok: false, why: 'no-notes' };
+    if (!this.o.explain) return { ok: false, why: 'no-claude' };
+    const key = updateKey(e);
+    let run = this.explaining.get(key);
+    if (!run) {
+      run = this.o.explain(ask.prompt, ask.system, ask.facts).then(cleanExplain, () => null).finally(() => this.explaining.delete(key));
+      this.explaining.set(key, run);
+    }
+    const text = await run;
+    if (!text) return { ok: false, why: 'failed' };
+    e.explain = text; this.home.save();
+    this.log(`explained ${kind} ${name}`);
+    return { ok: true, text };
   }
   /** The bag snapshot for the Bags page: names from the auction list, else Wowhead (cached). */
   async bagView(): Promise<{ at: string | null; bags: { bag: number; slot: number; id: number; count: number; name?: string }[] }> {
@@ -757,7 +786,7 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/emotes.json') { send(res, 200, readFileSync(CATALOG_FILE), 'application/json'); return; }
     if (req.method === 'GET' && p === '/api/favourites') { json(res, 200, { favourites: phone.favourites ?? CATALOG.favourites }); return; }
-    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
+    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
 
     if (req.method === 'GET' && p === '/api/poll') {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book
@@ -851,13 +880,13 @@ export class OmashuRemote {
         if (ensureTopic(n)) this.saveCfg();
         const l = this.o.cfg.laptop, w = loadWords(this.o.wordsFile ?? '');
         const host = (() => { try { return new URL(l.url).hostname; } catch { return ''; } })();
-        json(res, 200, { mouse: { host, port: l.movePort ?? 47801, key: l.key }, alerts: alertsOf(n), words: { version: w.version, hints: w.hints, map: w.map, letters: w.letters } });
+        json(res, 200, { mouse: { host, port: l.movePort ?? 47801, key: l.key }, alerts: alertsOf(n), words: { version: w.version, hints: w.hints, map: w.map, letters: w.letters, say: w.say } });
         return;
       }
       if (p === '/api/omahome/words') { const w = loadWords(this.o.wordsFile ?? ''); json(res, 200, { version: w.version, phrases: w.phrases }); return; }
       if (p === '/api/updates') { json(res, 200, { days: byDay(this.home.s.updates), wow: this.home.s.wow }); return; }
       if (p === '/api/errands') { json(res, 200, { list: this.home.s.errands, autoDone: this.home.s.autoDone, migrated: this.home.s.errandsMigrated }); return; }
-      if (p === '/api/errands/find') { json(res, 200, findErrands((url.searchParams.get('q') ?? '').slice(0, 60), this.zone())); return; }
+      if (p === '/api/errands/find') { json(res, 200, findErrands((url.searchParams.get('q') ?? '').slice(0, 60), this.zone(), loadCodex(this.o.codexFile))); return; }
       if (p === '/api/bags') { json(res, 200, await this.bagView()); return; }
       res.writeHead(404).end(); return;
     }
@@ -910,6 +939,13 @@ export class OmashuRemote {
       if (b?.all === true) this.inbox.clear(); else if (typeof b?.name === 'string' && b.name.length <= 48) this.inbox.seen(b.name); else { json(res, 400, { ok: false }); return; }
       this.home.s.inbox = this.inbox.unread; this.home.save();
       json(res, 200, { ok: true, inbox: this.inbox.unread });
+      return;
+    }
+    if (p === '/api/updates/explain') {   // "Explain this": only on his tap, once per update (the answer is kept)
+      const b = await body(req) as { at?: unknown; kind?: unknown; name?: unknown } | null;
+      if (!b || typeof b.at !== 'number' || typeof b.kind !== 'string' || typeof b.name !== 'string' || b.name.length > 200) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      const r = await this.explainUpdate(b.at, b.kind, b.name);
+      json(res, r.ok ? 200 : r.why === 'unknown' ? 404 : r.why === 'no-notes' ? 409 : 503, r);
       return;
     }
     if (p === '/api/omahome/alerts') {

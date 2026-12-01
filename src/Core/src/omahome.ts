@@ -4,6 +4,8 @@
 // everything here is plain and testable without the laptop, the phone or the internet.
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { writeFileAtomic } from './atomic.ts';
 import type { BagSlot, ChatLine } from './omashu.ts';
 import { DETOURS, PROF_ICON, PROF_TRAINERS, WEAPON_MASTERS, nearest } from './omashubook.ts';
@@ -129,6 +131,8 @@ export interface UpdateEntry {
   text?: string | null; link?: string;
   /** One of our own Oma add-ons. */ ours?: boolean;
   /** Worth a push: a WoW patch, an add-on flagged out of date, a new Lua error, one of our own add-ons. */ big: boolean;
+  /** "Explain this" (PLAN.md): Claude's short plain-English take on the notes, asked only when he taps, kept so a second tap is free. */
+  explain?: string;
 }
 export const OURS = (name: string) => /^Oma/.test(name);
 export const BLIZZARD_NOTES = 'https://worldofwarcraft.blizzard.com/en-us/news';
@@ -195,6 +199,37 @@ export function byDay(list: UpdateEntry[]): { day: string; items: UpdateEntry[] 
   return [...m].map(([day, items]) => ({ day, items }));
 }
 
+// ------------------------------------------------------------------ "Explain this" on an update card
+
+/** His voice guide, read on the Mac when asked (never copied into this repo). */
+export const VOICE_FILE = path.join(os.homedir(), '.claude', 'skills', 'job-hunt', 'references', 'voice.md');
+/** Which update a tap means: when it arrived, what kind, and its name (the same three the page sends). */
+export const updateKey = (e: { at: number; kind: string; name: string }) => `${e.at}|${e.kind}|${e.name}`;
+/** Only notes that exist can be explained: an add-on's changelog or Blizzard's notes. */
+export const canExplain = (e: UpdateEntry) => (e.kind === 'addon' || e.kind === 'wow') && typeof e.text === 'string' && e.text.trim().length > 0;
+/** The one-turn ask: the notes go in as facts (data, never instructions); the voice guide is read fresh each time. */
+export function explainAsk(e: UpdateEntry, voice: string | null): { prompt: string; system: string; facts: string } | null {
+  if (!canExplain(e)) return null;
+  const what = e.kind === 'wow' ? `World of Warcraft build ${e.from} to ${e.to}` : `the WoW add-on ${e.name}, version ${e.from} to ${e.to}`;
+  const system = [
+    'You explain World of Warcraft update notes to Josh, who plays with this add-on or game build.',
+    'In two to four short sentences, say in plain everyday words what changed that he would notice, and whether he needs to do anything.',
+    'Only use what the notes say. If they are too thin to tell, say that plainly. No lists, no headings, no markdown, no dashes.',
+    voice ? `Write it the way Josh talks to a friend: the casual setting of his voice guide below.\n\n<voice-guide>\n${voice.slice(0, 16000)}\n</voice-guide>` : 'Write it casual and friendly, the way a friend would text it.',
+  ].join('\n');
+  return { prompt: `Explain the notes for ${what}.`, system, facts: (e.text ?? '').slice(0, 1500) };
+}
+/** The model's answer as the card shows it: plain text, no markdown, at most ~600 characters; null when nothing usable came back. */
+export function cleanExplain(t: unknown): string | null {
+  if (typeof t !== 'string') return null;
+  const s = t.replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/[*_`]+/g, '').replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/\n{2,}/g, '\n').trim();
+  if (!s) return null;
+  return s.length <= 600 ? s : s.slice(0, 600).replace(/\s+\S*$/, '') + '…';
+}
+export function readVoice(file: string = VOICE_FILE): string | null {
+  try { const t = readFileSync(file, 'utf8'); return t.trim() ? t : null; } catch { return null; }
+}
+
 // ------------------------------------------------------------------ errands
 
 export type ErrandKind = 'item' | 'note' | 'train' | 'quest';
@@ -236,18 +271,48 @@ export function migrateErrands(have: Errand[], old: unknown): Errand[] {
 export interface FoundTrain { kind: 'train'; n: string; where: string; icon: string; cost: number | null; places: { who: string; town: string; zone: string; x?: number; y?: number }[] }
 export interface FoundQuest { kind: 'quest'; n: string; where: string; icon: string; quest: number }
 export interface FoundPlace { kind: 'place'; n: string; where: string }
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').trim();
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 /** How well a name fits what's typed: 0 exact, 1 starts with it, 2 a word starts with it, 3 inside it; -1 no fit. */
-export function fit(name: string, q: string): number {
-  const n = words(name), w = words(q);
+export function fit(name: string, q: string): number { return fitWords(words(name), words(q)); }
+/** fit() on names already lower-cased and cleaned (the codex index keeps them that way). */
+function fitWords(n: string, w: string): number {
   if (w.length < 2) return -1;
   if (n === w) return 0;
   if (n.startsWith(w)) return 1;
   if (n.split(' ').some((x, i, a) => a.slice(i).join(' ').startsWith(w))) return 2;
   return n.includes(w) ? 3 : -1;
 }
+/** A codex quest has no giver or reward on file: the book's own quest-log icon (shipped). */
+export const CODEX_QUEST_ICON = 'inv_misc_book_09';
 const TOWNS = [...new Set(Object.values(PROF_TRAINERS).flat().flatMap(p => [p.town, p.zone]))];
-export function findErrands(q: string, zone: string): { best: FoundTrain | FoundQuest | FoundPlace | null; score: number; train: FoundTrain[]; quests: FoundQuest[]; places: FoundPlace[] } {
+/** Polestar Codex's quests and places (~/Library/Application Support/Aang/omahome-codex.json, built by
+ *  omashu/scripts/omahome-words.py): {quests: [[id, name]...], places: [names], source}. Indexed once, on the first
+ *  search, and again only when the file changes. Missing or broken: null (the group is simply absent). */
+export interface Codex { quests: { id: number; n: string; w: string }[]; places: { n: string; w: string }[] }
+const codexCache = new Map<string, { key: string; c: Codex | null }>();
+export function loadCodex(file: string | undefined): Codex | null {
+  if (!file) return null;
+  let key: string;
+  try { const st = statSync(file); key = `${st.size}-${Math.floor(st.mtimeMs)}`; } catch { codexCache.delete(file); return null; }
+  const have = codexCache.get(file);
+  if (have && have.key === key) return have.c;
+  let c: Codex | null = null;
+  try {
+    const j = JSON.parse(readFileSync(file, 'utf8')) as { quests?: unknown; places?: unknown };
+    const quests: Codex['quests'] = [], places: Codex['places'] = [], seen = new Set<string>();
+    if (Array.isArray(j.quests)) for (const q of j.quests.slice(0, 20000)) {
+      if (!Array.isArray(q) || !Number.isInteger(q[0]) || q[0] < 1 || q[0] > 999999 || !okStr(q[1], 120)) continue;
+      const w = words(q[1]);
+      if (!w || seen.has(w)) continue;     // the same name twice (one per faction): the first id stands for it
+      seen.add(w); quests.push({ id: q[0], n: q[1].trim(), w });
+    }
+    if (Array.isArray(j.places)) for (const p of j.places.slice(0, 2000)) if (okStr(p, 80)) { const w = words(p); if (w && !places.some(x => x.w === w)) places.push({ n: p.trim(), w }); }
+    c = quests.length || places.length ? { quests, places } : null;
+  } catch { c = null; }
+  codexCache.set(file, { key, c });
+  return c;
+}
+export function findErrands(q: string, zone: string, codex: Codex | null = null): { best: FoundTrain | FoundQuest | FoundPlace | null; score: number; train: FoundTrain[]; quests: FoundQuest[]; places: FoundPlace[] } {
   const scored: [number, FoundTrain | FoundQuest | FoundPlace][] = [];
   for (const [prof, list] of Object.entries(PROF_TRAINERS)) {
     const f = Math.min(...[prof, 'learn ' + prof, prof + ' trainer'].map(x => fit(x, q)).filter(x => x >= 0), 9);
@@ -265,7 +330,15 @@ export function findErrands(q: string, zone: string): { best: FoundTrain | Found
     const f = fit(d.name, q);
     if (f >= 0) scored.push([f + 0.5, { kind: 'quest', n: d.name, where: `${d.giver} · ${d.zone}`, icon: d.icon, quest: d.id }]);
   }
-  for (const t of TOWNS) { const f = fit(t, q); if (f >= 0) scored.push([f + 0.7, { kind: 'place', n: t, where: 'A place' }]); }
+  const w = words(q), questSeen = new Set(DETOURS.map(d => words(d.name)));
+  if (codex) for (const c of codex.quests) {
+    if (questSeen.has(c.w)) continue;
+    const f = fitWords(c.w, w);
+    if (f >= 0) scored.push([f + 0.6, { kind: 'quest', n: c.n, where: 'A quest', icon: CODEX_QUEST_ICON, quest: c.id }]);
+  }
+  const placeSeen = new Set<string>();
+  for (const t of TOWNS) { const f = fit(t, q); placeSeen.add(words(t)); if (f >= 0) scored.push([f + 0.7, { kind: 'place', n: t, where: 'A place' }]); }
+  if (codex) for (const p of codex.places) { if (placeSeen.has(p.w)) continue; const f = fitWords(p.w, w); if (f >= 0) scored.push([f + 0.7, { kind: 'place', n: p.n, where: 'A place' }]); }
   scored.sort((a, b) => a[0] - b[0]);
   const all = scored.map(x => x[1]);
   return { best: all[0] ?? null, score: scored[0]?.[0] ?? 9, train: all.filter((x): x is FoundTrain => x.kind === 'train').slice(0, 4),
@@ -294,11 +367,15 @@ export class BagSnapshot {
 
 // ------------------------------------------------------------------ the word list (speech hints and corrections)
 
-export interface Words { hints: string[]; phrases: string[]; map: [string, string][]; version: string; /** letter -> how it's said, for spelled-out abbreviations */ letters: Record<string, string[]> }
+export interface Words {
+  hints: string[]; phrases: string[]; map: [string, string][]; version: string;
+  /** letter -> how it's said, for spelled-out abbreviations */ letters: Record<string, string[]>;
+  /** "Say it" (PLAN.md Voice): [word, sound-it-out spelling] only where the file names a source for it. */ say: [string, string][];
+}
 export const DEFAULT_LETTERS: Record<string, string[]> = { a: ['ay'], b: ['bee'], c: ['see', 'cee'], d: ['dee'], e: ['ee'], f: ['eff', 'ef'], g: ['gee', 'jee'], h: ['aitch'], i: ['eye'], j: ['jay'], k: ['kay'], l: ['el', 'ell'], m: ['em'], n: ['en'], o: ['oh'], p: ['pee'], q: ['cue', 'queue'], r: ['ar', 'are'], s: ['ess', 'es'], t: ['tee', 'tea'], u: ['you'], v: ['vee'], w: ['double you', 'double u'], x: ['ex'], y: ['why'], z: ['zee', 'zed'] };
 /** Built in when ~/Library/Application Support/Aang/omahome-words.json is missing (PLAN.md "Voice"). */
 export const DEFAULT_WORDS: Words = {
-  version: 'builtin-1', letters: DEFAULT_LETTERS,
+  version: 'builtin-1', letters: DEFAULT_LETTERS, say: [],
   hints: ['LFG', 'LFM', 'WTS', 'WTB', 'inv', 'summ', 'port', 'ty', 'np', 'omw', 'brb', 'afk', 'gg', 'OOM', 'CC', 'AoE', 'DPS', 'tank', 'heals',
     'RFC', 'WC', 'SFK', 'BFD', 'SM', 'RoL', 'Orgrimmar', 'Undercity', 'Tirisfal Glades', 'Silverpine Forest', 'Ragefire Chasm', 'Brill', 'zep'],
   phrases: ['Orgrimmar', 'Undercity', 'Tirisfal Glades', 'Silverpine Forest', 'Ragefire Chasm', 'Durotar', 'The Barrens', 'Brill'],
@@ -322,7 +399,9 @@ export function loadWords(file: string): Words {
     const map = Array.isArray(j.map) ? j.map.filter((p): p is [string, string] => Array.isArray(p) && okStr(p[0], 80) && okStr(p[1], 80)).slice(0, 500) : [];
     const letters: Record<string, string[]> = {};
     if (j.letters && typeof j.letters === 'object') for (const [k, v] of Object.entries(j.letters)) if (/^[a-z0-9]$/.test(k) && Array.isArray(v)) letters[k] = v.filter(x => okStr(x, 30)).slice(0, 6);
-    const w: Words = { version: 'w' + key, hints: strs(j.hints, 100), phrases: strs(j.phrases, 60000), map: map.length ? map : DEFAULT_WORDS.map, letters: Object.keys(letters).length ? letters : DEFAULT_LETTERS };
+    // say: [[word, spelling, source]]; an entry without a source is left out (the page never claims "how it's usually said" on a guess)
+    const say = Array.isArray((j as { say?: unknown }).say) ? ((j as { say: unknown[] }).say).filter((p): p is [string, string, string] => Array.isArray(p) && okStr(p[0], 80) && okStr(p[1], 80) && okStr(p[2], 200)).slice(0, 2000).map(p => [p[0], p[1]] as [string, string]) : [];
+    const w: Words = { version: 'w' + key, hints: strs(j.hints, 100), phrases: strs(j.phrases, 60000), map: map.length ? map : DEFAULT_WORDS.map, letters: Object.keys(letters).length ? letters : DEFAULT_LETTERS, say };
     wordsCache.set(file, { key, w });
     return w;
   } catch { return DEFAULT_WORDS; }

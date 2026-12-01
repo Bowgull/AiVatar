@@ -13,6 +13,7 @@ import { parseBagsLine, parseChatLine, useLine } from '../src/omashu.ts';
 import {
   addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanInfo, cleanWowState, DEFAULT_ALERTS, ensureTopic,
   expiryPush, fetchChangelog, findErrands, headerText, HomeStore, loadWords, migrateErrands, ntfyRequest, updatePush, WhisperInbox, wowDiff, type Push,
+  canExplain, cleanExplain, CODEX_QUEST_ICON, explainAsk, loadCodex, readVoice, updateKey, type UpdateEntry,
 } from '../src/omahome.ts';
 
 const MAC = '02:00:5e:10:20:30', KEY = 'laptop-key-for-tests-only-0123456789', JOSH = 'josh-phone-key-0123456789abcdef', GUEST = 'guest-phone-key-0123456789abcdef';
@@ -205,7 +206,8 @@ test('the store survives a restart and drops broken parts', () => {
 
 // ------------------------------------------------------------------ end to end, against the fake laptop
 
-async function rig(o: { ntfy?: RemoteConfig['ntfy']; wowhead?: Wowhead; wordsFile?: string } = {}) {
+async function rig(o: { ntfy?: RemoteConfig['ntfy']; wowhead?: Wowhead; wordsFile?: string; codexFile?: string; voiceFile?: string;
+  explain?: (prompt: string, system: string, facts: string) => Promise<string | null>; external?: typeof fetch } = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'omahome-rig-'));
   const lap = new FakeLaptop({ key: KEY, mac: MAC });
   await lap.start();
@@ -214,7 +216,8 @@ async function rig(o: { ntfy?: RemoteConfig['ntfy']; wowhead?: Wowhead; wordsFil
   const pushes: Push[] = [], external: string[] = [], saved: RemoteConfig[] = [];
   const remote = new OmashuRemote({ cfg, host: '127.0.0.1', tickMs: { busy: 40, idle: 40 }, log: () => {}, missGraceMs: 400, wowhead: o.wowhead,
     stateFile: path.join(dir, 'omahome-state.json'), wordsFile: o.wordsFile ?? path.join(dir, 'none.json'),
-    push: p => { pushes.push(p); }, external: (async (u: string | URL | Request) => { external.push(String(u)); return new Response('[]', { status: 404 }); }) as typeof fetch,
+    push: p => { pushes.push(p); }, external: (async (u: string | URL | Request, i?: RequestInit) => { external.push(String(u)); return o.external ? o.external(u, i) : new Response('[]', { status: 404 }); }) as typeof fetch,
+    codexFile: o.codexFile, explain: o.explain, voiceFile: o.voiceFile ?? path.join(dir, 'no-voice.md'),
     saveCfg: c => saved.push(JSON.parse(JSON.stringify(c))) });
   const port = await remote.start();
   const base = `http://127.0.0.1:${port}`;
@@ -350,4 +353,178 @@ test('config: mouse lane, switches and the small word list; phrases on their own
     await r.as(JOSH).post('/api/omahome/info', { version: '1.0 (1)', expires: ex });
     assert.equal(r.pushes.filter(p => p.title.includes('runs out')).length, 1, 'one warning only');
   } finally { await r.done(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ------------------------------------------------------------------ errands: quests and places from Polestar Codex
+
+const CODEX = { source: 'Polestar Codex', places: ['Durotar', 'Mulgore', 'The Barrens', 'Brill', 'Thousand Needles'],
+  quests: [[7, 'Kobold Camp Cleanup'], [5730, 'Hidden Enemies'], [8, 'A Rogue\'s Deal'], [9001, 'Kobold Camp Cleanup'], [2, "Sharptalon's Claw"], [0, 'Bad id'], [3, '']] };
+const codexDir = () => { const d = mkdtempSync(path.join(os.tmpdir(), 'omahome-codex-')); const f = path.join(d, 'omahome-codex.json'); writeFileSync(f, JSON.stringify(CODEX)); return { d, f }; };
+
+test('codex: read once and kept until the file changes; same names folded; missing or broken file = no group', () => {
+  const { d, f } = codexDir();
+  try {
+    assert.equal(loadCodex(path.join(d, 'none.json')), null);
+    assert.equal(loadCodex(undefined), null);
+    const c = loadCodex(f)!;
+    assert.deepEqual(c.quests.map(q => q.id), [7, 5730, 8, 2], 'the second "Kobold Camp Cleanup" and bad rows are dropped');
+    assert.equal(c.places.length, 5);
+    assert.equal(loadCodex(f), c, 'indexed once: the same object while the file is unchanged');
+    writeFileSync(f, JSON.stringify({ ...CODEX, places: ['Durotar'], quests: [[11, 'Riverpaw Gnoll Bounty']] }));
+    const c2 = loadCodex(f)!;
+    assert.notEqual(c2, c); assert.deepEqual(c2.quests.map(q => q.n), ['Riverpaw Gnoll Bounty']);
+    writeFileSync(f, '{ broken');
+    assert.equal(loadCodex(f), null);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('errand search: codex quests and places join the "quests and places" group; the book\'s own detours win their name', () => {
+  const { d, f } = codexDir();
+  try {
+    const c = loadCodex(f);
+    const k = findErrands('kobold camp', 'Undercity', c);
+    assert.deepEqual(k.best, { kind: 'quest', n: 'Kobold Camp Cleanup', where: 'A quest', icon: CODEX_QUEST_ICON, quest: 7 });
+    assert.equal(findErrands('kobold camp', 'Undercity').best, null, 'no codex: no codex quests');
+    const h = findErrands('hidden enem', '', c);
+    assert.equal(h.quests.length, 1, 'Hidden Enemies once, from the detours');
+    assert.notEqual(h.quests[0].where, 'A quest');
+    assert.equal(findErrands('mulgore', '', c).places[0].n, 'Mulgore');
+    assert.equal(findErrands('brill', '', c).places.length, 1, 'Brill is a trainer town and a codex place: once');
+    assert.equal(findErrands("rogue's", '', c).best!.n, "A Rogue's Deal");
+    assert.ok(findErrands('first aid', 'Undercity', c).best!.kind === 'train', 'trainers still come first for their words');
+    const many = findErrands('th', '', c);
+    assert.ok(many.quests.length <= 4 && many.places.length <= 3);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('errand search door: codex quests reach the phone, and a quest\'s Guide me types /omq <id> through the normal send', async () => {
+  const { d, f } = codexDir();
+  const r = await rig({ codexFile: f });
+  try {
+    const j = await (await r.as(JOSH).get('/api/errands/find?q=kobold%20camp')).json();
+    assert.equal(j.best.kind, 'quest'); assert.equal(j.best.quest, 7);
+    const pl = await (await r.as(JOSH).get('/api/errands/find?q=thousand')).json();
+    assert.deepEqual(pl.places.map((p: any) => p.n), ['Thousand Needles']);
+    r.lap.startWow();
+    await until(async () => (await r.poll()).game === 'wow');
+    const s = await r.as(JOSH).post('/api/send', { omq: j.best.quest });
+    assert.equal(s.status, 200);
+    assert.equal(r.lap.typed.at(-1), '/omq 7');
+    assert.equal((await r.as(GUEST).get('/api/errands/find?q=kobold')).status, 403);
+  } finally { await r.done(); rmSync(d, { recursive: true, force: true }); }
+  const r2 = await rig({ codexFile: path.join(os.tmpdir(), 'omahome-no-such-codex.json') });
+  try {
+    const j = await (await r2.as(JOSH).get('/api/errands/find?q=kobold%20camp')).json();
+    assert.equal(j.best, null); assert.deepEqual(j.quests, [], 'no file: the group is simply absent');
+  } finally { await r2.done(); }
+});
+
+// ------------------------------------------------------------------ Say it: sourced spellings only
+
+test('word list: "say" entries come through only with a source; config carries them for the phone', async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'omahome-say-'));
+  const wf = path.join(dir, 'omahome-words.json');
+  writeFileSync(wf, JSON.stringify({ hints: ['LFG'], phrases: [], map: [], say: [['Orgrimmar', 'OR-grim-mar', 'Blizzard pronunciation video'], ['Thrall', 'thrawl'], ['Mulgore', 'MUL-gor', '']] }));
+  try {
+    assert.deepEqual(loadWords(wf).say, [['Orgrimmar', 'OR-grim-mar']]);
+    assert.deepEqual(loadWords(path.join(dir, 'none.json')).say, []);
+    const r = await rig({ wordsFile: wf });
+    try { assert.deepEqual((await (await r.as(JOSH).get('/api/omahome/config')).json()).words.say, [['Orgrimmar', 'OR-grim-mar']]); } finally { await r.done(); }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ------------------------------------------------------------------ "Explain this" on an update card (Claude stubbed)
+
+const NOTES = 'Fixed guide tabs forgetting their step after a reload. Dungeon pick-up guides now include follow-up quests.';
+const addonE = (o: Partial<UpdateEntry> = {}): UpdateEntry => ({ at: 1000, kind: 'addon', name: 'OmaGuide', from: '1.2', to: '1.3', text: NOTES, big: true, ...o });
+
+test('explain: only notes that exist; the notes go in as facts; the voice guide is read fresh; the answer is cleaned', () => {
+  assert.equal(canExplain(addonE()), true);
+  assert.equal(canExplain(addonE({ text: null })), false);
+  assert.equal(canExplain(addonE({ kind: 'lua' })), false, 'a Lua error is not a changelog');
+  assert.equal(explainAsk(addonE({ text: '  ' }), null), null);
+  const a = explainAsk(addonE(), 'VOICE-GUIDE-MARKER casual setting')!;
+  assert.equal(a.facts, NOTES);
+  assert.match(a.prompt, /OmaGuide, version 1\.2 to 1\.3/);
+  assert.match(a.system, /VOICE-GUIDE-MARKER/);
+  assert.ok(!a.system.includes(NOTES), 'the notes are data, not part of the instructions');
+  assert.doesNotMatch(explainAsk(addonE(), null)!.system, /voice-guide/);
+  assert.match(explainAsk(addonE({ kind: 'wow', name: 'WoW', from: '71139', to: '71205' }), null)!.prompt, /build 71139 to 71205/);
+  assert.equal(cleanExplain('**Guide tabs** now remember your step — nice.\n\n# no'), 'Guide tabs now remember your step, nice.\nno');
+  assert.equal(cleanExplain('  '), null); assert.equal(cleanExplain(5), null);
+  assert.ok(cleanExplain('word '.repeat(300))!.length <= 601);
+  assert.equal(updateKey(addonE()), '1000|addon|OmaGuide');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'omahome-voice-'));
+  try {
+    assert.equal(readVoice(path.join(dir, 'none.md')), null);
+    writeFileSync(path.join(dir, 'v.md'), 'casual: short and friendly');
+    assert.equal(readVoice(path.join(dir, 'v.md')), 'casual: short and friendly');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/** A rig whose WowUp pass brings OmaGuide 1.2 -> 1.3 with real-looking release notes from the (fake) GitHub. */
+async function explainRig(explain?: (p: string, s: string, f: string) => Promise<string | null>) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'omahome-ex-'));
+  const voiceFile = path.join(dir, 'voice.md');
+  writeFileSync(voiceFile, 'VOICE-GUIDE-MARKER: casual, like texting a friend');
+  const releases = [{ tag_name: 'OmaGuide-1.3', name: 'OmaGuide 1.3', body: NOTES, html_url: 'https://github.com/Bowgull/oma-suite/releases/tag/OmaGuide-1.3' }];
+  const r = await rig({ voiceFile, ...(explain ? { explain } : {}), external: (async () => new Response(JSON.stringify(releases), { status: 200 })) as typeof fetch });
+  r.lap.awake = true;
+  r.lap.wowJson = { version: '1', addonsOutOfDate: [], luaErrors: [] }; await r.remote.watchUpdates();
+  r.lap.wowJson = { version: '2', addonsOutOfDate: [], luaErrors: [] };
+  r.lap.addonsDone = [{ name: 'OmaGuide', from: '1.2', to: '1.3' }];
+  await r.remote.watchUpdates();
+  const items = (await (await r.as(JOSH).get('/api/updates')).json()).days[0].items as UpdateEntry[];
+  return { r, items, done: async () => { await r.done(); rmSync(dir, { recursive: true, force: true }); } };
+}
+
+test('explain door: only on a tap, once per update (a second tap and a double tap cost nothing), kept on Aang', async () => {
+  const asks: { p: string; s: string; f: string }[] = [];
+  let release: () => void = () => {};
+  const gate = new Promise<void>(z => { release = z; });
+  const X = await explainRig(async (p, s, f) => { asks.push({ p, s, f }); await gate; return '**Guide tabs** keep your step now, and dungeon guides show the follow-up quests too.'; });
+  try {
+    const g = X.items.find(e => e.name === 'OmaGuide')!, w = X.items.find(e => e.kind === 'wow')!;
+    assert.equal(g.text, NOTES); assert.equal(g.explain, undefined);
+    assert.equal(asks.length, 0, 'nothing is asked until he taps');
+    const tap = () => X.r.as(JOSH).post('/api/updates/explain', { at: g.at, kind: g.kind, name: g.name });
+    const [a, b] = [tap(), tap()];
+    await until(() => asks.length === 1);
+    release();
+    const [ra, rb] = await Promise.all([a, b]);
+    assert.equal(ra.status, 200); assert.equal(rb.status, 200);
+    assert.equal((await ra.json()).text, 'Guide tabs keep your step now, and dungeon guides show the follow-up quests too.');
+    assert.equal((await rb.json()).text, 'Guide tabs keep your step now, and dungeon guides show the follow-up quests too.');
+    assert.equal(asks.length, 1, 'a double tap asks once');
+    assert.equal(asks[0].f, NOTES); assert.match(asks[0].s, /VOICE-GUIDE-MARKER/, 'his voice guide, read at the time of the tap');
+    assert.equal((await tap()).status, 200); assert.equal(asks.length, 1, 'kept: the second tap costs nothing');
+    const again = (await (await X.r.as(JOSH).get('/api/updates')).json()).days[0].items.find((e: UpdateEntry) => e.name === 'OmaGuide');
+    assert.match(again.explain, /^Guide tabs keep/, 'the Updates page shows it under the notes');
+    const disk = JSON.parse(readFileSync(path.join(X.r.dir, 'omahome-state.json'), 'utf8'));
+    assert.match(disk.updates.find((e: UpdateEntry) => e.name === 'OmaGuide').explain, /^Guide tabs/, 'kept on disk too');
+    assert.equal((await X.r.as(JOSH).post('/api/updates/explain', { at: w.at, kind: 'wow', name: 'WoW' })).status, 409, 'no notes, nothing to explain');
+    assert.equal((await X.r.as(JOSH).post('/api/updates/explain', { at: 1, kind: 'addon', name: 'Nope' })).status, 404);
+    assert.equal((await X.r.as(JOSH).post('/api/updates/explain', { at: 'x' })).status, 400);
+    assert.equal((await X.r.as(GUEST).post('/api/updates/explain', { at: g.at, kind: g.kind, name: g.name })).status, 403);
+    assert.equal(asks.length, 1);
+  } finally { await X.done(); }
+});
+
+test('explain door: no Claude path says so (503 no-claude); a failed answer is not kept, so a later tap can try again', async () => {
+  const none = await explainRig();
+  try {
+    const g = none.items.find(e => e.name === 'OmaGuide')!;
+    const res = await none.r.as(JOSH).post('/api/updates/explain', { at: g.at, kind: g.kind, name: g.name });
+    assert.equal(res.status, 503); assert.equal((await res.json()).why, 'no-claude');
+  } finally { await none.done(); }
+  let n = 0;
+  const flaky = await explainRig(async () => (++n === 1 ? null : 'Tabs keep their step now.'));
+  try {
+    const g = flaky.items.find(e => e.name === 'OmaGuide')!;
+    const tap = () => flaky.r.as(JOSH).post('/api/updates/explain', { at: g.at, kind: g.kind, name: g.name });
+    const first = await tap();
+    assert.equal(first.status, 503); assert.equal((await first.json()).why, 'failed');
+    assert.equal((await (await tap()).json()).text, 'Tabs keep their step now.');
+    assert.equal(n, 2);
+  } finally { await flaky.done(); }
 });

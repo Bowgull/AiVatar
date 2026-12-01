@@ -24,7 +24,12 @@ const remote = new OmashuRemote({
   cfg: { port: Number(process.env.PORT ?? 47880), laptop: { url: lap.url, key: KEY, mac: MAC, broadcast: ['127.0.0.1'], wakePort: lap.udpPort }, phones: [{ name: 'Josh', key: PHONE, chat: true }] },
   host: '127.0.0.1', notify: t => console.log(`[buzz] ${t}`),
   // OmaHome: pushes are only printed, the internet for changelogs is a fake, and Aang's state lives in a throwaway file
-  push: p => { console.log(`[push] ${p.title}: ${p.body}`); }, external: (async () => new Response('[]', { status: 404 })) as typeof fetch,
+  // OmaGuide's release notes come from this fake GitHub, so its card has notes and an Explain key
+  push: p => { console.log(`[push] ${p.title}: ${p.body}`); },
+  external: (async (u: string | URL | Request) => String(u).includes('oma-suite') ? new Response(JSON.stringify([{ tag_name: 'OmaGuide-1.3', body: 'Fixed guide tabs forgetting their step after a reload. Dungeon pick-up guides now include follow-up quests.' }]), { status: 200 }) : new Response('[]', { status: 404 })) as typeof fetch,
+  // "Explain this": a canned answer after a short wait; the dev page never calls Claude
+  explain: async () => { await new Promise(r => setTimeout(r, 1200)); return 'Your guide tabs remember where you were after a reload now, and dungeon guides also point you at the follow-up quests. Nothing to do on your end.'; },
+  codexFile: path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-codex.json'),
   stateFile: process.env.OMAHOME_STATE ?? path.join(os.tmpdir(), `omahome-dev-${process.pid}.json`),
   wordsFile: path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-words.json'),
 });

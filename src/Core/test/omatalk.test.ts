@@ -108,7 +108,7 @@ test('hold to talk: slide left onto the cancel spot -> cancel, nothing sent; bac
   sp.emit('partial', { text: 'omw grabbing my axe first' });
   h.move(300 - T.CANCEL_DX - 1); assert.equal(h.armed, true);
   await h.up();
-  assert.deepEqual(sent, []); assert.ok(sp.calls.includes('cancel')); assert.ok(!sp.calls.includes('stop'));
+  assert.equal(sent.length, 0, 'nothing sent'); assert.ok(sp.calls.includes('cancel')); assert.ok(!sp.calls.includes('stop'));
   assert.equal(ends[0].state, 'cancelled'); assert.equal(ends[0].text, 'omw grabbing my axe first');
   const h2 = T.hold({ speech: fakeSpeech('hi'), send: async (t: string) => { sent.push(t); }, onArm: (a: boolean) => arms.push(a) });
   await h2.down(300); h2.move(100); h2.move(290); await h2.up();
@@ -119,7 +119,7 @@ test('hold to talk: nothing heard sends nothing; a let-go before the mic is read
   const sent: string[] = [], ends: any[] = [];
   const h = T.hold({ speech: fakeSpeech(''), send: async (t: string) => { sent.push(t); }, onEnd: (e: unknown) => ends.push(e) });
   await h.down(0); await h.up();
-  assert.deepEqual(sent, []); assert.equal(ends[0].state, 'empty');
+  assert.equal(sent.length, 0, 'nothing sent'); assert.equal(ends[0].state, 'empty');
   const slow = { ...fakeSpeech('x'), prepare: () => new Promise(r => setTimeout(r, 50)) };
   const h2 = T.hold({ speech: slow, send: async (t: string) => { sent.push(t); }, onEnd: (e: unknown) => ends.push(e) });
   const d = h2.down(0); await h2.up(); await d;

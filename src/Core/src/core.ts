@@ -2927,6 +2927,13 @@ ${backup}` : t, card ? { brief: card } : {});
       // OmaHome (2026-12-01): the app's inbox, errands and updates, and the word list for its speech
       stateFile: path.join(this.cfg.stateDir, 'omahome-state.json'),
       wordsFile: path.join(this.cfg.stateDir, 'omahome-words.json'),
+      codexFile: path.join(this.cfg.stateDir, 'omahome-codex.json'),
+      // "Explain this" on an update card: Claude's quick model, one turn, no tools; only when he taps (PLAN.md)
+      explain: async (prompt, system, facts) => {
+        const r = await this.models.write(prompt, { tier: 'quick', system, facts, timeoutMs: 45_000 });
+        if (!r.ok) console.log(`omahome: no explanation: ${r.detail ?? r.why}`);
+        return r.ok ? r.text : null;
+      },
       // Only an attack in the zone he's in buzzes (sheet 27, 2026-11-27), once per zone per 10 minutes. Whispers never do:
       // Joshua 2026-11-27, "stop surfacing whispers in game as discord notifications" (the phone's coin still counts them).
       notify: text => this.sendTo('discord', { t: 'bubble', text: `WoW: ${text.slice(0, 300)}`, stream: false, proactive: true, buzz: true }),
