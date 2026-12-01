@@ -248,6 +248,7 @@ test('description: a small table of plain words, secrets masked', () => {
   assert.equal(describeTool('Edit', { file: 'C:\\x\\pages\\bubble.js' }), 'Editing bubble.js');
   assert.equal(describeTool('Grep', { pattern: 'pill(', where: 'src/Shell/pages' }), 'Searching the code for "pill(" in pages');
   assert.equal(describeTool('WebFetch', { site: 'github.com' }), 'Reading a web page · github.com');
+  assert.equal(describeTool('mcp__samara__browser_read', {}), 'Using Samara · browser read');
   assert.equal(describeTool('mcp__aang-browser__browser_read', {}), 'Using Samara · browser read');
   assert.equal(describeTool('Agent', { agent: 'Review the diff' }), 'Handing work to a helper agent · Review the diff');
   const leak = describeTool('Bash', { cmd: 'API_TOKEN=abc123def456 curl https://u:pw@x.io?key=zzz' });

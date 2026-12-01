@@ -817,7 +817,7 @@ ${rel ? `    cp "$BR/installed.json" "$BR/installed.prev.json" 2>/dev/null || rm
     fi
     rm -f "$DP"
     echo "     Samara is in your Dock. The first time it opens, macOS asks whether Samara may be your default browser."
-    # 6.25a (his yes, 2026-10-14): Claude Code on this Mac gets the door into this browser, as "aang-browser".
+    # 6.25a (his yes, 2026-10-14): Claude Code on this Mac gets the door into this browser, as "samara" (2026-12-01, his ask: it was "aang-browser"; the old entry is taken away).
     # 2026-10-14: the claude command was not found on his Mac the first time, so nothing was added. Now: the command if it
     # is anywhere, else the entry is written into Claude Code's own settings file (~/.claude.json, its user-scope MCP
     # servers), exactly what "claude mcp add --scope user" writes. A file that cannot be read is left alone.
@@ -828,20 +828,21 @@ ${rel ? `    cp "$BR/installed.json" "$BR/installed.prev.json" 2>/dev/null || rm
     ADDED=""
     if [ -n "$CL" ]; then
       "$CL" mcp remove --scope user aang-browser >/dev/null 2>&1 || true
-      "$CL" mcp add --scope user aang-browser -- "$NODE_DIR/bin/node" "$DOOR" >/dev/null 2>&1 && ADDED="yes"
+      "$CL" mcp remove --scope user samara >/dev/null 2>&1 || true
+      "$CL" mcp add --scope user samara -- "$NODE_DIR/bin/node" "$DOOR" >/dev/null 2>&1 && ADDED="yes"
     fi
     if [ -z "$ADDED" ]; then
-      "$NODE_DIR/bin/node" -e 'const fs=require("fs");const [p,cmd,arg]=process.argv.slice(1);let j={};if(fs.existsSync(p)){try{j=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){process.exit(2)}}j.mcpServers=j.mcpServers||{};j.mcpServers["aang-browser"]={type:"stdio",command:cmd,args:[arg],env:{}};fs.writeFileSync(p+".aang-tmp",JSON.stringify(j,null,2));fs.renameSync(p+".aang-tmp",p)' "$HOME/.claude.json" "$NODE_DIR/bin/node" "$DOOR" && ADDED="yes"
+      "$NODE_DIR/bin/node" -e 'const fs=require("fs");const [p,cmd,arg]=process.argv.slice(1);let j={};if(fs.existsSync(p)){try{j=JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){process.exit(2)}}j.mcpServers=j.mcpServers||{};delete j.mcpServers["aang-browser"];j.mcpServers["samara"]={type:"stdio",command:cmd,args:[arg],env:{}};fs.writeFileSync(p+".aang-tmp",JSON.stringify(j,null,2));fs.renameSync(p+".aang-tmp",p)' "$HOME/.claude.json" "$NODE_DIR/bin/node" "$DOOR" && ADDED="yes"
     fi
     # The job-hunt skill's guide to these tools, as a NEW file beside its old Chrome guide (no other skill file touched).
     if [ -d "$HOME/.claude/skills/job-hunt/references" ] && [ -f "$APP/Contents/Resources/app/src/job-hunt-aang-browser.md" ]; then
-      cp "$APP/Contents/Resources/app/src/job-hunt-aang-browser.md" "$HOME/.claude/skills/job-hunt/references/aang-browser.md" && echo "     Your job-hunt skill has a new guide: references/aang-browser.md"
+      cp "$APP/Contents/Resources/app/src/job-hunt-aang-browser.md" "$HOME/.claude/skills/job-hunt/references/samara.md" && echo "     Your job-hunt skill has a new guide: references/samara.md"
     fi
 ${opts.changelog ? `    # Samara's changelog, the same one as on the PC (his ask, 2026-10-14).
     printf '%s' '${b64(opts.changelog)}' | /usr/bin/base64 -D > "$DIR/Samara Changelog.md"
 ` : ''}    # His approved target companies live only in ~/job-hunt-data/target-companies.json (2026-11-19: the list left the
     # public repo; Samara no longer ships or copies it). browser_check_companies reads it from there.
-    if [ -n "$ADDED" ]; then echo "     Claude Code here can now drive Samara (aang-browser). Reopen a Claude session to see it."
+    if [ -n "$ADDED" ]; then echo "     Claude Code here can now drive Samara (the samara connector). Reopen a Claude session to see it."
     else echo "     Could not add Samara to Claude Code here."; fi
     # 2026-10-22: the aang-link mod (show_mockup, so Claude's mockups land in Samara's Mockups trail here) and his global
     # rule about mockups, the same as on the PC. Both merged into his own files, backed up first; nothing else is touched.
