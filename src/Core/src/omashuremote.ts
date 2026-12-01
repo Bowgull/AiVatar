@@ -872,7 +872,7 @@ export class OmashuRemote {
       return;
     }
 
-    // ---- OmaHome (CONTRACT.md): Joshua's phone only
+    // ---- OmaHome (CONTRACT.md): his phone only
     if (req.method === 'GET' && p.startsWith('/api/omahome/') || req.method === 'GET' && ['/api/updates', '/api/errands', '/api/errands/find', '/api/bags'].includes(p)) {
       if (!phone.chat) { json(res, 403, { ok: false }); return; }
       if (p === '/api/omahome/config') {
