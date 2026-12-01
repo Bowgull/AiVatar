@@ -15,8 +15,9 @@ import dgram from 'node:dgram';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseChatLine, parseGuildLine, tooltipLines, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
+import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseBagsLine, parseChatLine, parseGuildLine, tooltipLines, useLine, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
 import { writeFileAtomic } from './atomic.ts';
+import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanInfo, cleanWowState, ensureTopic, expiryPush, fetchChangelog, findErrands, HomeStore, loadWords, migrateErrands, postNtfy, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
 import { makeBook, spike, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
 
 export const REMOTE_PORT = 47880;
@@ -31,6 +32,10 @@ export interface RemoteConfig {
   phones: PhoneEntry[];
   /** Wowhead's data set for WoW Forever: "classic" (default), "" for retail, or another of its paths. */
   wowhead?: string;
+  /** OmaHome's pushes (CONTRACT.md): the ntfy topic (made on first use) and the five alert switches. */
+  ntfy?: NtfyCfg;
+  /** OmaHome's Updates page: add-on name -> GitHub owner/repo for its changelog (our Oma add-ons are known already). */
+  updates?: { sources?: Record<string, string> };
 }
 
 /** The settings file, or null when the remote is not set up. Phones without a key get one (and the file is saved). */
@@ -197,6 +202,12 @@ export class Laptop {
     const items = (j.items as unknown[]).filter((x): x is [string, number, number?] => Array.isArray(x) && typeof x[0] === 'string' && x[0].length <= 100 && Number.isInteger(x[1]))
       .slice(0, 30000).map(x => [x[0], Math.max(0, Math.min(7, x[1])), Math.max(0, Math.min(3, Number(x[2]) || 0)), Number.isInteger(x[3]) && (x[3] as number) > 0 && (x[3] as number) < 1e7 ? x[3] as number : 0] as AhItem);
     return { at: typeof j.at === 'string' ? j.at : null, items };
+  }
+  /** The laptop's WoW watcher file (C:\\Omashu\\state\\wow.json) through Couch Mode's GET /wow; null when it has no such door yet. */
+  async wow(): Promise<WowState | null> {
+    const r = await this.call('/wow', {}, 3000);
+    if (!r?.ok) return null;
+    return cleanWowState(await r.json().catch(() => null));
   }
   /** The Paladin Book's data (sheet omashu/remote/18): OmaBook's save as of the last reload or logout, with aux's prices
    *  for the given items. book is null until a character has saved with OmaBook. */
@@ -380,6 +391,13 @@ export interface RemoteOpts {
   iconHost?: string;
   /** Saves the settings file after a phone changes its favourites (core.ts writes omashu-remote.json). */
   saveCfg?: (cfg: RemoteConfig) => void;
+  /** OmaHome (2026-12-01): where Aang keeps the inbox, errands and updates (omahome-state.json), and the word list. */
+  stateFile?: string | null;
+  wordsFile?: string;
+  /** A push to the phone. Default: ntfy.sh with the topic from the settings. Tests pass their own. */
+  push?: (p: Push) => Promise<boolean> | boolean | void;
+  /** The internet for pushes and changelogs (tests pass a fake; default fetch). */
+  external?: Fetch;
 }
 
 export class OmashuRemote {
@@ -428,9 +446,20 @@ export class OmashuRemote {
   private tickAgain = false;  // asked for a look while one was running: one more right after it
   private ticked = false;     // the first look has finished: until then /api/poll knows nothing true
 
+  /** OmaHome: what Aang keeps for the app, chat alerts, the whisper inbox and the bag snapshot. */
+  readonly home: HomeStore;
+  private readonly chatAlerts = new ChatAlerts();
+  inbox: WhisperInbox;
+  readonly bags = new BagSnapshot();
+  private updatesAskedAt = -Infinity;
+  private bagNames = new Map<number, string | null>();
+
   private o: RemoteOpts;
   constructor(o: RemoteOpts) {
     this.o = o;
+    this.home = new HomeStore(o.stateFile ?? null);
+    this.inbox = new WhisperInbox(this.home.s.inbox);
+    this.home.s.inbox = this.inbox.unread;
     this.laptop = new Laptop(o.cfg.laptop, o.fetch);
     this.wowhead = o.wowhead ?? new Wowhead(o.cfg.wowhead ?? 'classic');
   }
@@ -492,11 +521,63 @@ export class OmashuRemote {
     else if (this.fire === 'sleeping') { if (!up) this.fire = 'out'; else if (now - this.since > SLEEP_GIVE_UP_MS) this.fire = 'lit'; }
     else this.fire = up ? 'lit' : 'out';
     this.game = st?.game ?? null;
+    if (st !== null && now - this.updatesAskedAt > 120_000) { this.updatesAskedAt = now; await this.watchUpdates(); }
+    this.checkExpiry();
     if (this.game === 'wow') await this.follow();
     else { this.forget(); this.book = null; this.bookAskedAt = 0; }
   }
 
-  private forget() { this.ah = false; this.ahWin = null; this.typing = false; this.session = null; this.after = 0; this.lines = []; this.whispers = 0; this.primed = false; this.guild = null; this.guildParts = null; this.danger = []; this.chatZone = null; }
+  // ---------- OmaHome: pushes, updates, the app's expiry ----------
+  /** One push to his phone (ntfy). Nothing goes out without a topic; the topic is made when the app first asks. */
+  push(p: Push): void {
+    if (this.o.push) { void Promise.resolve(this.o.push(p)).catch(() => {}); return; }
+    const n = this.o.cfg.ntfy;
+    if (!n?.topic) return;
+    void postNtfy(this.o.external ?? fetch, n.server ?? 'https://ntfy.sh', n.topic, p).then(ok => { if (!ok) this.log(`push not delivered: ${p.title}`); });
+  }
+  private saveCfg() { try { this.o.saveCfg?.(this.o.cfg); } catch (e) { this.log(`settings not saved: ${(e as Error).message}`); } }
+  /** wow.json and the WowUp pass, into the Updates page. Pushes only for the big ones, and only with the switch on. */
+  async watchUpdates(): Promise<void> {
+    const now = this.now(), H = this.home.s, fresh: UpdateEntry[] = [];
+    const w = await this.laptop.wow();
+    if (w) { fresh.push(...wowDiff(H.wow, w, now)); H.wow = w; }
+    const a = await this.laptop.addons();
+    if (a && !a.running) { const seen = new Set(H.addonSeen); fresh.push(...addonEntries(a.done, seen, now)); H.addonSeen = [...seen].slice(-500); }
+    if (!fresh.length) { if (w) this.home.save(); return; }
+    for (const e of fresh) if (e.kind === 'addon') { const c = await fetchChangelog(e, this.o.external ?? fetch, this.o.cfg.updates?.sources); e.text = c.text; e.link = c.link; }
+    H.updates.push(...fresh); this.home.prune(now); this.home.save();
+    const on = alertsOf(this.o.cfg.ntfy).updates;
+    for (const e of fresh) { const p = on ? updatePush(e) : null; if (p) this.push(p); }
+    this.log(`updates: ${fresh.map(e => e.kind + ' ' + e.name).join(', ')}`);
+  }
+  private checkExpiry() {
+    const p = expiryPush(this.home.s.info, this.home.s.warnedFor, this.now());
+    if (!p) return;
+    this.home.s.warnedFor = this.home.s.info!.expires; this.home.save();
+    this.push(p);
+  }
+  /** The Now page's one line: what was updated today. */
+  updatesToday(): { wow: boolean; addons: number } {
+    const d = new Date(this.now()); d.setHours(0, 0, 0, 0);
+    const today = this.home.s.updates.filter(e => e.at >= d.getTime());
+    return { wow: today.some(e => e.kind === 'wow'), addons: new Set(today.filter(e => e.kind === 'addon').map(e => e.name)).size };
+  }
+  /** The bag snapshot for the Bags page: names from the auction list, else Wowhead (cached). */
+  async bagView(): Promise<{ at: string | null; bags: { bag: number; slot: number; id: number; count: number; name?: string }[] }> {
+    const slots = this.bags.slots;
+    if (!slots) return { at: null, bags: [] };
+    const byId = new Map((this.items?.items ?? []).filter(x => x[3]).map(x => [x[3], x[0]]));
+    let asked = 0;
+    const out = [];
+    for (const s of slots) {
+      let name = byId.get(s.id) ?? this.bagNames.get(s.id);
+      if (name === undefined && asked++ < 12) { const t = await this.wowhead.byId('item', s.id); name = t?.name ?? null; this.bagNames.set(s.id, name); if (t?.icon) this.itemIcons.set(s.id, t.icon); }
+      out.push(name ? { ...s, name } : { ...s });
+    }
+    return { at: new Date(this.bags.at).toISOString(), bags: out };
+  }
+
+  private forget() { this.bags.clear(); this.ah = false; this.ahWin = null; this.typing = false; this.session = null; this.after = 0; this.lines = []; this.whispers = 0; this.primed = false; this.guild = null; this.guildParts = null; this.danger = []; this.chatZone = null; }
   /** The zone he is in: what the chat last said, else the book's (as of his last reload). '' when neither knows. */
   zone(): string { return this.chatZone ?? this.book?.zone ?? ''; }
   /** Danger for the Now page: his zone, the last 15 minutes, newest first. */
@@ -554,12 +635,20 @@ export class OmashuRemote {
         this.after = l.seq;
         const gl = parseGuildLine(l.raw);
         if (gl) { this.takeGuild(gl); continue; }      // the guild list: never shown as chat
+        const bl = parseBagsLine(l.raw);
+        if (bl) { this.bags.take(bl, this.now()); continue; }   // the bag snapshot (OmaHome): never shown as chat either
         const c = parseChatLine(l.raw, l.seq);
         if (!c) continue;
         // the speaker's class, sent by the laptop since chat strip v2 (2026-11-11): the phone colours the name by it
         if (c.who && typeof l.cls === 'string' && /^[A-Z]{4,12}$/.test(l.cls)) c.cls = l.cls;
         this.lines.push(c);
         if (c.kind === 'whisper') this.whispers++;    // counted on the coin; never buzzed (2026-11-27)
+        // OmaHome: new lines only (never the backlog): the inbox, and a push when that channel's switch is on
+        if (this.primed) {
+          if (c.kind === 'whisper' && c.who) { this.inbox.add(c.who); this.home.save(); }
+          const p = this.chatAlerts.decide(c, this.book?.name ?? '', alertsOf(this.o.cfg.ntfy), this.now());
+          if (p) this.push(p);
+        }
         const z = zoneFromRaw(l.raw);
         if (z) this.chatZone = z;
         const d = dangerOf(c);
@@ -668,7 +757,7 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/emotes.json') { send(res, 200, readFileSync(CATALOG_FILE), 'application/json'); return; }
     if (req.method === 'GET' && p === '/api/favourites') { json(res, 200, { favourites: phone.favourites ?? CATALOG.favourites }); return; }
-    if (req.method === 'GET' && (p === '/forest.js' || p === '/wowchat.js' || p === '/firegate.js')) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
+    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
 
     if (req.method === 'GET' && p === '/api/poll') {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book
@@ -678,7 +767,7 @@ export class OmashuRemote {
       const s = url.searchParams.get('session');
       const lines = !chat ? [] : (s && s === this.session ? this.lines.filter(l => l.seq > after) : this.lines).slice(-500);
       const book = this.book ? { level: this.book.level, at: this.book.at, cls: 'PALADIN', train: this.book.train ? this.book.train.fresh.length + this.book.train.ups.length : 0 } : null;
-      json(res, 200, { fire: this.fire, game: this.game, chat, ...(chat ? { session: this.session, whispers: this.whispers, lines, guild: this.guild, ah: this.ah, ahWin: this.ahWin, typing: this.typing, book, zone: this.zone() || null, danger: this.dangerNow() } : {}) });
+      json(res, 200, { fire: this.fire, game: this.game, chat, ...(chat ? { inbox: this.inbox.unread, upd: this.updatesToday(), bagsAt: this.bags.at || null, session: this.session, whispers: this.whispers, lines, guild: this.guild, ah: this.ah, ahWin: this.ahWin, typing: this.typing, book, zone: this.zone() || null, danger: this.dangerNow() } : {}) });
       return;
     }
     // a suggestion's picture (sheet 21): only items on the laptop's list, the icon from Wowhead's store, kept in memory
@@ -688,7 +777,8 @@ export class OmashuRemote {
       const id = Number(itemPic);
       // the auction list's items, or an item on a profession nudge or its guide (2026-11-28)
       const onNudge = this.book?.nudges.some(n => n.item === id || n.guide.items?.some(i => i.id === id));
-      if (!this.items?.items.some(x => x[3] === id) && !onNudge) { res.writeHead(404).end(); return; }
+      const inBags = this.bags.slots?.some(s => s.id === id) || this.home.s.errands.some(e => e.id === id);
+      if (!this.items?.items.some(x => x[3] === id) && !onNudge && !inBags) { res.writeHead(404).end(); return; }
       let name = this.itemIcons.get(id);
       if (name === undefined) { const t = await this.wowhead.byId('item', id); name = t?.icon ?? null; this.itemIcons.set(id, name); if (this.itemIcons.size > 2000) this.itemIcons.delete(this.itemIcons.keys().next().value!); }
       const img = name ? await this.iconFromWowhead(name) : null;
@@ -753,6 +843,24 @@ export class OmashuRemote {
       return;
     }
 
+    // ---- OmaHome (CONTRACT.md): Joshua's phone only
+    if (req.method === 'GET' && p.startsWith('/api/omahome/') || req.method === 'GET' && ['/api/updates', '/api/errands', '/api/errands/find', '/api/bags'].includes(p)) {
+      if (!phone.chat) { json(res, 403, { ok: false }); return; }
+      if (p === '/api/omahome/config') {
+        const n = this.o.cfg.ntfy ??= {};
+        if (ensureTopic(n)) this.saveCfg();
+        const l = this.o.cfg.laptop, w = loadWords(this.o.wordsFile ?? '');
+        const host = (() => { try { return new URL(l.url).hostname; } catch { return ''; } })();
+        json(res, 200, { mouse: { host, port: l.movePort ?? 47801, key: l.key }, alerts: alertsOf(n), words: { version: w.version, hints: w.hints, map: w.map, letters: w.letters } });
+        return;
+      }
+      if (p === '/api/omahome/words') { const w = loadWords(this.o.wordsFile ?? ''); json(res, 200, { version: w.version, phrases: w.phrases }); return; }
+      if (p === '/api/updates') { json(res, 200, { days: byDay(this.home.s.updates), wow: this.home.s.wow }); return; }
+      if (p === '/api/errands') { json(res, 200, { list: this.home.s.errands, autoDone: this.home.s.autoDone, migrated: this.home.s.errandsMigrated }); return; }
+      if (p === '/api/errands/find') { json(res, 200, findErrands((url.searchParams.get('q') ?? '').slice(0, 60), this.zone())); return; }
+      if (p === '/api/bags') { json(res, 200, await this.bagView()); return; }
+      res.writeHead(404).end(); return;
+    }
     // ---- music: every paired phone (Lindz's too), not only the chat ones (sheet 35 v3). The laptop's player status, cleaned to what the phone draws.
     if (req.method === 'GET' && p === '/api/music') {
       const m = await this.laptop.music();
@@ -797,6 +905,52 @@ export class OmashuRemote {
     }
     if (!phone.chat) { json(res, 403, { ok: false }); return; }
     if (p === '/api/seen') { this.whispers = 0; json(res, 200, { ok: true }); return; }
+    if (p === '/api/inbox/seen') {   // one person's whispers opened (or all of them)
+      const b = await body(req) as { name?: unknown; all?: unknown } | null;
+      if (b?.all === true) this.inbox.clear(); else if (typeof b?.name === 'string' && b.name.length <= 48) this.inbox.seen(b.name); else { json(res, 400, { ok: false }); return; }
+      this.home.s.inbox = this.inbox.unread; this.home.save();
+      json(res, 200, { ok: true, inbox: this.inbox.unread });
+      return;
+    }
+    if (p === '/api/omahome/alerts') {
+      const a = cleanAlerts(await body(req));
+      if (!a) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      const n = this.o.cfg.ntfy ??= {}; ensureTopic(n); n.alerts = a; this.saveCfg();
+      json(res, 200, { ok: true, alerts: a });
+      return;
+    }
+    if (p === '/api/omahome/info') {
+      const i = cleanInfo(await body(req));
+      if (!i) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      this.home.s.info = i; this.home.save(); this.checkExpiry();
+      json(res, 200, { ok: true });
+      return;
+    }
+    if (p === '/api/errands') {
+      const b = await body(req) as { list?: unknown; migrate?: unknown; autoDone?: unknown } | null;
+      const H = this.home.s;
+      if (b && 'migrate' in b) {   // the phone's old list (browser storage), folded in once
+        if (!H.errandsMigrated) { H.errands = migrateErrands(H.errands, b.migrate); H.errandsMigrated = true; }
+      } else if (b && Array.isArray(b.autoDone)) {
+        H.autoDone = b.autoDone.filter((k): k is string => typeof k === 'string' && k.length <= 80).slice(-60);
+      } else {
+        const list = cleanErrands(b?.list);
+        if (!list) { json(res, 400, { ok: false, why: 'refused' }); return; }
+        H.errands = list;
+      }
+      this.home.save();
+      json(res, 200, { ok: true, list: H.errands, autoDone: H.autoDone, migrated: H.errandsMigrated });
+      return;
+    }
+    if (p === '/api/use') {   // the Bags page: one /use per tap, through the same path as chat
+      const line = useLine(await body(req));
+      if (!line) { json(res, 400, { ok: false, why: 'refused' }); return; }
+      if (this.game !== 'wow') { json(res, 409, { ok: false, why: 'not-in-wow' }); return; }
+      const r = await this.laptop.send(line);
+      this.log(`${phone.name} uses bag item: ${line} -> ${r.ok ? 'ok' : r.why}`);
+      json(res, r.ok ? 200 : 409, r);
+      return;
+    }
     if (p === '/api/addons') {   // sheet 34: the Update key (held 0.5 s on the phone)
       const r = await this.laptop.addonsUpdate();
       this.log(`${phone.name} asks for add-on updates: ${r.ok ? 'started' : r.why}`);

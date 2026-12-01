@@ -2924,6 +2924,9 @@ ${backup}` : t, card ? { brief: card } : {});
     this.omashu = new OmashuRemote({
       cfg,
       saveCfg: c => writeFileAtomic(cfgFile, JSON.stringify(c, null, 2) + '\n', { mode: 0o600 }),
+      // OmaHome (2026-12-01): the app's inbox, errands and updates, and the word list for its speech
+      stateFile: path.join(this.cfg.stateDir, 'omahome-state.json'),
+      wordsFile: path.join(this.cfg.stateDir, 'omahome-words.json'),
       // Only an attack in the zone he's in buzzes (sheet 27, 2026-11-27), once per zone per 10 minutes. Whispers never do:
       // Joshua 2026-11-27, "stop surfacing whispers in game as discord notifications" (the phone's coin still counts them).
       notify: text => this.sendTo('discord', { t: 'bubble', text: `WoW: ${text.slice(0, 300)}`, stream: false, proactive: true, buzz: true }),

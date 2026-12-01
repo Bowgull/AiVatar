@@ -672,6 +672,108 @@ svg.px{shape-rendering:crispEdges}
 .mp.asleep .cov{filter:grayscale(1) brightness(.3)}
 .mp.wait .dev i{animation:mpwb 2.8s ease-in-out infinite}@keyframes mpwb{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.mp .eq b,.mp.wait .dev i,.mp .bal.tick .fl{animation:none}.mp .cov,.mp .scr .tr{transition:none}}
+/* ---------- OmaHome (omahome PLAN.md, mockups omashu/remote/70-bumi, approved 2026-12-01) ---------- */
+/* the app's keyboard: the web view never moves; the home's bottom rises by the keyboard's height (only the bar sits on it) */
+.kbup .wh{bottom:calc(var(--kb,0px) + 6px);transition:bottom .25s var(--arrive)}
+.kbup .wh .grip,.kbup .wh .head,.kbup .wh .hbar{display:none}.kbup .wh .well{margin-top:10px;margin-bottom:10px}
+/* mic-first chat (c-chat-mic-first, f-talk-quiet/loud/cancel): the red condenser in a gold coin, Type instead under it */
+.wh .talk{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:4px 8px 12px;touch-action:none;-webkit-user-select:none;user-select:none}
+.wh .talk[hidden]{display:none}
+.wh .tk-stage{position:relative;width:240px;height:128px;display:flex;align-items:center;justify-content:center;transition:height .22s var(--arrive)}
+.wh .talk.hold .tk-stage{height:176px}
+.wh .tk-ring{position:absolute;left:0;top:calc(50% - 120px);width:240px;height:240px;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .2s var(--arrive)}
+.wh .talk.hold .tk-ring{opacity:1}
+.wh .tk-btn{position:relative;z-index:1;width:108px;height:108px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:none;
+  background:radial-gradient(circle at 50% 38%,#ffd98a 0%,#f4b04a 48%,#d58a2a 78%,#b86a1c 100%);
+  box-shadow:inset 0 -6px 0 #8a4a10,inset 0 4px 0 #fff0c866,0 0 0 4px #3a2212,0 0 0 7px #c8803a,0 4px 10px #000a;transition:transform .08s,background .15s,box-shadow .15s}
+.wh .tk-btn svg{display:block}
+.wh .talk.hold .tk-btn{background:radial-gradient(circle at 50% 35%,#ffe7b0,#ff9a3c 50%,#c8461a);box-shadow:inset 0 -6px 0 #8a3010,inset 0 4px 0 #fff0c866,0 0 0 4px #3a2212,0 0 0 6px #ff9a3c}
+.wh .talk.arm .tk-btn{background:radial-gradient(circle at 50% 35%,#fbf7ef,#d8d2c8 55%,#a8a096);box-shadow:inset 0 -6px 0 #6e6860,0 0 0 4px #3a2212,0 0 0 6px #8a8478}
+.wh .talk.arm .tk-ring{opacity:0}
+.wh .tk-cancel{position:absolute;left:14px;top:calc(4px + 88px - 26px);width:56px;display:none;flex-direction:column;align-items:center;gap:6px;font:600 12px "Pixelify Sans";color:#d08a60}
+.wh .tk-cancel i{width:40px;height:40px;border-radius:50%;border:2px dashed #8a5a3a;display:grid;place-items:center}
+.wh .tk-cancel svg{width:16px;height:16px}
+.wh .talk.arm .tk-cancel i{border:2px solid #e0533a;background:radial-gradient(circle,#7a1e10,#4a1208);box-shadow:0 0 14px #e0533a99}
+.wh .talk.arm .tk-cancel{color:#ff7a5a}
+.wh .tk-chev{position:absolute;left:84px;top:calc(4px + 88px - 14px);display:none;font:600 22px "Pixelify Sans";letter-spacing:-6px;color:#c88a58}
+.wh .talk.hold .tk-cancel{display:flex}.wh .talk.hold .tk-chev{display:block}.wh .talk.arm .tk-chev{display:none}
+.wh .tk-lbl{position:relative;z-index:2;text-shadow:0 1px 0 #000,0 0 6px #000;margin-top:6px;font:600 13px "Pixelify Sans";color:#f6e6c4;letter-spacing:.3px;text-align:center;min-height:18px}
+.wh .talk.hold .tk-lbl{color:#ffcf7a}.wh .talk.arm .tk-lbl{color:#ff7a5a}
+.wh .tk-type,.wh .tk-stop{margin-top:10px;height:44px;padding:0 22px;border-radius:22px;display:flex;align-items:center;gap:10px;cursor:pointer;
+  background:#24160c;box-shadow:inset 0 0 0 2px #6a3a1e,0 2px 0 #0008;font:500 15px Figtree,system-ui;color:#f0e2bf}
+.wh .tk-type svg{width:28px;height:16px}
+.wh .tk-type:active{transform:translateY(2px)}
+.wh .talk.hold .tk-type{visibility:hidden}
+.wh .tk-stop{display:none;background:#e7d8b4;color:#3a2212;box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #3a2212;font:600 15px "Pixelify Sans"}
+.wh .tk-stop svg{width:16px;height:16px}
+.wh .talk.tapmode .tk-type{display:none}.wh .talk.tapmode .tk-stop{display:flex}.wh .talk.tapmode .tk-cancel,.wh .talk.tapmode .tk-chev{display:none}
+/* the words while holding: a dashed bubble where they'll land; struck through on cancel */
+.grp.me.live .bub{background:linear-gradient(180deg,#a8823c,#7a5a26);color:#fff3d8;text-shadow:0 1px 0 #0008;box-shadow:0 0 0 1px #0a0604,0 3px 8px #0009}
+.grp.me.live .bub::after{border:2px dashed #e8c070;opacity:.9;inset:-5px;border-radius:24px}
+.grp.me.live.struck .bub{opacity:.55;text-decoration:line-through;text-decoration-color:#2c1604}
+.grp.me.live.gone{opacity:0;transition:opacity .4s var(--leave)}
+/* the sent states (sent-tick.html): ember while sending, gold tick with a small pop, grey + ash + retry when it didn't send */
+.grp .tm{display:flex;align-items:center;gap:6px}
+.grp .tm canvas.st{flex:none}
+.grp .tm .st-retry{cursor:pointer}
+.grp.me.failed .bub{background:linear-gradient(180deg,#9a9590,#6c6864);color:#f4f1ec;text-shadow:0 1px 0 #0006;box-shadow:inset 0 1px 0 #ffffff33,inset 0 -3px 0 #4a4744,0 0 0 1px #2a2826,0 3px 8px #0008;cursor:pointer}
+.grp.me.failed .bub::after{border-color:#d8d4ce55}
+.st.pop{animation:stpop .26s cubic-bezier(.3,1.6,.5,1) both}@keyframes stpop{from{transform:scale(0)}to{transform:scale(1)}}
+.lg .gw .st{margin-left:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){.st.pop{animation:none}.wh .tk-ring{transition:none}}
+/* the Now page's updates line, the Updates page and its five alert switches (h-updates, now-page) */
+.wh .upl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px;margin-bottom:12px;border-radius:12px;background:#1a120b;box-shadow:inset 0 0 0 2px #2a1a0e;font:600 14px Figtree,system-ui;color:#f0e2bf;cursor:pointer}
+.wh .upl span{font:600 18px "Pixelify Sans";color:#c8962e}.wh .upl:active{filter:brightness(.85)}
+.wh .upc{background:#1a120b;border-radius:12px;box-shadow:inset 0 0 0 2px #2a1a0e;padding:10px;margin-bottom:9px}
+.wh .upc .top{display:flex;gap:10px;align-items:flex-start}
+.wh .upc .ic{width:42px;height:42px;border-radius:7px;flex:none;background:#2a1a0e;box-shadow:0 0 0 2px #000,0 0 0 3px #6a4a2a;display:grid;place-items:center}
+.wh .upc .ic svg{width:26px;height:26px}
+.wh .upc .ti{font:600 16px Figtree,system-ui;color:#fff3d8}
+.wh .upc .vv{font:600 13px Figtree,system-ui;color:#f0b040;margin-top:1px}
+.wh .upc .tx{font:italic 13px/1.4 Figtree,system-ui;color:#e6d6b0;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere;max-height:7.2em;overflow:hidden}
+.wh .upc .de{margin-top:2px}
+.wh .upc .src{font:12px Figtree,system-ui;color:#8a7b63;margin-top:2px}
+.wh .upc a.pgo{text-decoration:none}
+.wh .swr{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 12px;border-top:1px solid #2a1a0e;font:600 15px Figtree,system-ui;color:#f0e2bf;cursor:pointer}
+.wh .swr:first-child{border-top:0}
+.wh .swr i{position:relative;width:52px;height:30px;border-radius:15px;background:#120a05;box-shadow:inset 0 0 0 2px #4a3018,inset 0 3px 6px #000;flex:none;transition:background .2s var(--arrive)}
+.wh .swr i::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d8c8a6,#8a7a5e);box-shadow:0 2px 0 #0008;transition:left .2s var(--arrive),background .2s}
+.wh .swr.on i{background:linear-gradient(#6a4a1a,#3a2a10);box-shadow:inset 0 0 0 2px #c8962e,0 0 10px #ffd36b44}
+.wh .swr.on i::after{left:26px;background:radial-gradient(circle at 40% 35%,#fff3c0,#ffb84a 45%,#8a4214 90%)}
+.wh .swl{background:#1a120b;border-radius:12px;box-shadow:inset 0 0 0 2px #2a1a0e;margin-bottom:10px}
+/* errands: notes, trainers, quests; the add sheet's best match and your note (j-add-new, k-add-typing) */
+.wh .asg.best{box-shadow:inset 0 0 0 2px #c8962e,0 0 12px #ffd36b22}
+.wh .asg .ti small{display:block;font:12.5px Figtree,system-ui;color:#a8987a;white-space:normal;overflow:hidden;text-overflow:ellipsis}
+.wh .asg .ti{font:600 15px Figtree,system-ui}
+.wh .asg .sb{flex:none;height:36px;padding:0 12px;border-radius:9px;display:grid;place-items:center;font:600 13px "Pixelify Sans";cursor:pointer;
+  color:#2a1405;background:linear-gradient(#e0b04a,#a8761e);box-shadow:inset 0 -3px 0 #6a4a1a,inset 0 2px 0 #fff3c0,0 0 0 2px #3a1a08}
+.wh .asg .sb.pa{background:#e7d8b4;color:#3a2212;box-shadow:inset 0 -3px 0 #0002,0 0 0 2px #3a1a08}
+.wh .asg .sb:active{transform:translateY(2px)}
+.wh .asg .nt{width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 2px #000;background:#2a1a0e;display:grid;place-items:center;flex:none}
+.wh .asg .nt svg{width:20px;height:20px}
+.wh .say{margin-top:14px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;background:#1a120b;box-shadow:inset 0 0 0 2px #3a2412;font:600 14px "Pixelify Sans";color:#e6d6b0;cursor:pointer;touch-action:none}
+.wh .say svg{width:30px;height:29px}
+.wh .say.hold{box-shadow:inset 0 0 0 2px #ff9a3c,0 0 14px #ff9a3c55;color:#ffcf7a}
+.wh .say.arm{box-shadow:inset 0 0 0 2px #e0533a;color:#ff7a5a}
+.wh .it .wh2{display:block;font:12px Figtree,system-ui;color:#8a7b63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh .it .tw{flex:1;min-width:0}
+.wh .it .tw .ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh .it.done .tw .ti{color:#7a6a50;text-decoration:line-through;text-decoration-color:#7a6a5088}
+.wh .er .top .tick{margin-left:8px}
+.wh .er.done .ti{color:#7a6a50;text-decoration:line-through}.wh .er.done .tick{background:#3a2a10;box-shadow:inset 0 0 0 2px var(--hot)}.wh .er.done .tick svg{opacity:1;transform:scale(1)}
+/* the auction pad: names readable (they took the home header's dark Cinzel), more suggestions, scrolling with the keyboard up */
+.wh .tpad .sg .nm{font:600 16px Figtree,system-ui,sans-serif;color:inherit;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh .tpad.kb .sugg{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:8px;scrollbar-width:none}
+.wh .tpad.kb .sugg::-webkit-scrollbar{display:none}
+.wh .tpad.kb .sugg>*{flex:none}
+/* bags (from Now): one tap, one /use */
+.wh .bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wh .bs{position:relative;aspect-ratio:1;border-radius:9px;background:#120a05;box-shadow:inset 0 0 0 2px #3a2412;display:grid;place-items:center;cursor:pointer}
+.wh .bs img,.wh .bs .noimg{width:78%;height:78%;border-radius:6px;box-shadow:0 0 0 2px #000}
+.wh .bs b{position:absolute;right:4px;bottom:2px;font:600 12px "Pixelify Sans";color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
+.wh .bs:active{transform:translateY(2px)}
+.wh .bs.ok{box-shadow:inset 0 0 0 2px #ffd36b,0 0 12px #ffd36b66}.wh .bs.no{box-shadow:inset 0 0 0 2px #b5413a}
+.wh .bnm{font:13px Figtree,system-ui;color:#a8987a;margin:8px 2px 0;min-height:18px}
 </style>
 </head>
 <body>
@@ -699,6 +801,10 @@ svg.px{shape-rendering:crispEdges}
 <script src="/forest.js"></script>
 <script src="/wowchat.js"></script>
 <script src="/firegate.js"></script>
+<script src="/omanative.js"></script>
+<script src="/omacorrect.js"></script>
+<script src="/omatalk.js"></script>
+<script src="/flamering.js"></script>
 <script>
 // The phone grid, every pixel 3 CSS pixels (sheet 02 is 130 x 281 on a 390 x 844 iPhone). Wider or taller phones get
 // more grid, not a blurrier scale: the Couch Mode scene (320 x 180) is cropped to the middle and sits 43 above the bottom.
@@ -853,7 +959,7 @@ const upKey={el:null,coinTop:0,p:0,raf:0,t0:0,holding:false,busy:false,note:null
     for(const n of['pointerup','pointercancel','lostpointercapture'])k.addEventListener(n,()=>{if(this.holding&&this.p<1)drain()});
     k.addEventListener('contextmenu',e=>e.preventDefault())},
   async fire(set){this.holding=false;this.busy=true;const k=this.el;k.classList.remove('down');set(0);k.classList.add('run');
-    try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}knock();this.hide();
+    NB.buzz('send');knock();this.hide();
     let why='';try{const r=await api('/api/addons',{});if(!r.ok){const j=await r.json().catch(()=>({}));why=j.why||String(r.status)}}catch(e){why='asleep'}
     if(why&&why!=='busy'){k.classList.remove('run');this.busy=false;this.show(null,why);return}
     let a=null;for(let i=0;i<60;i++){await new Promise(z=>setTimeout(z,2000));
@@ -874,7 +980,7 @@ fit();addEventListener('resize',fit);
 
 // every ask gives up after 6 s (the book 8 s), so a hung one never leaves polling or a busy flag stuck (2026-11-26)
 const wait=ms=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
-const api=(p,body)=>fetch(p,{...(body===undefined?{cache:'no-store'}:{method:'POST',headers:{'x-omashu':'1','Content-Type':'application/json'},body:JSON.stringify(body)}),signal:wait(p.startsWith('/api/book')?8000:6000)})
+const api=(p,body)=>fetch(p,{...(body===undefined?{cache:'no-store'}:{method:'POST',headers:{'x-omashu':'1','Content-Type':'application/json'},body:JSON.stringify(body)}),signal:wait(p.startsWith('/api/omahome/words')?20000:p.startsWith('/api/book')?8000:6000)})
   .then(r=>r.json().then(j=>({ok:r.ok,status:r.status,j}),()=>({ok:r.ok,status:r.status,j:{}}))).catch(()=>({ok:false,status:0,j:{}}));
 
 // ---------- the controls sheet ----------
@@ -947,12 +1053,16 @@ let logRO=null,logStuck=true,panel=null,logEl=null,sendEl=null,box=null,trayEl=n
 // (2026-11-28, Joshua: "I was in a party before and my chat was on the left").
 const NAME_KEY='omashu.me';
 const myName=()=>book.data&&book.data.name||(()=>{try{return localStorage.getItem(NAME_KEY)||''}catch(e){return ''}})();
-const chatRows=()=>W.rows(chat.lines,chat.seen,myName());
-function unreadWhispers(){return chatRows().fresh.filter(r=>r.kind==='whisper').reduce((a,r)=>a+r.u,0)}
+const chatRows=()=>{const R=W.rows(chat.lines,chat.seen,myName());if(!chat.inbox)return R;
+  // OmaHome: Aang's whisper inbox is the truth for whisper rows (it survives the app closing); opening one clears it
+  const iu=r=>r.id===chat.view?0:chat.inbox[short(r.id.slice(2))]||0;
+  for(const r of [...R.fresh,...R.quiet])if(r.id.startsWith('w:'))r.u=iu(r);
+  const all=[...R.fresh,...R.quiet];R.fresh=all.filter(r=>r.u>0||!r.id.startsWith('w:')&&R.fresh.includes(r));R.quiet=all.filter(r=>!R.fresh.includes(r));return R};
+function unreadWhispers(){if(chat.inbox)return Object.entries(chat.inbox).reduce((a,[n,c])=>a+(chat.view&&chat.view.startsWith('w:')&&short(chat.view.slice(2))===n?0:c),0);return chatRows().fresh.filter(r=>r.kind==='whisper').reduce((a,r)=>a+r.u,0)}
 function mountChat(well){chatWrap=$('div','cwrap');well.appendChild(chatWrap);chat.emo=null;showList('')}
-function unmountChat(){if(logRO)logRO.disconnect();closeMenus();app.classList.remove('typing');chatWrap=listEl=logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=dotsEl=null;chat.view=null;chat.emo=null;listSig=''}
+function unmountChat(){if(talk)talk.cancel();talk=null;if(ring)ring.stop();talkEl=null;if(logRO)logRO.disconnect();closeMenus();app.classList.remove('typing');chatWrap=listEl=logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=dotsEl=null;chat.view=null;chat.emo=null;listSig=''}
 function showList(dir){
-  if(!chatWrap)return;if(logRO)logRO.disconnect();closeMenus();
+  if(!chatWrap)return;if(talk)talk.cancel();talk=null;if(ring)ring.stop();talkEl=null;if(logRO)logRO.disconnect();closeMenus();
   chat.view='list';chatWrap.textContent='';logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=dotsEl=null;app.classList.remove('typing');
   listEl=$('div','clist'+(dir?' '+dir:''));chatWrap.appendChild(listEl);listSig='';drawList()}
 function drawList(){
@@ -996,14 +1106,20 @@ function openConvo(id,dir){
   sendEl=$('div','send');
   emoEl=$('div','emo');emoEl.addEventListener('click',smiley);
   box=$('input','box');box.type='text';box.enterKeyHint='send';box.autocomplete='off';box.maxLength=240;
+  box.setAttribute('autocorrect','off');box.setAttribute('autocapitalize','off');box.spellcheck=false;   // an iOS fix waiting at Return got in the way of Send (2026-12-01)
   box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
   box.addEventListener('input',cmdUI);
   box.addEventListener('focus',()=>{app.classList.add('typing');if(chat.emo){chat.emo=null;layoutEmo()}});
-  box.addEventListener('blur',()=>{app.classList.remove('typing');settle()});
-  const go=$('div','go');go.innerHTML=SEND_PX;go.addEventListener('pointerdown',e=>e.preventDefault());go.addEventListener('click',send);   // pointerdown kept off the box: tapping Send doesn't close the keyboard
+  box.addEventListener('blur',()=>{app.classList.remove('typing');settle();
+    // OmaHome: the keyboard went away with nothing typed: back to the mic
+    if(micReady())setTimeout(()=>{if(box&&document.activeElement!==box&&!box.value&&!chat.emo){chat.typeMode=false;setTalkMode()}},350)});
+  const go=$('div','go');go.innerHTML=SEND_PX;go.addEventListener('pointerdown',e=>e.preventDefault());go.addEventListener('click',send);
+  // one tap (2026-12-01): on iPhone the first tap only closed the keyboard and Send jumped away; act on touchstart like the auction rows
+  go.addEventListener('touchstart',e=>{e.preventDefault();send()},{passive:false});   // pointerdown kept off the box: tapping Send doesn't close the keyboard
   sendEl.append(emoEl,box,go);
-  chatWrap.append(top,rosterEl,logEl,dotsEl,sendEl);sugEl=null;
-  chat.emo=null;layoutEmo();render(true);fitPanel()}
+  if(talk)talk.cancel();if(ring)ring.stop();talk=null;talkEl=talkUI();chat.typeMode=false;
+  chatWrap.append(top,rosterEl,logEl,dotsEl,talkEl,sendEl);sugEl=null;
+  chat.emo=null;layoutEmo();render(true);setTalkMode();fitPanel()}
 // swipe left or right inside a channel: the next busy one (sheet 28 C)
 function swipeOn(el){
   let s=null;const start=(x,y)=>{s={x,y}},end=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;s=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)swipe(dx<0?1:-1)};
@@ -1027,6 +1143,7 @@ function render(full){
   if(!logEl.children.length)logEl.appendChild($('div','l none','Nothing yet.'));
   if(stick)logEl.scrollTop=logEl.scrollHeight;
   chat.seen[id]=chat.lines.length?chat.lines[chat.lines.length-1].seq:0;
+  if(chat.inbox&&id.startsWith('w:')){const n=short(id.slice(2));if(chat.inbox[n]){delete chat.inbox[n];api('/api/inbox/seen',{name:n})}}
   if(chat.whispers&&!unreadWhispers())seenWhispers();
   chat.order=W.swipeOrder(chat.order,W.busyOrder(chatRows()),id);   // a channel that got busy meanwhile joins the swipe
   drawDots();box.placeholder=W.hint(id);updateBadges()}
@@ -1047,7 +1164,7 @@ async function loadItems(){
   ITEMS=j.items.map(([n,q,w,id])=>({n,q,w:w||0,id:id||0,l:n.toLowerCase()}));ITEM_BY=new Map(ITEMS.map(i=>[i.l,i]));if(tp.el)drawSugg()}
 function near(a,b){   // a typo of the same length: at most one letter off (copr ~ copp)
   if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]&&++d>1)return false;return true}
-function suggest(q){
+function suggest(q,n,ranked){
   q=q.trim().toLowerCase();if(q.length<2||!ITEMS)return [];
   const out=[];
   for(const it of ITEMS){const l=it.l;let r;
@@ -1056,11 +1173,11 @@ function suggest(q){
       else if(q.length>=3&&l.split(' ').some(w=>near(w.slice(0,q.length),q)))r=3;else continue}
     out.push({it,r})}
   out.sort((a,b)=>a.r-b.r||b.it.w-a.it.w||a.it.n.length-b.it.n.length||a.it.n.localeCompare(b.it.n));   // best match, then what really trades
-  return out.slice(0,3).map(x=>x.it);
+  return ranked?out.slice(0,n||3):out.slice(0,n||3).map(x=>x.it);
 }
 // a soft wood click (made here, no sound file): a short knock of filtered noise
 let actx=null;
-function knock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.createBuffer(1,Math.floor(actx.sampleRate*.035),actx.sampleRate),d=n.getChannelData(0);
+function knock(){if(NATIVE)NB.buzz('tap');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.createBuffer(1,Math.floor(actx.sampleRate*.035),actx.sampleRate),d=n.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
   const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();src.buffer=n;f.type='bandpass';f.frequency.value=1100;f.Q.value=2.5;g.gain.value=.35;
   src.connect(f).connect(g).connect(actx.destination);src.start()}catch(e){}}
@@ -1243,7 +1360,8 @@ const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m
 const mineL=l=>l.kind==='whisper-out'||W.isMe(l.who,myName());
 // one line into the log: whispers and Party as bubbles, other channels grouped by person; Everything, the game's own
 // lines, emotes and Defense stay single lines as before
-function addLine(l,id){
+function addLine(l,id){addLine0(l,id);markEcho(l)}
+function addLine0(l,id){
   if(id==='all'||l.em||l.kind==='system'||!l.who||W.chanOf(l)==='def'){logEl.appendChild(lineEl(l,id));logEl._at=toMin(l.t);return}
   const me=mineL(l),mode=id.startsWith('w:')||id==='party'?'b':'l',key=(me?'me':short(l.who))+mode,at=toMin(l.t);
   const gap=logEl._at==null||at==null?null:(at-logEl._at+1440)%1440;
@@ -1403,15 +1521,11 @@ function tooltip(s){
 // Couch Mode's allow-list on the laptop still decides what may be typed into WoW.
 let sending=false;
 function send(){
-  const text=box.value.trim();if(!text||sending)return;
-  if(text[0]==='/'){sendCmd(text);return}
-  sending=true;box.value='';hint(null);
-  const ask=chat.to.to==='whisper'?{to:'whisper',name:chat.to.name,text}:chat.to.to==='channel'?{to:'channel',num:chat.to.num,text}:{to:chat.to.to,text};
-  const pend=$('div','l pend');pend.textContent=text;logEl.appendChild(pend);logEl.scrollTop=logEl.scrollHeight;
-  api('/api/send',ask).then(({ok,j})=>{sending=false;
-    if(ok){setTimeout(()=>pend.remove(),2500);return}                 // WoW's copy comes in with the next poll
-    pend.remove();if(!box.value)box.value=text;
-    hint(j&&j.why==='refused'?'WoW won\'t take that line':j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again')});
+  const text=box.value.trim();if(!text)return;
+  if(text[0]==='/'){if(!sending)sendCmd(text);return}
+  // OmaHome: the line shows at once with its state by the time (ember, then a gold tick or ash and a retry arrow)
+  box.value='';hint(null);
+  sendLine(text,askWith(chat.to,text));
 }
 // ---------- your own /commands, from any chat (sheet 31, Joshua 2026-11-27) ----------
 // Anything goes except the few that can do real damage from one line. Aang and Couch Mode check the same list again.
@@ -1646,14 +1760,14 @@ function openHome(){
   const el=$('div','wh');el.innerHTML='<div class="grip"></div><div class="head"></div><div class="well"></div><div class="hbar"></div>';
   app.appendChild(el);home.el=panel=el;home.well=el.querySelector('.well');
   el.querySelector('.grip').addEventListener('click',closeHome);
-  dropTicked();drawHead();
+  home.autoHide=new Set(ER.autoDone);dropTicked();loadErrands();drawHead();
   let start=unreadWhispers()>0?'chat':(()=>{try{return localStorage.getItem(HOME_KEY)}catch(e){return null}})()||'now';
   if(!homePages().includes(start))start='now';
   showPage(start,true);
   if(book.on)loadBook();
 }
 function closeHome(){
-  if(!home.el)return;leavePage();closeAsk(true);
+  if(!home.el)return;leavePage();closeAsk(true);home.sub=null;
   const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());
   el.classList.add('out');if(dim)dim.classList.add('out');setTimeout(()=>{el.remove();if(dim)dim.remove()},reduced()?0:160);
 }
@@ -1661,7 +1775,7 @@ function leavePage(){if(home.page==='pad')closePad();else if(home.page==='chat')
 function showPage(p,first){
   if(!home.el||p===home.page&&!first)return;
   leavePage();closeAsk(true);
-  home.page=p;try{localStorage.setItem(HOME_KEY,p)}catch(e){}
+  home.page=p;home.sub=null;try{localStorage.setItem(HOME_KEY,p)}catch(e){}
   const w=home.well;w.className='well';w.textContent='';w.scrollTop=0;void w.offsetWidth;w.className='well pagefade'+(p==='chat'||p==='pad'?' flush':'');
   drawBar();
   if(p==='now'){home.nowSig='';drawNow()}
@@ -1679,7 +1793,7 @@ const reloadKey={node:null,holding:false,busy:false,p:0,raf:0,t0:0,
     const set=v=>{this.p=v;k.style.setProperty('--p',v)};
     const tick=()=>{set(Math.min(1,(performance.now()-this.t0)/500));if(this.p>=1)return fire();this.raf=requestAnimationFrame(tick)};
     const fire=()=>{this.holding=false;this.busy=true;k.classList.remove('down');k.classList.add('fired','wait');k.querySelector('svg').style.fill='#6a3a08';
-      try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}knock();api('/api/send',{act:'reload'}).catch(()=>{});
+      NB.buzz('send');knock();api('/api/send',{act:'reload'}).catch(()=>{});
       // WoW takes a few seconds; the key glows steady, then it's ready again
       setTimeout(()=>{k.classList.remove('fired','wait');k.querySelector('svg').style.fill='';set(0);this.busy=false},6000)};
     const drain=()=>{cancelAnimationFrame(this.raf);this.holding=false;k.classList.remove('down');const s0=this.p,t=performance.now();
@@ -1699,7 +1813,7 @@ function drawBar(){
   if(!home.el)return;const bar=home.el.querySelector('.hbar'),pages=homePages();
   if(bar.dataset.p!==pages.join()){bar.dataset.p=pages.join();
     bar.innerHTML=pages.map(p=>`<div class="bk" data-p="${p}">${SV[p]}${p==='pad'?'Mouse':p[0].toUpperCase()+p.slice(1)}${p==='chat'?'<span class="n" hidden></span>':p==='now'?'<span class="dot" hidden></span>':''}</div>`).join('');
-    bar.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{knock();showPage(b.dataset.p)}))}
+    bar.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{knock();if(b.dataset.p==='now'&&home.page==='now'&&home.sub){home.sub=null;home.nowSig='';home.well.scrollTop=0;drawNow();return}showPage(b.dataset.p)}))}
   bar.querySelectorAll('.bk').forEach(b=>b.classList.toggle('on',b.dataset.p===home.page));
   updateBadges()}
 // the coin and the bar keys: unread whispers (pink number), danger or training waiting (gold dot)
@@ -1717,12 +1831,12 @@ function setCoin(){
 
 // ---------- Now: danger (only when any), errands for the next town trip, then what's worth a detour ----------
 const agoHtml=at=>{const m=Math.max(0,Math.round((Date.now()-at)/60000));return m<1?'just<br>now':m<60?`${m} min<br>ago`:`${Math.round(m/60)} h<br>ago`};
-const ERR_KEY=()=>'omashu.errands.'+(myName()||'wow');
-function errands(){try{const a=JSON.parse(localStorage.getItem(ERR_KEY())||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.n==='string'&&x.n).slice(0,30):[]}catch(e){return []}}
-function saveErrands(a){try{localStorage.setItem(ERR_KEY(),JSON.stringify(a.slice(0,30)))}catch(e){}}
+const ERR_KEY=()=>'omashu.errands.'+(myName()||'wow');   // the old phone list's key: folded into Aang's once (loadErrands)
+function errands(){return ER.list}
+function saveErrands(a){ER.list=a.slice(0,40);api('/api/errands',{list:ER.list})}
 // ticked errands are done: they leave the list the next time the home opens
-function dropTicked(){const a=errands();if(a.some(x=>x.done))saveErrands(a.filter(x=>!x.done))}
-function qty(m){const B=book.data,have=B&&B.bags?B.bags[m.id]||0:null;return have==null||!m.id?'×'+m.c:`${have}/${m.c}`}
+function dropTicked(){if(!ER.loaded)return;const a=errands();if(a.some(x=>x.done))saveErrands(a.filter(x=>!x.done))}
+function qty(m){if(m.kind&&m.kind!=='item')return '';const B=book.data,have=B&&B.bags?B.bags[m.id]||0:null;return have==null||!m.id?'×'+m.c:`${have}/${m.c}`}
 function detourWhere(d,B){
   const parts=[d.here?`${d.giver} · in your zone now`:`${d.zone}, ${d.giver}`,d.note.replace(/\.$/,'')];
   // 2026-11-28 (Joshua: "is it showing me these quests before I'm ready?"): a quest more than 2 levels above him says
@@ -1730,10 +1844,11 @@ function detourWhere(d,B){
   if(B&&B.level<d.lvl-2)parts.unshift('Ready at '+(d.lvl-2));
   return parts.join(' · ')}
 // what the Now page shows, so a poll redraws it only when something on it changed (a redraw under a finger loses taps)
-function nowSig(){const B=book.data;return JSON.stringify([chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name,(B.nudges||[]).map(n=>n.t+n.d)],errands(),home.sent])}
+function nowSig(){const B=book.data;return JSON.stringify([home.sub,chat.upd,!!chat.bagsAt,ER.autoDone,chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name,(B.nudges||[]).map(n=>n.t+n.d)],errands(),home.sent])}
 function drawNow(){
   if(!home.el||home.page!=='now')return;const B=book.data,w=home.well,D=chat.danger.slice(0,2),mine=errands();
   const sig=nowSig();if(sig===home.nowSig)return;home.nowSig=sig;const top=w.scrollTop;
+  if(home.sub==='updates')return drawUpdates();if(home.sub==='bags')return drawBags();
   let h='';
   for(const d of D)h+=`<div class="danger"><img src="${BI('achievement_pvp_h_01')}" alt=""><div><div class="ti">${esc(d.kind==='attack'?d.text:'Alliance seen nearby')}</div><div class="de">${d.kind==='attack'?'Your zone'+(d.zone?' · '+esc(d.zone):''):esc((d.who?d.who+': ':'')+d.text)}</div></div><div class="ago">${agoHtml(d.at)}</div></div>`;
   // detour quests he took that his weapon has outgrown: drop or keep (Joshua 2026-11-28: "be prompted to be able to drop that quest")
@@ -1741,15 +1856,20 @@ function drawNow(){
   if(gone.length){h+='<div class="k">Not worth it now <b>you found better</b></div>';
     for(const d of gone)h+=`<div class="dtc old"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)} · ${d.dps.toFixed(1)} DPS</div><div class="de">Your ${esc(B.weapon.word)} does ${d.mine.toFixed(1)} DPS. Not worth the trip anymore.</div></div></div>
       <div class="two"><div class="pgo${home.dropped[d.id]?' sent':''}" data-drop="${d.id}">${home.dropped[d.id]?TICK+'Dropped':'Drop quest'}</div><div class="pgo keep" data-keep="${d.id}">Keep</div></div></div>`}
+  // OmaHome: one line for today's updates, and the bags (when OmaChat has sent a snapshot)
+  h+=updLine();if(chat.bagsAt)h+='<div class="upl" data-go="bags">Your bags<span>›</span></div>';
   h+='<div class="k">Errands <b>next time in town</b></div>';
+  const AH=home.autoHide||new Set(),AD=new Set(ER.autoDone);
   const T=B&&B.train;
-  if(T&&(T.fresh.length||T.ups.length)){const n=T.fresh.length,u=T.ups.length;
-    h+=`<div class="er"><div class="top"><div><div class="ti">Train at your paladin trainer</div><div class="de">${[n?n+' new':'',u?u+(u>1?' ranks up':' rank up'):''].filter(Boolean).join(' · ')}</div></div><div class="cost">${moneyHtml(T.cost)}</div></div>
+  const tKey=T?`train:${B.level}:${T.fresh.length+T.ups.length}`:'';
+  if(T&&(T.fresh.length||T.ups.length)&&!AH.has(tKey)){const n=T.fresh.length,u=T.ups.length;
+    h+=`<div class="er${AD.has(tKey)?' done':''}" data-auto="${tKey}"><div class="top"><div><div class="ti">Train at your paladin trainer</div><div class="de">${[n?n+' new':'',u?u+(u>1?' ranks up':' rank up'):''].filter(Boolean).join(' · ')}</div></div><div class="cost">${moneyHtml(T.cost)}</div><span class="tick">${TICK}</span></div>
     <div class="spells">${[...T.fresh,...T.ups].slice(0,8).map(s=>`<img src="${BI(s.icon)}" alt="">`).join('')}</div></div>`}
   // weapon skills and plate to learn (2026-11-28, reports/Undead Ret paladin leveling gear.md): the same row as the swaps
-  for(const l of (B&&B.learn)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(l.icon)}" alt=""><div><div class="ti">Learn ${esc(l.skill)}</div><div class="de">${esc(l.where)} · ${esc(l.why)}</div></div>${l.cost?`<div class="cost">${moneyHtml(l.cost)}</div>`:''}</div></div>`;
+  for(const l of (B&&B.learn)||[]){const k='learn:'+l.skill;if(AH.has(k))continue;h+=`<div class="er${AD.has(k)?' done':''}" data-auto="${esc(k)}"><div class="top"><img class="sw" src="${BI(l.icon)}" alt=""><div><div class="ti">Learn ${esc(l.skill)}</div><div class="de">${esc(l.where)} · ${esc(l.why)}</div></div>${l.cost?`<div class="cost">${moneyHtml(l.cost)}</div>`:''}<span class="tick">${TICK}</span></div></div>`}
   for(const s of (B&&B.swaps)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(s.icon)}" alt=""><div><div class="ti">Unlearn ${esc(s.from)}, learn ${esc(s.to)}</div><div class="de">You've reached ${s.lvl}</div></div></div></div>`;
-  h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${esc(m.n)}</div><span class="q">${qty(m)}</span><span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
+  // your own words as a note (a quill), trainers and quests with where; a quantity only on things you buy
+  h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:m.kind==='note'?`<span class="noimg" style="display:grid;place-items:center">${QUILL.replace('<svg','<svg width="20" height="20"')}</span>`:m.kind==='train'||m.kind==='quest'?`<span class="noimg" style="display:grid;place-items:center">${PIN.replace('<svg','<svg width="20" height="20"')}</span>`:'<span class="noimg"></span>'}<div class="tw"><div class="ti">${esc(m.n)}</div>${m.where?`<span class="wh2">${esc(m.where)}</span>`:''}</div>${qty(m)?`<span class="q">${qty(m)}</span>`:''}<span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
   // professions and gold (2026-11-28): at most 3, a tap opens its guide (nothing happens in game)
   const NU=(B&&B.nudges)||[];
   if(NU.length){h+=`<div class="k" style="margin-top:14px">Professions and gold <b>next time out</b></div>`;
@@ -1763,6 +1883,8 @@ function drawNow(){
   w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
   w.querySelectorAll('.it').forEach(e=>e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;saveErrands(a);e.classList.toggle('done',m.done);home.nowSig=nowSig()}));
   w.querySelector('.add').addEventListener('click',openAsk);
+  w.querySelectorAll('.er[data-auto]').forEach(e=>e.addEventListener('click',()=>{knock();toggleAuto(e.dataset.auto)}));
+  w.querySelectorAll('.upl').forEach(e=>e.addEventListener('click',()=>{knock();w.scrollTop=0;e.dataset.go==='bags'?openBags():openUpdates()}));
   w.querySelectorAll('.er.nu').forEach(e=>e.addEventListener('click',()=>openGuide(NU[+e.dataset.nu])));
   w.querySelectorAll('.pgo[data-q]').forEach(g=>g.addEventListener('click',()=>addPolestar(+g.dataset.q,g)));
   w.querySelectorAll('.pgo[data-drop]').forEach(g=>g.addEventListener('click',()=>dropQuest(+g.dataset.drop,g)));
@@ -1802,13 +1924,14 @@ function openGuide(n){
   for(const t of G.notes||[])h+=`<p class="note">${esc(t)}</p>`;
   a.innerHTML=h;a.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
   home.el.append(dim,a);home.ask={el:a,dim,sel:null,c:1}}
-// adding an errand: the auction search's suggestions, pictures and prices, then how many
+// adding an errand (70-bumi j-add-new, k-add-typing): the best match first (an item, a trainer or skill, a quest or a
+// place), then your own words as a note, then items; a quantity only for things you buy; or hold the mic and say it
 function openAsk(){
   if(!home.el||home.ask)return;knock();
   const dim=$('div','askdim');dim.addEventListener('click',()=>closeAsk());
   const a=$('div','ask');a.innerHTML=`<label class="aslot">${LENS}<input type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60"></label><div class="rows"></div>`;
-  home.el.append(dim,a);home.ask={el:a,dim,sel:null,c:1};
-  const i=a.querySelector('input');i.addEventListener('input',()=>{if(home.ask)home.ask.sel=null;drawAsk()});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});
+  home.el.append(dim,a);home.ask={el:a,dim,sel:null,c:1,found:null,fq:''};a.appendChild(sayBar(home.ask));
+  const i=a.querySelector('input');i.addEventListener('input',()=>{if(home.ask)home.ask.sel=null;drawAsk();findSoon()});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});
   i.focus();loadItems();drawAsk()}
 function closeAsk(now){const A=home.ask;if(!A)return;home.ask=null;const i=A.el.querySelector('input');if(document.activeElement===i)i.blur();
   if(now||reduced()){A.el.remove();A.dim.remove();return}A.el.classList.add('out');A.dim.classList.add('out');setTimeout(()=>{A.el.remove();A.dim.remove()},160)}
@@ -1822,24 +1945,49 @@ function askRow(n,id,q,on,bare){
 function onTap(g,fn){g.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   g.addEventListener('pointerdown',e=>{e.preventDefault();g.classList.add('down')});g.addEventListener('pointercancel',()=>g.classList.remove('down'));
   g.addEventListener('pointerup',()=>{if(!g.classList.contains('down'))return;g.classList.remove('down');fn()})}
+// one row of the add sheet: picture, name, a line under it, and its button
+function findRow(icon,title,sub,btn,cls){
+  const g=$('div','asg'+(cls?' '+cls:''));
+  if(icon&&icon[0]==='<'){const n=$('span','nt');n.innerHTML=icon;g.appendChild(n)}
+  else if(icon){const im=$('img');im.alt='';im.src=icon;im.onerror=()=>im.replaceWith($('span','noimg'));g.appendChild(im)}else g.appendChild($('span','noimg'));
+  const t=$('div','ti');t.append(title);if(sub)t.appendChild($('small',null,sub));g.appendChild(t);
+  if(btn){const b=$('span','sb'+(btn[2]?' '+btn[2]:''),btn[0]);onTap(b,btn[1]);g.appendChild(b)}
+  return g}
+function itemSub(id){const p=id?priceOf(id):null;return p?`${prMoney(p.low).replace(/<[^>]+>/g,'').trim()} on the AH`:'No AH price yet'}
 function drawAsk(){
-  const A=home.ask;if(!A)return;const i=A.el.querySelector('input'),rows=A.el.querySelector('.rows'),q=i.value.trim().toLowerCase(),typed=q.length>=2;
+  const A=home.ask;if(!A)return;const i=A.el.querySelector('input'),rows=A.el.querySelector('.rows'),raw=i.value.trim(),q=raw.toLowerCase(),typed=q.length>=2;
   rows.textContent='';
-  const rec=ahRecent().map(x=>[x.n,x.id,x.q]);
-  let list=typed?[...rec.filter(r=>r[0].toLowerCase().includes(q)),...suggest(q).map(it=>[it.n,it.id,it.q])]:rec;
-  list=list.filter((r,k)=>list.findIndex(x=>x[0].toLowerCase()===r[0].toLowerCase())===k).slice(0,3);
-  if(list.length)rows.appendChild($('div','ahdr',typed?'RECENT AND MATCHING':'RECENT'));
-  for(const [n,id,qq] of list){const g=askRow(n,id,qq,A.sel&&A.sel.n===n);onTap(g,()=>{knock();A.sel={n,id,q:qq};drawAsk()});rows.appendChild(g)}
-  const sel=A.sel||(typed&&!list.length?{n:i.value.trim(),id:0,q:1}:null);
-  if(sel){rows.appendChild($('div','ahdr','HOW MANY'));const g=askRow(sel.n,sel.id,sel.q,false,true);g.style.cursor='default';
+  const hdr=t=>rows.appendChild($('div','ahdr',t));
+  const pick=it=>{knock();A.sel={n:it.n,id:it.id,q:it.q};drawAsk()};
+  let ids=[];
+  if(!typed){
+    const rec=ahRecent().map(x=>({n:x.n,id:x.id,q:x.q})).slice(0,3);
+    if(rec.length)hdr('RECENT');
+    for(const it of rec){const g=askRow(it.n,it.id,it.q,A.sel&&A.sel.n===it.n);onTap(g,()=>pick(it));rows.appendChild(g);ids.push(it.id)}
+  }else{
+    const items=suggest(q,4,true),F=A.fq===raw?A.found:null,fb=F&&F.best,ib=items[0];
+    const foundFirst=fb&&(!ib||F.score<=ib.r);
+    if(foundFirst||ib)hdr('BEST MATCH');
+    if(foundFirst){
+      if(fb.kind==='train')rows.appendChild(findRow(BI(fb.icon),fb.n,fb.where,['Guide me',()=>{knock();trainGuide(fb)}],'best'));
+      else if(fb.kind==='quest')rows.appendChild(findRow(BI(fb.icon),fb.n,fb.where,['Guide me',()=>{knock();api('/api/send',{omq:fb.quest});closeAsk()}],'best'));
+      else rows.appendChild(findRow(PIN,fb.n,fb.where,null,'best'));
+      const g=rows.lastChild;onTap(g.querySelector('.ti'),()=>{knock();addErrand(fb.kind==='place'?{n:fb.n,kind:'note'}:{n:fb.n,kind:fb.kind,where:fb.where,...(fb.quest?{quest:fb.quest}:{})})});
+    }else if(ib){const g=findRow('/api/item/'+ib.it.id+'.jpg',ib.it.n,itemSub(ib.it.id),null,'best'+(A.sel&&A.sel.n===ib.it.n?' on':''));g.querySelector('.ti').style.color=QCOLOR[ib.it.q]||'#fff';onTap(g,()=>pick(ib.it));rows.appendChild(g);ids.push(ib.it.id)}
+    hdr('YOUR NOTE');
+    rows.appendChild(findRow(QUILL,`“${raw}”`,'Just a reminder, no item',['Add note',()=>{knock();addErrand({n:raw,kind:'note'})},'pa']));
+    const rest=items.map(x=>x.it).filter(it=>foundFirst||it!==ib.it).slice(0,3);
+    if(rest.length){hdr('ITEMS');for(const it of rest){const g=findRow('/api/item/'+it.id+'.jpg',it.n,itemSub(it.id),null,A.sel&&A.sel.n===it.n?'on':'');g.querySelector('.ti').style.color=QCOLOR[it.q]||'#fff';onTap(g,()=>pick(it));rows.appendChild(g);ids.push(it.id)}}
+    const more=F?[...F.train,...F.quests,...F.places].filter(x=>!foundFirst||x!==fb&&x.n!==fb.n).slice(0,3):[];
+    if(more.length){hdr('TRAINERS, QUESTS AND PLACES');for(const f of more){const g=findRow(f.kind==='place'?PIN:BI(f.icon),f.n,f.where,f.kind==='train'?['Guide me',()=>{knock();trainGuide(f)}]:null);onTap(g.querySelector('.ti'),()=>{knock();addErrand(f.kind==='place'?{n:f.n,kind:'note'}:{n:f.n,kind:f.kind,where:f.where,...(f.quest?{quest:f.quest}:{})})});rows.appendChild(g)}}
+  }
+  const sel=A.sel;
+  if(sel){hdr('HOW MANY');const g=askRow(sel.n,sel.id,sel.q,false,true);g.style.cursor='default';
     const st=$('div','stepper'),mi=$('span',null,'−'),b=$('b',null,String(A.c)),pl=$('span',null,'+');st.append(mi,b,pl);g.appendChild(st);
-    onTap(mi,()=>{knock();A.c=Math.max(1,A.c-1);b.textContent=A.c});onTap(pl,()=>{knock();A.c=Math.min(99,A.c+1);b.textContent=A.c});rows.appendChild(g)}
-  const go=$('div','pgo'+(sel?'':' off'));go.innerHTML=PLUS.replace('#9a8f78','#2a1405')+'Add to my list';
-  onTap(go,()=>{if(!sel)return;knock();const a=errands(),same=a.find(x=>x.n.toLowerCase()===sel.n.toLowerCase());
-    if(same){same.c=Math.min(99,(same.c||0)+A.c);same.done=false}else a.push({n:sel.n,id:sel.id||0,q:sel.q??1,c:A.c,done:false});
-    saveErrands(a);closeAsk();home.nowSig='';drawNow()});
-  rows.appendChild(go);
-  loadPrices(list.map(x=>x[1]).concat(sel&&sel.id?[sel.id]:[]).filter(Boolean))}
+    onTap(mi,()=>{knock();A.c=Math.max(1,A.c-1);b.textContent=A.c});onTap(pl,()=>{knock();A.c=Math.min(99,A.c+1);b.textContent=A.c});rows.appendChild(g);
+    const go=$('div','pgo');go.innerHTML=PLUS.replace('#9a8f78','#2a1405')+'Add to my list';
+    onTap(go,()=>{knock();addErrand({n:sel.n,kind:'item',id:sel.id||0,q:sel.q??1,c:A.c})});rows.appendChild(go)}
+  loadPrices(ids.concat(sel&&sel.id?[sel.id]:[]).filter(Boolean))}
 
 // ---------- Book: Fight and Talents (sheet 27), in its own shadow root so its styles (from sheet 18) stay its own ----------
 function drawBookPage(){
@@ -1981,7 +2129,7 @@ function drawSugg(){
   const el=tp.el;if(!el)return;const box=el.querySelector('.sugg'),i=el.querySelector('.slot input');
   box.textContent='';if(document.activeElement!==i)return;
   const typed=i.value.trim().length>=2;
-  const rows=typed?suggest(i.value).map(it=>[it.n,it.id,it.q]):ahRecent().map(x=>[x.n,x.id,x.q]);
+  const rows=typed?suggest(i.value,12).map(it=>[it.n,it.id,it.q]):ahRecent().map(x=>[x.n,x.id,x.q]);
   if(!typed&&rows.length)box.appendChild($('div','hdr','RECENT'));
   for(const [n,id,q] of rows)box.appendChild(sugRow(n,id,q));
   loadPrices(rows.map(x=>x[1]).filter(Boolean));
@@ -2006,7 +2154,10 @@ function tpMove(dx,dy){
 function laneSend(){
   lane.raf=0;if(!tp.el||lane.x===lane.sx&&lane.y===lane.sy)return;
   if(lane.out>=4){lane.raf=requestAnimationFrame(laneSend);return}
-  lane.sx=lane.x;lane.sy=lane.y;lane.out++;
+  lane.sx=lane.x;lane.sy=lane.y;
+  // OmaHome: the app sends the same packet straight to the laptop (OmaMouse); /api/mv stays the fallback
+  if(NB.mouseReady&&NB.move(lane.s,lane.n+1,Math.round(lane.x*100)/100,Math.round(lane.y*100)/100)){lane.n++;return}
+  lane.out++;
   fetch('/api/mv',{method:'POST',headers:{'x-omashu':'1','Content-Type':'application/json'},body:JSON.stringify({s:lane.s,n:++lane.n,x:Math.round(lane.x*100)/100,y:Math.round(lane.y*100)/100})})
     .then(r=>{const no=tp.el&&tp.el.querySelector('.tpno');
       if(r.status===404||r.status===405){lane.slow=true;tp.dx+=lane.x-lane.sx;tp.dy+=lane.y-lane.sy;return}
@@ -2169,6 +2320,193 @@ const MP=(()=>{
   return {place};
 })();
 
+// ---------- OmaHome: the app around this page (omahome CONTRACT.md + PLAN.md, mockups 70-bumi, 2026-12-01) ----------
+// In the OmaHome app the page uses its plugins (omanative.js): the keyboard's height, haptics, hold-to-talk, the fast
+// mouse, the lock card and deep links. In Safari none of this exists and the page behaves as before.
+const NB=OmaNative.create(window),NATIVE=NB.native;
+let kbH=0;
+NB.keyboard(h=>{kbH=h;document.documentElement.style.setProperty('--kb',h+'px');app.classList.toggle('kbup',h>0);settle()});
+const OH={cfg:null,cfgAt:-1e9,c:OmaCorrect.create({}),info:false,pending:null};
+// Aang's config (mouse lane, alert switches, the small word list) once WoW chat is up; the big phrase list only when
+// its version changed (cached here by version), handed to the speech plugin and, when the page is idle, indexed for fixes
+async function loadOmaHome(){
+  if(OH.cfg||!chat.on||performance.now()-OH.cfgAt<30000)return;OH.cfgAt=performance.now();
+  const {ok,j}=await api('/api/omahome/config');if(!ok||!j||!j.words)return;OH.cfg=j;
+  OH.c=OmaCorrect.create({hints:j.words.hints,map:j.words.map,letters:j.words.letters});
+  NB.configureMouse(j.mouse);
+  if(NB.app&&!OH.info){OH.info=true;try{const i=await NB.app.info();if(i&&i.version)api('/api/omahome/info',{version:String(i.version)+(i.build?' ('+i.build+')':''),expires:i.expires||null})}catch(e){}}
+  if(NB.speech)loadPhrases(j.words)}
+async function loadPhrases(w){
+  const KEY='omahome.words.'+w.version;let phrases=null;
+  try{const s=localStorage.getItem(KEY);if(s)phrases=JSON.parse(s)}catch(e){}
+  if(!Array.isArray(phrases)){const {ok,j}=await api('/api/omahome/words');if(!ok||!Array.isArray(j.phrases))return;phrases=j.phrases;
+    try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('omahome.words.')&&k!==KEY)localStorage.removeItem(k)}localStorage.setItem(KEY,JSON.stringify(phrases))}catch(e){}}
+  try{await NB.speech.setWords({hints:w.hints,phrases,version:w.version})}catch(e){}
+  OH.c=OmaCorrect.create({hints:w.hints,map:w.map,letters:w.letters,phrases});
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{OH.c.warm()}catch(e){}})}
+const chatNames=()=>{const s=new Set();for(let i=chat.lines.length-1;i>=0&&s.size<60;i--){const w=chat.lines[i].who;if(w)s.add(short(w))}(chat.guild||[]).forEach(m=>s.add(short(m.name)));return [...s]};
+const fixWords=t=>OH.c.correct(t,{names:chatNames()});
+const hhmm=()=>{const d=new Date();return `${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+const plainOf=l=>W.plain(l).trim();
+
+// ---------- every line you send shows its state by its time (sheet 70-bumi/sent-tick.html) ----------
+const SENT=[];
+function pendBubble(text,cls){const g=$('div','grp me '+(cls||'pend')),col=$('div','col'),b=$('div','bub'),tm=$('div','tm');b.textContent=text;tm.textContent=hhmm();col.append(b,tm);g.appendChild(col);
+  if(logEl){logEl.appendChild(g);logEl.scrollTop=logEl.scrollHeight;logStuck=true}return g}
+function setSent(s,st){s.state=st;const g=s.g;if(!g||!g.isConnected)return;const tm=g.querySelector('.tm');tm.querySelectorAll('.st').forEach(n=>n.remove());g.classList.toggle('failed',st==='failed');
+  if(st==='sending')tm.appendChild(FlameRing.icons.sending(document));
+  else if(st==='sent')tm.appendChild(FlameRing.icons.sent(document,!reduced()));
+  else{const r=FlameRing.icons.retry(document);r.addEventListener('click',e=>{e.stopPropagation();retrySent(s)});tm.prepend(r);tm.appendChild(FlameRing.icons.out(document))}}
+function retrySent(s){if(s.state!=='failed')return;knock();s.at=Date.now();setSent(s,'sending');api('/api/send',s.ask).then(a=>setSent(s,OmaTalk.sentState(a)))}
+function sendLine(text,ask,g){
+  const s={text,ask,at:Date.now(),g:g||pendBubble(text),state:'sending',echo:false};SENT.push(s);if(SENT.length>40)SENT.shift();
+  s.g.classList.add('pend');s.g.querySelector('.bub').addEventListener('click',()=>retrySent(s));
+  setSent(s,'sending');
+  api('/api/send',ask).then(a=>{const st=OmaTalk.sentState(a);if(st==='sent'){s.at=Date.now();setTimeout(poll,300)}setSent(s,st)});
+  return s}
+const askWith=(to,text)=>to.to==='whisper'?{to:'whisper',name:to.name,text}:to.to==='channel'?{to:'channel',num:to.num,text}:{to:to.to,text};
+// WoW's own copy of a line sent from here: it takes the pending bubble's place and keeps the gold tick (no second pop)
+function echoOf(l){if(!mineL(l))return null;const t=plainOf(l);for(let i=SENT.length-1;i>=0;i--){const s=SENT[i];if(!s.echo&&s.state!=='failed'&&s.text===t&&Date.now()-s.at<90000)return s}return null}
+function markEcho(l){const s=echoOf(l);if(!s||!logEl)return;s.echo=true;if(s.g&&s.g.isConnected)s.g.remove();
+  const last=logEl.lastElementChild,tm=last&&(last.querySelector('.col>.tm')||last.querySelector('.gw small'));
+  if(tm&&s.state==='sent')tm.appendChild(FlameRing.icons.sent(document,false))}
+
+// ---------- mic-first chat (70-bumi c-chat-mic-first, f-talk-quiet/loud/cancel; c-chat-listening from the lock screen) ----------
+let talkEl=null,talk=null,ring=null,liveG=null,liveT0=0,liveTimer=0;
+const KBD='<svg viewBox="0 0 14 8" shape-rendering="crispEdges"><path fill="#f0e2bf" d="M0 0h14v8h-14zM1 1v6h12v-6z"/><path fill="#f0e2bf" d="M2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h2v1h-2zM2 4h2v1h-2zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h2v1h-2zM4 6h6v1h-6z"/></svg>';
+const XPX='<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h1v1h2v-1h1v-1h2v2h-1v1h-1v2h1v1h1v2h-2v-1h-1v-1h-2v1h-1v1h-2v-2h1v-1h1v-2h-1v-1h-1z"/></svg>';
+const micReady=()=>!!NB.speech&&chat.on;
+function talkTo(){const id=chat.view;if(!id||id==='list')return '';if(id.startsWith('w:'))return short(id.slice(2)).split(' ')[0];return id==='all'?'Say':W.info(id).name}
+function setTalkLbl(){if(!talkEl)return;const c=talkEl.classList,l=talkEl.querySelector('.tk-lbl');
+  l.textContent=c.contains('tapmode')?'Listening… tap to send':c.contains('arm')?'Let go to cancel · nothing is sent':c.contains('hold')?'Let go to send · slide left to cancel':`Hold to talk to ${talkTo()}`}
+function setTalkMode(){if(!talkEl||!sendEl)return;const mic=micReady()&&!chat.typeMode;talkEl.hidden=!mic;sendEl.hidden=mic;setTalkLbl()}
+function talkUI(){
+  const t=$('div','talk');
+  t.innerHTML=`<div class="tk-cancel"><i>${XPX}</i>cancel</div><div class="tk-chev">‹‹‹</div><div class="tk-stage"><canvas class="tk-ring" width="80" height="80"></canvas><div class="tk-btn" role="button" aria-label="Hold to talk">${FlameRing.micSvg(3)}</div></div><div class="tk-lbl"></div><div class="tk-type">${KBD}Type instead</div><div class="tk-stop">${XPX}Cancel</div>`;
+  ring=FlameRing.ring(t.querySelector('.tk-ring'));
+  const btn=t.querySelector('.tk-btn'),tap=()=>t.classList.contains('tapmode');
+  btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(tap()){if(talk)talk.up();return}try{btn.setPointerCapture(e.pointerId)}catch(_){}startTalk(e.clientX,false)});
+  btn.addEventListener('pointermove',e=>{if(talk&&!tap())talk.move(e.clientX)});
+  btn.addEventListener('pointerup',()=>{if(talk&&!tap())talk.up()});
+  btn.addEventListener('pointercancel',()=>{if(talk&&!tap()){talk.move(-1e6);talk.up()}});   // iPhone took the touch: nothing is sent
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  t.querySelector('.tk-type').addEventListener('click',()=>{knock();chat.typeMode=true;setTalkMode();if(box)box.focus()});
+  t.querySelector('.tk-stop').addEventListener('click',()=>{knock();if(talk){talk.move(-1e6);talk.up()}});
+  return t}
+function showLive(text){
+  if(!logEl)return;
+  if(!liveG||!liveG.isConnected){liveG=pendBubble('','live');liveT0=performance.now();clearInterval(liveTimer);
+    const tick=()=>{if(!liveG)return;const s=Math.floor((performance.now()-liveT0)/1000);liveG.querySelector('.tm').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tick();liveTimer=setInterval(tick,500)}
+  liveG.querySelector('.bub').textContent=text;if(logStuck)logEl.scrollTop=logEl.scrollHeight}
+function startTalk(x,tapmode){
+  if(talk||!micReady()||!chat.view||chat.view==='list')return;
+  const to=JSON.parse(JSON.stringify(chat.to));       // the channel open at touch-down is where it goes
+  talkEl.classList.add('hold');talkEl.classList.toggle('tapmode',!!tapmode);talkEl.classList.remove('arm');ring.start();setTalkLbl();NB.buzz('tap');
+  liveG=null;
+  talk=OmaTalk.hold({speech:NB.speech,correct:fixWords,
+    onPartial:t=>showLive(t),onLevel:v=>ring.level(v),
+    onArm:a=>{talkEl.classList.toggle('arm',a);if(liveG)liveG.classList.toggle('struck',a);setTalkLbl();NB.buzz('tap')},
+    onEnd:e=>{ring.stop();talkEl.classList.remove('hold','arm','tapmode');setTalkLbl();clearInterval(liveTimer);const g=liveG;liveG=null;talk=null;
+      if(e.state==='said'&&e.text){let gg=g&&g.isConnected?g:null;if(gg){gg.classList.remove('live','struck');gg.querySelector('.bub').textContent=e.text;gg.querySelector('.tm').textContent=hhmm()}
+        sendLine(e.text,askWith(to,e.text),gg||undefined)}
+      else if(e.state==='cancelled'&&g){g.classList.add('struck');setTimeout(()=>g.classList.add('gone'),500);setTimeout(()=>g.remove(),950)}
+      else if(g)g.remove()}});
+  talk.down(x)}
+// the lock card's Talk and Control Center: straight into listening, to the last person who whispered (else the open chat)
+function talkNow(){
+  if(!chat.on){OH.pending={talk:true};return}
+  openHome();if(home.page!=='chat')showPage('chat');
+  let id=chat.view&&chat.view!=='list'?chat.view:null;
+  for(let i=chat.lines.length-1;i>=0;i--){const l=chat.lines[i];if(l.kind==='whisper'&&l.who){id='w:'+l.who;break}}
+  openConvo(id||'all','');chat.typeMode=false;setTalkMode();
+  if(micReady())startTalk(0,true)}
+function openChatPath(c){
+  if(!chat.on){OH.pending={chat:c};return}
+  openHome();if(home.page!=='chat')showPage('chat');
+  let id=OmaNative.convoOf(c);
+  if(c.kind==='whisper'){const R=chatRows(),hit=[...R.fresh,...R.quiet].find(r=>r.id.startsWith('w:')&&short(r.id.slice(2)).toLowerCase()===c.name.toLowerCase());if(hit)id=hit.id}
+  openConvo(id,'');chat.typeMode=false;setTalkMode()}
+function runOpen(p){if(!p)return;if(p.talk)talkNow();else if(p.chat)openChatPath(p.chat);else if(p.updates){if(!chat.on){OH.pending=p;return}openHome();showPage('now');openUpdates()}}
+NB.onApp(runOpen,()=>{poll();if(book.on)loadBook()});
+
+// ---------- Updates (70-bumi h-updates, now-page): one line on Now opens them; the five alert switches live at the end ----------
+const SCROLL_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#e8d4a8" d="M2 1h8v1h1v9h-8v-1h-1z"/><path fill="#5a4028" d="M4 3h5v1h-5zM4 5h5v1h-5zM4 7h3v1h-3z"/><path fill="#b89a68" d="M1 1h1v2h-1z"/></svg>';
+const BOX_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#c8962e" d="M1 3h10v8h-10z"/><path fill="#ffd36b" d="M2 1h8v2h-8z"/><path fill="#6a4a1a" d="M5 3h2v8h-2z"/></svg>';
+const WARN_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#ff9a5a" d="M5 1h2v1h1v2h1v2h1v2h1v3h-10v-3h1v-2h1v-2h1v-2h1z"/><path fill="#2a1205" d="M5 4h2v4h-2zM5 9h2v1h-2z"/></svg>';
+const QUILL='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#e8d4a8" d="M9 1h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/><path fill="#c8962e" d="M2 9h1v1h-1zM1 10h1v1h-1z"/></svg>';
+const dayWord=d=>{const t=new Date(),y=new Date(Date.now()-86400000),f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+  if(d===f(t))return 'today';if(d===f(y))return 'yesterday';const [Y,M,D]=d.split('-').map(Number);return new Date(Y,M-1,D).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
+const clock=ms=>{const d=new Date(ms);return `${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
+const build=v=>{const p=String(v||'').split('.');return p.length>2?p[p.length-1]:String(v||'')};
+async function openUpdates(){home.sub='updates';home.upd=null;home.nowSig='';drawNow();
+  const {ok,j}=await api('/api/updates');home.upd=ok?j:{days:[]};if(home.sub==='updates'){home.nowSig='';drawNow()}}
+function updLine(){const u=chat.upd;if(!u||!u.wow&&!u.addons)return '';
+  const t=u.wow&&u.addons?`WoW + ${u.addons} add-on${u.addons>1?'s':''} updated today`:u.wow?'WoW updated today':`${u.addons} add-on${u.addons>1?'s':''} updated today`;
+  return `<div class="upl" data-go="updates">${t}<span>›</span></div>`}
+function drawUpdates(){
+  const w=home.well,U=home.upd;if(!U){w.innerHTML='';return}
+  const st=U.wow||{},facts=!st.addonsOutOfDate||!st.luaErrors?'':st.addonsOutOfDate.length||st.luaErrors.length?[st.addonsOutOfDate.length?`Behind: ${st.addonsOutOfDate.join(', ')}.`:'',st.luaErrors.length?`${st.luaErrors.length} Lua error${st.luaErrors.length>1?'s':''} from Oma add-ons.`:''].filter(Boolean).join(' '):'All Oma add-ons still load, no new errors.';
+  let h='';
+  (U.days||[]).forEach((d,k)=>{h+=`<div class="k"${k?' style="margin-top:12px"':''}>${k?esc(dayWord(d.day)):'Updates'}<b>${k?'':'since you last looked'}</b></div>`;
+    for(const e of d.items){const when=`${dayWord(d.day)} ${clock(e.at)}`;
+      if(e.kind==='wow')h+=`<div class="upc"><div class="top"><div class="ic">${SCROLL_PX}</div><div><div class="ti">WoW updated</div><div class="vv">Build ${esc(build(e.from))} → ${esc(build(e.to))} · ${esc(when)}</div>${e.text?`<div class="tx">${esc(e.text)}</div>`:`<div class="de">Blizzard hasn’t posted notes for this build yet.${facts?' '+esc(facts):''}</div>`}</div></div>${e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">Open Blizzard’s notes</a>`:''}</div>`;
+      else if(e.kind==='addon')h+=`<div class="upc"><div class="top"><div class="ic">${BOX_PX}</div><div><div class="ti">${esc(e.name)}</div><div class="vv">${esc(e.from)} → ${esc(e.to)} · ${esc(when)}</div>${e.text?`<div class="tx">“${esc(e.text)}”</div><div class="src">the author’s changelog</div>`:'<div class="de">The author didn’t write notes for this version.</div>'}</div></div>${e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">${e.text?'Full changelog':'Find its page'}</a>`:''}</div>`;
+      else h+=`<div class="upc"><div class="top"><div class="ic">${WARN_PX}</div><div><div class="ti">${e.kind==='lua'?'New Lua error':esc(e.name)+' is out of date'}</div><div class="vv">${esc(when)}</div>${e.kind==='lua'?`<div class="tx">${esc(e.text||e.name)}</div>`:'<div class="de">Its .toc doesn’t list this WoW version yet.</div>'}</div></div></div>`}});
+  const A=OH.cfg&&OH.cfg.alerts;
+  if(A){h+=`<div class="k" style="margin-top:14px">Alerts <b>to this phone</b></div><div class="swl">${[['whisper','Whispers'],['guild','Guild'],['party','Party'],['say','Say'],['updates','Updates']].map(([k,t])=>`<div class="swr${A[k]?' on':''}" data-k="${k}">${t}<i></i></div>`).join('')}</div>`}
+  w.innerHTML=h;
+  w.querySelectorAll('.swr').forEach(r=>r.addEventListener('click',async()=>{knock();const A=OH.cfg.alerts,k=r.dataset.k,next={...A,[k]:!A[k]};
+    r.classList.toggle('on',next[k]);const {ok,j}=await api('/api/omahome/alerts',next);if(ok&&j.alerts)OH.cfg.alerts=j.alerts;else r.classList.toggle('on',A[k])}))}
+
+// ---------- Bags (reached from Now): what OmaChat saw in your bags; one tap = one /use, nothing automatic ----------
+async function openBags(){home.sub='bags';home.bags=null;home.nowSig='';drawNow();
+  const {ok,j}=await api('/api/bags');home.bags=ok?j:{at:null,bags:[]};if(home.sub==='bags'){home.nowSig='';drawNow()}}
+function drawBags(){
+  const w=home.well,B=home.bags;if(!B){w.innerHTML='';return}
+  const m=B.at?Math.max(0,Math.round((Date.now()-Date.parse(B.at))/60000)):null;
+  w.innerHTML=`<div class="k">Bags <b>${m==null?'':m<1?'just now':m+' min ago'}</b></div><div class="bgrid">${B.bags.map((b,i)=>`<div class="bs" data-i="${i}"><img src="/api/item/${b.id}.jpg" alt="">${b.count>1?`<b>${b.count}</b>`:''}</div>`).join('')}</div><div class="bnm"></div>`;
+  w.querySelectorAll('.bs img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
+  const nm=w.querySelector('.bnm');
+  w.querySelectorAll('.bs').forEach(e=>e.addEventListener('click',async()=>{
+    if(e.classList.contains('busy'))return;const b=B.bags[+e.dataset.i];knock();e.classList.add('busy');nm.textContent=b.name||'';
+    const {ok,j}=await api('/api/use',{bag:b.bag,slot:b.slot});e.classList.remove('busy');
+    e.classList.add(ok?'ok':'no');if(!ok)nm.textContent=j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';setTimeout(()=>e.classList.remove('ok','no'),900)}))}
+
+// ---------- errands on Aang (PLAN.md "Errands overhaul"): survive a reinstall; the old phone list folds in once ----------
+const ER={list:[],autoDone:[],loaded:false,loading:false};
+async function loadErrands(){if(ER.loading)return;ER.loading=true;
+  const {ok,j}=await api('/api/errands');ER.loading=false;if(!ok||!j)return;
+  ER.list=Array.isArray(j.list)?j.list:[];ER.autoDone=Array.isArray(j.autoDone)?j.autoDone:[];const first=!ER.loaded;ER.loaded=true;
+  if(first&&home.autoHide&&!home.autoHide.size)home.autoHide=new Set(ER.autoDone);
+  if(!j.migrated){let old=[];const keys=[];
+    try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('omashu.errands.')){keys.push(k);const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a))old=old.concat(a)}}}catch(e){}
+    const r=await api('/api/errands',{migrate:old});if(r.ok&&r.j){ER.list=r.j.list||ER.list;try{keys.forEach(k=>localStorage.removeItem(k))}catch(e){}}}
+  home.nowSig='';drawNow()}
+function toggleAuto(key){const s=new Set(ER.autoDone);if(s.has(key))s.delete(key);else s.add(key);ER.autoDone=[...s].slice(-60);api('/api/errands',{autoDone:ER.autoDone});home.nowSig='';drawNow()}
+let findT=0;
+function findSoon(){clearTimeout(findT);findT=setTimeout(async()=>{const A=home.ask;if(!A)return;const q=A.el.querySelector('input').value.trim();
+  if(q.length<2){A.found=null;A.fq='';drawAsk();return}if(q===A.fq)return;
+  const {ok,j}=await api('/api/errands/find?q='+encodeURIComponent(q));if(home.ask!==A)return;A.found=ok?j:null;A.fq=q;drawAsk()},160)}
+function addErrand(e){const a=errands().slice(),same=a.find(x=>x.n.toLowerCase()===e.n.toLowerCase());
+  if(same){if(e.kind==='item')same.c=Math.min(999,(same.c||0)+(e.c||1));same.done=false}else a.push({...e,done:false});
+  saveErrands(a);closeAsk();home.nowSig='';drawNow()}
+function trainGuide(f){closeAsk(true);openGuide({kind:'wall',guide:{title:f.n,lead:f.cost?`Costs ${money(f.cost)}.`:'',places:f.places||[]}})}
+// Talk to add: the same mic, held on the bar at the bottom of the add sheet ("buy 20 linen")
+function sayBar(A){
+  const s=$('div','say');s.innerHTML=`${FlameRing.micSvg(1.25)}Hold to say it instead`;s.hidden=!NB.speech;
+  let h=null;
+  s.addEventListener('pointerdown',e=>{e.preventDefault();if(h||!NB.speech)return;try{s.setPointerCapture(e.pointerId)}catch(_){}
+    const i=A.el.querySelector('input');s.classList.add('hold');NB.buzz('tap');
+    h=OmaTalk.hold({speech:NB.speech,correct:fixWords,onPartial:t=>{i.value=t;A.sel=null;drawAsk()},onArm:a=>s.classList.toggle('arm',a),
+      onEnd:r=>{s.classList.remove('hold','arm');h=null;if(r.state!=='said'){if(r.state==='cancelled')i.value='';drawAsk();return}
+        const w=OmaCorrect.errandWords(r.text);i.value=w.q;A.c=w.qty;A.sel=null;
+        const it=w.buy&&ITEM_BY&&ITEM_BY.get(w.q.toLowerCase());if(it)A.sel={n:it.n,id:it.id,q:it.q};
+        drawAsk();findSoon()}});
+    h.down(e.clientX)});
+  s.addEventListener('pointermove',e=>{if(h)h.move(e.clientX)});
+  s.addEventListener('pointerup',()=>{if(h)h.up()});s.addEventListener('pointercancel',()=>{if(h){h.move(-1e6);h.up()}});
+  return s}
+
 // ---------- staying in step with Aang ----------
 let pollT=0,polling=false;
 async function poll(){
@@ -2191,14 +2529,19 @@ async function poll(){
 if(chat.lines.length>2000)chat.lines.splice(0,chat.lines.length-2000);
         for(const l of j.lines)if(l.chan)chat.chans[l.chan.num]=l.chan.name}
       chat.whispers=j.whispers||0;
+      // OmaHome: Aang's whisper inbox, today's updates and the bag snapshot's time; a buzz for a new whisper or a sale
+      chat.inbox=j.inbox&&typeof j.inbox==='object'?j.inbox:null;chat.upd=j.upd||null;chat.bagsAt=j.bagsAt||0;
+      if(NATIVE&&j.lines&&j.lines.length&&!newSession&&was){if(j.lines.some(l=>l.kind==='whisper'))NB.buzz('whisper');else if(j.lines.some(l=>l.kind==='system'&&/^A buyer has been found for your auction/.test(W.plain(l))))NB.buzz('sale')}
       // the auction house and which window is up: the mouse pad's search slot and lever (sheet 21)
       const ah=!!j.ah;chat.ahWin=ah&&(j.ahWin==='improved'||j.ahWin==='game')?j.ahWin:null;if(ah!==chat.ah){chat.ah=ah;if(ah)loadItems()}chat.typing=j.typing===true;if(tp.el)drawRail();
       const gChanged=JSON.stringify(j.guild??null)!==JSON.stringify(chat.guild);chat.guild=j.guild??null;if(gChanged&&rosterEl)drawRoster();
       // danger in his zone (sheet 27): Aang keeps the last 15 minutes of LocalDefense trouble for the zone he is in
+      const dMax=Math.max(0,...(Array.isArray(j.danger)?j.danger:[]).map(d=>d.seq||0));if(NATIVE&&chat.dMax!=null&&dMax>chat.dMax)NB.buzz('danger');chat.dMax=dMax;
       chat.danger=Array.isArray(j.danger)?j.danger:[];chat.zone=j.zone||null;
       const dz=JSON.stringify([chat.danger,chat.zone]);if(dz!==chat.dz){chat.dz=dz;drawHead();drawNow()}else drawNow();
       if(j.lines&&j.lines.length||!was||newSession)render(newSession)}
-    takeBook(chat.on?j.book:null);setCoin()}
+    takeBook(chat.on?j.book:null);setCoin();
+    NB.live(chat.on);if(chat.on){loadOmaHome();if(OH.pending){const p=OH.pending;OH.pending=null;runOpen(p)}}}
     place();
   }
   }finally{polling=false;pollT=setTimeout(poll,document.hidden?5000:tp.el?700:1500)}

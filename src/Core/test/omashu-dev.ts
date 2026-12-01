@@ -3,6 +3,8 @@
 //   node --no-warnings test/omashu-dev.ts      then open the printed link at phone size
 import { FakeLaptop } from './fakes/omashulaptop.ts';
 import { OmashuRemote } from '../src/omashuremote.ts';
+import os from 'node:os';
+import path from 'node:path';
 
 const MAC = '02:00:5e:10:20:30', KEY = 'dev-laptop-key-0123456789abcdef', PHONE = 'dev-phone-key-0123456789abcdef';
 const lap = new FakeLaptop({ key: KEY, mac: MAC });
@@ -21,6 +23,10 @@ lap.bookPrices = { 929: 1800, 1710: 15000, 3241: 900 };   // e.g. CLOSE_MS=6000:
 const remote = new OmashuRemote({
   cfg: { port: Number(process.env.PORT ?? 47880), laptop: { url: lap.url, key: KEY, mac: MAC, broadcast: ['127.0.0.1'], wakePort: lap.udpPort }, phones: [{ name: 'Josh', key: PHONE, chat: true }] },
   host: '127.0.0.1', notify: t => console.log(`[buzz] ${t}`),
+  // OmaHome: pushes are only printed, the internet for changelogs is a fake, and Aang's state lives in a throwaway file
+  push: p => { console.log(`[push] ${p.title}: ${p.body}`); }, external: (async () => new Response('[]', { status: 404 })) as typeof fetch,
+  stateFile: process.env.OMAHOME_STATE ?? path.join(os.tmpdir(), `omahome-dev-${process.pid}.json`),
+  wordsFile: path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-words.json'),
 });
 const port = await remote.start();
 console.log(`fire remote: http://127.0.0.1:${port}/pair/${PHONE}`);
@@ -47,4 +53,10 @@ for (; i < 12; i++) say1(say[i]);
 // the guild list, as OmashuChatLog sends it (sheet 11)
 const GUILD = ['Morrowyn Ash|14|MAGE|Silverpine Forest', 'Hadrik Stone|12|WARRIOR|Undercity', 'Thornwick Vale|9|ROGUE|Tirisfal Glades', 'Ana Reyes|8|SHAMAN|Durotar', 'Bujuju Banton|7|WARLOCK|Tirisfal Glades'];
 GUILD.forEach((g, k) => lap.log(`{omashu-guild} 1 ${k + 1}/${GUILD.length} ${g}`));
-setInterval(() => { if (lap.game === 'wow') say1(say[i++ % say.length]); }, 8000);
+setInterval(() => { if (lap.game === 'wow') say1(say[i++ % say.length]); }, Number(process.env.CHAT_MS ?? 8000));
+// OmaHome: a bag snapshot as OmaChat sends it, and an update pass (wow.json bumped, two add-ons)
+lap.log('{omashu-bags} 3 1/2 0.1.6948.1,0.2.2589.20,0.3.858.5,0.4.4540.12,0.5.159.8');
+lap.log('{omashu-bags} 3 2/2 1.1.2287.6,1.2.765.14,1.3.2447.9');
+lap.wowJson = { version: '1.60.1.71139', addonsOutOfDate: [], luaErrors: [] };
+setTimeout(() => { lap.wowJson = { version: '1.60.1.71205', updatedFrom: '1.60.1.71139', addonsOutOfDate: [], luaErrors: [] };
+  lap.addonsDone = [{ name: 'Polestar', from: '0.4.4.1', to: '0.4.5' }, { name: 'OmaGuide', from: '1.2', to: '1.3' }]; void remote.watchUpdates(); }, 3000);

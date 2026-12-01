@@ -169,6 +169,41 @@ export function parseGuildLine(raw: string): { list: number; i: number; n: numbe
   return { list, i, n, m: { name: x[4], level: Number(x[5]), cls: x[6], zone: x[7].trim() } };
 }
 
+/** One filled bag slot from OmaChat's bag snapshot (OmaHome, 2026-12-01). bag 0-4, slot 1-36. */
+export interface BagSlot { bag: number; slot: number; id: number; count: number }
+/**
+ * A bag-snapshot line from OmaChat, riding the chat strip like the guild list:
+ * "{omashu-bags} <list> <i>/<n> <bag>.<slot>.<itemId>.<count>,..." (at most 15 entries a part), or "<list> 0/0" for
+ * empty bags. null for any other line, or one with a value out of range.
+ */
+export function parseBagsLine(raw: string): { list: number; i: number; n: number; slots: BagSlot[] } | null {
+  const x = String(raw ?? '').match(/\{omashu-bags\} (\d{1,4}) (\d{1,3})\/(\d{1,3})(?: ([\d.,]{7,400}))?\s*$/);
+  if (!x) return null;
+  const list = Number(x[1]), i = Number(x[2]), n = Number(x[3]);
+  if (list < 1 || list > 9999) return null;
+  if (n === 0) return i === 0 && !x[4] ? { list, i, n, slots: [] } : null;
+  if (!x[4] || i < 1 || i > n) return null;
+  const parts = x[4].split(',');
+  if (parts.length > 15) return null;
+  const slots: BagSlot[] = [];
+  for (const p of parts) {
+    const m = /^(\d)\.(\d{1,2})\.(\d{1,6})\.(\d{1,4})$/.exec(p);
+    if (!m) return null;
+    const s = { bag: +m[1], slot: +m[2], id: +m[3], count: +m[4] };
+    if (s.bag > 4 || s.slot < 1 || s.slot > 36 || s.id < 1 || s.count < 1) return null;
+    slots.push(s);
+  }
+  return { list, i, n, slots };
+}
+
+/** "/use <bag> <slot>" for one tap on the phone's Bags page, or null when the slot is out of range. */
+export function useLine(v: unknown): string | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const { bag, slot } = v as { bag?: unknown; slot?: unknown };
+  if (!Number.isInteger(bag) || !Number.isInteger(slot) || (bag as number) < 0 || (bag as number) > 4 || (slot as number) < 1 || (slot as number) > 36) return null;
+  return `/use ${bag} ${slot}`;
+}
+
 /** The allow-list, word for word the one in the contract (Couch Mode checks the same lines again before typing). */
 const TEXT = String.raw`(?![\s/])[^|\r\n\x00-\x1f]{1,255}`;   // no slash, and no space before one: "/s  /run x" would run
 /** One word of a name. WoW: Forever names are two words, and WoW reads the first two words of "/w" as the name. */

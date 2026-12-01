@@ -38,6 +38,8 @@ export class FakeLaptop {
   musicUp = true; musicBal = 50; musicDone: unknown[] = [];
   musicStatus: unknown = { device_name: 'Omashu', paused: false, stopped: false, track: { name: 'Marrakesh', artist_names: ['re os'], album_name: 'Marrakesh', album_cover_url: 'https://i.scdn.co/image/ab67616d00001e02f06f2ede8bd703940402eb4e', position: 162474, duration: 185581 } };
   addonsDone: unknown[] = [];
+  /** C:\\Omashu\\state\\wow.json as Couch Mode's GET /wow would serve it; null = no such door (404). */
+  wowJson: unknown = null;
   /** Awake but the fire is out: no picture, no game, campfire closed. */
   dark = false;
   wakePosts = 0;
@@ -230,6 +232,7 @@ export class FakeLaptop {
       if (this.addonsRunning) { j(409, { ok: false, why: 'busy' }); return; }
       this.addonUpdates++; this.addonsRunning = true; j(200, { ok: true }); return;
     }
+    if (req.method === 'GET' && url.pathname === '/wow') { if (this.wowJson === null) { res.writeHead(404).end(); return; } j(200, this.wowJson); return; }   // OmaHome's Updates: the watcher file
     if (req.method === 'GET' && url.pathname === '/addons') { j(200, { running: this.addonsRunning, asked: null, done: this.addonsDone }); return; }
     if (req.method === 'POST' && url.pathname === '/ah/swap') {
       if (this.game !== 'wow') { j(409, { ok: false, why: 'not-in-wow' }); return; }

@@ -32,6 +32,7 @@ async function rig(o: { wowhead?: Wowhead; now?: () => number; missGraceMs?: num
   };
   const notes: string[] = [];
   const remote = new OmashuRemote({ cfg, host: '127.0.0.1', tickMs: { busy: 40, idle: 40 }, notify: t => notes.push(t), log: () => {}, wowhead: o.wowhead,
+    push: () => {}, external: (async () => { throw new Error('no internet in tests'); }) as typeof fetch,
     now: o.now, missGraceMs: o.missGraceMs ?? (o.now ? undefined : 400) });
   const port = await remote.start();
   const base = `http://127.0.0.1:${port}`;
