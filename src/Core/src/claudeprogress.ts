@@ -283,7 +283,7 @@ export function commandLabel(cmd: string): string | null {
 
 /** Friendlier names for the tool servers he knows. */
 const SERVERS: Record<string, string> = {
-  'claude-in-chrome': 'Chrome', 'aang-browser': 'Samara', 'computer-use': 'the desktop', 'Claude_Browser': 'the browser pane',
+  'claude-in-chrome': 'Chrome', 'samara': 'Samara', 'aang-browser': 'Samara', 'computer-use': 'the desktop', 'Claude_Browser': 'the browser pane',
   'scheduled-tasks': 'scheduled tasks', 'mcp-registry': 'the connector list',
 };
 

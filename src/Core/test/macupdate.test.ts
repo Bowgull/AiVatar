@@ -49,7 +49,7 @@ test('the update keeps the old Aang, says which version is installed, and puts t
   // Smooth updates (2026-10-14: "it doesnt just freeze my computer"): made in the background first, then swapped in.
   assert.match(update, /if \[ "\$PHASE" != "prepare" \] && \[ "\$PHASE" != "swap" \]; then\necho "1\/6/, 'getting ready, and the swap itself, skip the slower steps');
   // Extremely smooth (2026-10-14): Samara opens the moment it is in place; the rest follows in the background.
-  const opensAt = update.indexOf('[ "$PHASE" = "swap" ] && open -a "$APP"'), mcpAt = update.indexOf('aang-browser');
+  const opensAt = update.indexOf('[ "$PHASE" = "swap" ] && open -a "$APP"'), mcpAt = update.indexOf('mcp add --scope user samara');
   assert.ok(opensAt > 0 && opensAt < mcpAt, 'Samara is back before Claude\'s door and the rest are set up');
   assert.match(update, /\[ "\$PHASE" = "swap" \] && \{ nohup \/usr\/sbin\/taskpolicy -b \/bin\/bash "\$0" post/, 'the rest runs after, at low priority');
   assert.match(update, /if \[ "\$PHASE" != "post" \]; then\necho "5\/6/, 'and does not touch Samara');
