@@ -19,7 +19,14 @@ lap.bookSave = { class: 'PALADIN', name: 'Bunji', level: 8, money: 32000, xp: 41
   train: allset ? [] : [{ name: 'Lay on Hands', lvl: 10, rank: 1, cost: 300 }, { name: 'Seal of Fury', lvl: 10, rank: 1, cost: 300 }, { name: 'Seal of Righteousness', lvl: 10, rank: 2, cost: 300 }, { name: 'Devotion Aura', lvl: 10, rank: 2, cost: 300 }], weapon: { id: 7230, dps: 19.71, sub: 5 }, done: allset ? { 1806: true, 78093: true } : {},
   bags: allset ? { 4542: 14, 1205: 18, 1710: 5, 3241: 3 } : { 5480: 8, 1179: 12, 3241: 1 },
   cu: { rich: false, max: 50000, list: allset ? [] : [{ id: 2264, name: 'Mantle of Thieves', slot: 'Shoulder', price: 11000, pct: 64 }, { id: 15562, name: "Brutish Breastplate", slot: 'Chest', price: 4500, pct: 31 }, { id: 6380, name: 'Inscribed Buckler', slot: 'Off Hand', price: 2200, pct: 12 }] } };
-lap.bookPrices = { 929: 1800, 1710: 15000, 3241: 900 };   // e.g. CLOSE_MS=6000: a slow close like the real WoW's
+lap.bookPrices = { 929: 1800, 1710: 15000, 3241: 900 };
+// --ah: the auction house is open in game (the Mouse page shows the search, the pad | list switch and the item rows)
+if (process.argv.includes('--ah')) {
+  lap.ah = true;
+  lap.ahItems = [['Linen Cloth', 1, 3, 2589], ['Linen Bandage', 1, 2, 1251], ['Bolt of Linen Cloth', 1, 2, 2996], ['Heavy Linen Bandage', 1, 1, 2581], ['Linen Bag', 2, 1, 4238], ['Copper Ore', 1, 3, 2770]] as unknown as [string, number][];
+  const d = Math.floor(Date.now() / 86400000);
+  lap.ahHistory = { 2589: [[d - 1, 32, 31, 400], [d, 31, 31, 380]], 1251: [[d - 1, 11, 10, 20], [d, 10, 10, 14]], 2996: [[d, 70, 69, 8]], 2581: [[d, 20, 20, 31]], 4238: [[d - 1, 199, 199, 4], [d, 197, 199, 3]] };
+}   // e.g. CLOSE_MS=6000: a slow close like the real WoW's
 const remote = new OmashuRemote({
   cfg: { port: Number(process.env.PORT ?? 47880), laptop: { url: lap.url, key: KEY, mac: MAC, broadcast: ['127.0.0.1'], wakePort: lap.udpPort }, phones: [{ name: 'Josh', key: PHONE, chat: true }] },
   host: '127.0.0.1', notify: t => console.log(`[buzz] ${t}`),
