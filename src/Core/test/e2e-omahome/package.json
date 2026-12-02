@@ -1,0 +1,12 @@
+{
+  "name": "omahome-e2e",
+  "private": true,
+  "type": "module",
+  "description": "OmaHome's Layer 1 e2e: the phone page in WebKit (iPhone 15) against the fake laptop (../omashu-dev.ts). Its own folder so Aang's libraries stay as they are.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}

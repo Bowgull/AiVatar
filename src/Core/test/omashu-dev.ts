@@ -1,6 +1,10 @@
 // A look at the fire remote in a browser without the real laptop: the fake laptop (awake, WoW up, people chatting)
 // and the remote on 127.0.0.1:47880. Tooltips use the real Wowhead. Not a test (node --test only runs *.test.ts).
 //   node --no-warnings test/omashu-dev.ts      then open the printed link at phone size
+// The OmaHome e2e runs (test/e2e-omahome, the omahome repo's Simulator test) also set:
+//   OMAHOME_CODEX / OMAHOME_WORDS   the word files ('' = none; CI has no real files), CHAT_MS (0 = no chatter),
+//   DEV_CONTROL=<port>              a test-only door on 127.0.0.1 to the fake laptop: GET /state (what it was sent),
+//                                   POST /set {ah, win, typing}, POST /say {line, cls} (a chat line as WoW would log it)
 import { FakeLaptop } from './fakes/omashulaptop.ts';
 import { OmashuRemote } from '../src/omashuremote.ts';
 import os from 'node:os';
@@ -38,9 +42,9 @@ const remote = new OmashuRemote({
   external: (async (u: string | URL | Request) => String(u).includes('oma-suite') ? new Response(JSON.stringify([{ tag_name: 'OmaGuide-1.3', body: 'Fixed guide tabs forgetting their step after a reload. Dungeon pick-up guides now include follow-up quests.' }]), { status: 200 }) : new Response('[]', { status: 404 })) as typeof fetch,
   // "Explain this": a canned answer after a short wait; the dev page never calls Claude
   explain: async () => { await new Promise(r => setTimeout(r, 1200)); return 'Your guide tabs remember where you were after a reload now, and dungeon guides also point you at the follow-up quests. Nothing to do on your end.'; },
-  codexFile: path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-codex.json'),
+  codexFile: process.env.OMAHOME_CODEX ?? path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-codex.json'),
   stateFile: process.env.OMAHOME_STATE ?? path.join(os.tmpdir(), `omahome-dev-${process.pid}.json`),
-  wordsFile: path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-words.json'),
+  wordsFile: process.env.OMAHOME_WORDS ?? path.join(os.homedir(), 'Library', 'Application Support', 'Aang', 'omahome-words.json'),
 });
 const port = await remote.start();
 console.log(`fire remote: http://127.0.0.1:${port}/pair/${PHONE}`);
@@ -67,10 +71,36 @@ for (; i < 12; i++) say1(say[i]);
 // the guild list, as OmashuChatLog sends it (sheet 11)
 const GUILD = ['Morrowyn Ash|14|MAGE|Silverpine Forest', 'Hadrik Stone|12|WARRIOR|Undercity', 'Thornwick Vale|9|ROGUE|Tirisfal Glades', 'Ana Reyes|8|SHAMAN|Durotar', 'Bujuju Banton|7|WARLOCK|Tirisfal Glades'];
 GUILD.forEach((g, k) => lap.log(`{omashu-guild} 1 ${k + 1}/${GUILD.length} ${g}`));
-setInterval(() => { if (lap.game === 'wow') say1(say[i++ % say.length]); }, Number(process.env.CHAT_MS ?? 8000));
+const CHAT_MS = Number(process.env.CHAT_MS ?? 8000);
+if (CHAT_MS > 0) setInterval(() => { if (lap.game === 'wow') say1(say[i++ % say.length]); }, CHAT_MS);
 // OmaHome: a bag snapshot as OmaChat sends it, and an update pass (wow.json bumped, two add-ons)
 lap.log('{omashu-bags} 3 1/2 0.1.6948.1,0.2.2589.20,0.3.858.5,0.4.4540.12,0.5.159.8');
 lap.log('{omashu-bags} 3 2/2 1.1.2287.6,1.2.765.14,1.3.2447.9');
 lap.wowJson = { version: '1.60.1.71139', addonsOutOfDate: [], luaErrors: [] };
 setTimeout(() => { lap.wowJson = { version: '1.60.1.71205', updatedFrom: '1.60.1.71139', addonsOutOfDate: [], luaErrors: [] };
   lap.addonsDone = [{ name: 'Polestar', from: '0.4.4.1', to: '0.4.5' }, { name: 'OmaGuide', from: '1.2', to: '1.3' }]; void remote.watchUpdates(); }, 3000);
+
+// the e2e runs' door to the fake laptop (DEV_CONTROL=<port>): never on in a normal dev run, only ever on 127.0.0.1
+if (process.env.DEV_CONTROL) {
+  const http = await import('node:http');
+  const body = (req: import('node:http').IncomingMessage) => new Promise<Record<string, unknown>>(r => { let b = ''; req.on('data', d => { b += d; }); req.on('end', () => { try { r(JSON.parse(b || '{}')); } catch { r({}); } }); });
+  const ctl = http.createServer(async (req, res) => {
+    const j = (v: unknown) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(v));
+    if (req.method === 'GET' && req.url === '/state') { j({ typed: lap.typed, swaps: lap.swaps, searched: lap.searched, mouse: lap.mouse.length, ah: lap.ah, win: lap.win, typing: lap.typing, game: lap.game }); return; }
+    if (req.method === 'POST' && req.url === '/set') {
+      const b = await body(req);
+      if (typeof b.ah === 'boolean') lap.ah = b.ah;
+      if (b.win === 'improved' || b.win === 'game' || b.win === null) lap.win = b.win;
+      if (typeof b.typing === 'boolean') lap.typing = b.typing;
+      j({ ok: true }); return;
+    }
+    if (req.method === 'POST' && req.url === '/say') {
+      const b = await body(req);
+      for (const l of Array.isArray(b.lines) ? b.lines : [b.line]) if (typeof l === 'string') lap.log(l, new Date(), typeof b.cls === 'string' ? b.cls : clsOf(l) ? CLS[clsOf(l)!] : undefined);
+      j({ ok: true, seq: lap.seq }); return;
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise<void>(r => ctl.listen(Number(process.env.DEV_CONTROL), '127.0.0.1', () => r()));
+  console.log(`dev control: http://127.0.0.1:${process.env.DEV_CONTROL}`);
+}

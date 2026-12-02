@@ -1,0 +1,68 @@
+# OmaHome Layer 1 e2e: Playwright, WebKit with an iPhone 15 profile, against the fake laptop and the real remote server
+# (src/Core/test/omashu-dev.ts --ah, started in src/Core/test/e2e-omahome/global-setup.ts). Modelled on Waymark's e2e.yml.
+#
+# No real data, no real secrets: the repo is public and so are its artifacts.
+# - The laptop is a fake (test/fakes/omashulaptop.ts) with invented characters and chat; the phone key is the dev
+#   script's own fixed dev key. No word files (OMAHOME_CODEX/OMAHOME_WORDS empty), Aang's state in a temp folder.
+# - Every request from the page to a non-local host is aborted (fixtures.ts). No secrets.* are referenced.
+#
+# Screenshots: no baselines yet (the fire, the forest and the chat's times change on every run, so a pixel compare
+# would always fail). Each test saves its screenshots into shots/, uploaded with the report for a look.
+name: OmaHome e2e (Playwright WebKit)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [omahome]
+    paths:
+      - src/Core/assets/omashu/**
+      - src/Core/src/omashu*.ts
+      - src/Core/src/omahome.ts
+      - src/Core/test/omashu-dev.ts
+      - src/Core/test/fakes/omashulaptop.ts
+      - src/Core/test/e2e-omahome/**
+      - .github/workflows/omahome-e2e.yml
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Playwright's own image: WebKit and its system libraries come installed (Waymark, 2026-10-23: a slow Ubuntu mirror
+    # ate half the run). Keep the tag in step with @playwright/test in src/Core/test/e2e-omahome/package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+    defaults:
+      run:
+        working-directory: src/Core/test/e2e-omahome
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 24: the dev server is plain TypeScript run by Node (type stripping), no build step.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/Core/test/e2e-omahome/package-lock.json
+
+      - name: Install (Playwright only; the dev server needs no libraries)
+        run: npm ci --no-audit --no-fund
+
+      - name: Run Playwright
+        env:
+          CI: '1'
+        run: npx playwright test
+
+      - name: Upload report and screenshots
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: omahome-e2e
+          path: |
+            src/Core/test/e2e-omahome/playwright-report/
+            src/Core/test/e2e-omahome/test-results/
+            src/Core/test/e2e-omahome/shots/
+          retention-days: 3
