@@ -125,5 +125,100 @@
     var c = CHANS.filter(function (x) { return x.id === id; })[0] || { name: id, col: '#efe6d2' };
     return { name: c.name, col: c.col, sub: 'replies go here' };
   }
-  root.WowChat = { CHANS: CHANS, chanOf: chanOf, inChan: inChan, tagOf: tagOf, plain: plain, unread: unread, initSeen: initSeen, rows: rows, busyOrder: busyOrder, swipeOrder: swipeOrder, replyTo: replyTo, hint: hint, info: info, short: short, isMe: isMe };
+
+  // ---- the tabs (sheet 73 option A, decided 2026-12-01; look from sheet 74) ----
+  // A fixed strip: All · Whispers · Guild · Party · Trade · General, then Defense and LFG. A channel nobody has spoken in
+  // stays tucked away until it has a line (or is the one open). Whispers is a list of people, newest first.
+  var TABS = [
+    { id: 'all', name: 'All', icon: 'scroll-unfurled', mat: 'cream' },
+    { id: 'whispers', name: 'Whispers', icon: 'envelope', mat: 'whisper' },
+    { id: 'guild', name: 'Guild', icon: 'flying-flag', mat: 'guild' },
+    { id: 'party', name: 'Party', icon: 'three-friends', mat: 'party' },
+    { id: 'trade', name: 'Trade', icon: 'two-coins', mat: 'trade' },
+    { id: 'gen', name: 'General', icon: 'village', mat: 'gen' },
+    { id: 'def', name: 'Defense', icon: 'checked-shield', mat: 'def' },
+    { id: 'lfg', name: 'LFG', icon: 'crossed-swords', mat: 'gen' },
+  ];
+  /** The tab a conversation lives under: a person ('w:<name>') and the people list ('list') are Whispers. */
+  function tabOf(id) { return !id || id === 'list' || String(id).indexOf('w:') === 0 ? 'whispers' : id; }
+  /** One person's unread: Aang's inbox when the page has it (it survives the app closing), else counted from the lines. */
+  function personUnread(lines, id, seen, me, o) {
+    if (o && o.view === id) return 0;
+    if (o && o.inbox) return o.inbox[short(id.slice(2))] || 0;
+    return unread(lines, id, seen, me);
+  }
+  /** The Whispers tab: one row per person, newest first. Class from their newest line that carried one; level, zone and
+   *  the online light only when they are in the guild's "on now" list (nothing is made up for strangers). */
+  function people(lines, seen, me, o) {
+    o = o || {};
+    var out = [], at = {}, guild = Array.isArray(o.guild) ? o.guild : [];
+    for (var i = lines.length - 1; i >= 0; i--) {
+      var l = lines[i], id = chanOf(l);
+      if (!id || id.indexOf('w:') !== 0) continue;
+      var r = at[id];
+      if (!r) { r = at[id] = { id: id, name: short(id.slice(2)), full: id.slice(2), last: l, cls: null, level: null, zone: null, online: false, u: 0 }; out.push(r); }
+      if (!r.cls && l.cls && l.kind === 'whisper') r.cls = l.cls;
+    }
+    if (o.view && String(o.view).indexOf('w:') === 0 && !at[o.view]) { var v = o.view; at[v] = { id: v, name: short(v.slice(2)), full: v.slice(2), last: null, cls: null, level: null, zone: null, online: false, u: 0 }; out.unshift(at[v]); }
+    out.forEach(function (r) {
+      r.u = personUnread(lines, r.id, seen, me, o);
+      for (var k = 0; k < guild.length; k++) {
+        var g = guild[k];
+        if (g && short(g.name) === r.name) { r.online = true; r.level = g.level || null; r.zone = g.zone || null; r.cls = r.cls || g.cls || null; break; }
+      }
+    });
+    return out;
+  }
+  /** The strip as it shows: the fixed order, empty channels tucked away, each with its unread count (All has none). */
+  function tabs(lines, seen, me, o) {
+    o = o || {};
+    var has = {}, cur = tabOf(o.view);
+    for (var i = 0; i < lines.length; i++) { var id = chanOf(lines[i]); if (id && id.indexOf('w:') !== 0) has[id] = 1; }
+    var ppl = o.people || people(lines, seen, me, o);
+    return TABS.filter(function (t) { return t.id === 'all' || t.id === 'whispers' || has[t.id] || cur === t.id; }).map(function (t) {
+      var u = t.id === 'all' ? 0 : t.id === 'whispers' ? ppl.reduce(function (a, p) { return a + p.u; }, 0) : (o.view === t.id ? 0 : unread(lines, t.id, seen, me));
+      return { id: t.id, name: t.name, icon: t.icon, mat: t.mat, u: u };
+    });
+  }
+  /** "Next unread": the first chat after the one on screen (strip order, wrapping) that has something new. A person goes
+   *  straight to their thread. { id (what to open), tab, name, n } or null. */
+  function nextUnread(strip, ppl, view) {
+    var cur = tabOf(view), i0 = 0;
+    for (var i = 0; i < strip.length; i++) if (strip[i].id === cur) i0 = i;
+    for (var k = 1; k <= strip.length; k++) {
+      var t = strip[(i0 + k) % strip.length];
+      if (t.id === 'whispers') {
+        for (var j = 0; j < ppl.length; j++) if (ppl[j].u > 0 && ppl[j].id !== view) return { id: ppl[j].id, tab: 'whispers', name: ppl[j].name, n: ppl[j].u };
+        continue;
+      }
+      if (t.u > 0 && t.id !== view) return { id: t.id, tab: t.id, name: t.name, n: t.u };
+    }
+    return null;
+  }
+  /** Where the NEW line goes: the first unread line of a chat (never your own), or 0 when everything is read. */
+  function firstUnread(lines, id, seen, me) {
+    var after = seen[id] || 0;
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (l.seq <= after || !inChan(l, id) || l.kind === 'whisper-out' || isMe(l.who, me)) continue;
+      return l.seq;
+    }
+    return 0;
+  }
+  /** The swipe's neighbours: the tab left and right of the one on screen, null at the ends (the strip rubber-bands). */
+  function neighbours(strip, view) {
+    var cur = tabOf(view), i = -1;
+    for (var k = 0; k < strip.length; k++) if (strip[k].id === cur) i = k;
+    return { prev: i > 0 ? strip[i - 1].id : null, next: i >= 0 && i < strip.length - 1 ? strip[i + 1].id : null };
+  }
+  /** Where an alert's tap or the talk key speaks to, said plainly: "Guild", "Say", a person's first name. */
+  function toName(id) {
+    if (!id || id === 'list') return '';
+    if (id.indexOf('w:') === 0) return short(id.slice(2));
+    if (id === 'all') return 'Say';
+    var c = CHANS.filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : id;
+  }
+  root.WowChat = { CHANS: CHANS, chanOf: chanOf, inChan: inChan, tagOf: tagOf, plain: plain, unread: unread, initSeen: initSeen, rows: rows, busyOrder: busyOrder, swipeOrder: swipeOrder, replyTo: replyTo, hint: hint, info: info, short: short, isMe: isMe,
+    TABS: TABS, tabOf: tabOf, people: people, tabs: tabs, nextUnread: nextUnread, firstUnread: firstUnread, neighbours: neighbours, toName: toName };
 })(typeof window !== 'undefined' ? window : globalThis);

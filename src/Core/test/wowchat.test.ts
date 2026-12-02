@@ -97,3 +97,56 @@ test('your own lines: Forever shows your full name, the game knows the first (Jo
   assert.equal(C.isMe('Morrowyn Ash', 'Bunji'), false);
   assert.equal(C.isMe('Bunji Guardian', ''), false);
 });
+
+// ---- the tabs (sheet 73 option A, look sheet 74, decided 2026-12-01) ----
+test('tabs: fixed order All · Whispers · Guild · Party · Trade · General · Defense · LFG; empty channels tucked away', () => {
+  const seen = C.initSeen(BASE, 0);
+  const t = C.tabs(BASE, seen, 'Bunji', {});
+  assert.deepEqual(t.map((x: { id: string }) => x.id), ['all', 'whispers', 'guild', 'party', 'gen', 'def', 'lfg'], 'nobody spoke in Trade: no Trade tab');
+  assert.deepEqual(C.tabs([], {}, 'Bunji', {}).map((x: { id: string }) => x.id), ['all', 'whispers'], 'All and Whispers are always there');
+  assert.ok(C.tabs(BASE, seen, 'Bunji', { view: 'trade' }).some((x: { id: string }) => x.id === 'trade'), 'the open one shows even when empty');
+  assert.equal(C.tabs(BASE, seen, 'Bunji', {})[0].name, 'All');
+  assert.equal(C.tabOf('w:Hadrik'), 'whispers'); assert.equal(C.tabOf('list'), 'whispers'); assert.equal(C.tabOf('guild'), 'guild');
+});
+
+test('tabs: unread per tab, whispers summed over people, the open chat and All never count', () => {
+  const seen = C.initSeen(BASE, 0);
+  const more = [...BASE, L(10, '[Guild] Morrowyn: grats'), L(11, '[Guild] Morrowyn: again'), L(12, 'Hadrik whispers: there?'), L(13, 'Ana whispers: yo'), L(14, '[Guild] Bunji: ty')];
+  const u = (o: object) => Object.fromEntries(C.tabs(more, seen, 'Bunji', o).map((x: { id: string; u: number }) => [x.id, x.u]));
+  assert.deepEqual(u({}), { all: 0, whispers: 2, guild: 2, party: 0, gen: 0, def: 0, lfg: 0 });
+  assert.equal(u({ view: 'guild' }).guild, 0, 'the chat on screen is being read');
+  assert.equal(u({ view: 'w:Hadrik' }).whispers, 1);
+  assert.equal(u({ inbox: { Ana: 3 } }).whispers, 3, "Aang's inbox is the truth for whispers when the page has it");
+});
+
+test('whispers list: one row per person, newest first; level, zone and the light only from the guild list', () => {
+  const lines = [...BASE, L(10, 'Morrowyn Ash whispers: you around?')];
+  lines[lines.length - 1].cls = 'MAGE';
+  const p = C.people(lines, C.initSeen(lines, 1), 'Bunji', { guild: [{ name: 'Morrowyn Ash', level: 14, cls: 'MAGE', zone: 'Silverpine Forest' }] });
+  assert.deepEqual(p.map((r: { id: string }) => r.id), ['w:Morrowyn Ash', 'w:Hadrik', 'w:Ferathiel Mavelock']);
+  assert.deepEqual([p[0].cls, p[0].level, p[0].zone, p[0].online, p[0].u], ['MAGE', 14, 'Silverpine Forest', true, 1]);
+  assert.deepEqual([p[1].cls, p[1].level, p[1].zone, p[1].online], [null, null, null, false], 'a stranger: nothing invented');
+  assert.equal(p[1].last.kind, 'whisper-out', 'the last line can be yours ("You: …")');
+  assert.equal(C.people(BASE, {}, 'Bunji', { view: 'w:Nobody' })[0].id, 'w:Nobody', 'a person opened from a link shows even with no lines yet');
+});
+
+test('next unread: the first chat after the one on screen with something new; a person goes straight to their thread', () => {
+  const seen = C.initSeen(BASE, 0);
+  const more = [...BASE, L(10, '[2. Trade - City] Seller: wts linen'), L(11, '[2. Trade - City] Seller: cheap'), L(12, 'Hadrik whispers: there?')];
+  const strip = C.tabs(more, seen, 'Bunji', { view: 'guild' }), ppl = C.people(more, seen, 'Bunji', {});
+  assert.deepEqual(C.nextUnread(strip, ppl, 'guild'), { id: 'trade', tab: 'trade', name: 'Trade', n: 2 });
+  assert.deepEqual(C.nextUnread(C.tabs(more, seen, 'Bunji', { view: 'trade' }), ppl, 'trade'), { id: 'w:Hadrik', tab: 'whispers', name: 'Hadrik', n: 1 }, 'wraps round to Whispers');
+  assert.equal(C.nextUnread(C.tabs(BASE, seen, 'Bunji', {}), C.people(BASE, seen, 'Bunji', {}), 'all'), null, 'nothing new: no button');
+});
+
+test('NEW line: the first unread line of a chat, never your own; swipe neighbours stop at the ends', () => {
+  const seen = C.initSeen(BASE, 0);
+  const more = [...BASE, L(10, '[Guild] Bunji: hi'), L(11, '[Guild] Morrowyn: grats'), L(12, '[Guild] Morrowyn: again')];
+  assert.equal(C.firstUnread(more, 'guild', seen, 'Bunji'), 11);
+  assert.equal(C.firstUnread(BASE, 'guild', seen, 'Bunji'), 0);
+  const strip = C.tabs(BASE, seen, 'Bunji', {});
+  assert.deepEqual(C.neighbours(strip, 'all'), { prev: null, next: 'whispers' });
+  assert.deepEqual(C.neighbours(strip, 'w:Hadrik'), { prev: 'all', next: 'guild' });
+  assert.deepEqual(C.neighbours(strip, 'lfg'), { prev: 'def', next: null });
+  assert.deepEqual([C.toName('all'), C.toName('w:Fox Glox'), C.toName('gen')], ['Say', 'Fox Glox', 'General']);
+});
