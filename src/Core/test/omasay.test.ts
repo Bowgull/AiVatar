@@ -72,28 +72,27 @@ test('say: one utterance, anything earlier cut off; no voice on the page = false
 
 test('page wiring: loaded and served; a hold swallows its tap; never touches the fire or hold-to-talk', () => {
   assert.match(PAGE, /<script src="\/omasay\.js"><\/script>/);
-  assert.match(readFileSync(path.join(import.meta.dirname, '..', 'src', 'omashuremote.ts'), 'utf8'), /'\/omasay\.js'\]/);
+  assert.match(readFileSync(path.join(import.meta.dirname, '..', 'src', 'omashuremote.ts'), 'utf8'), /'\/omasay\.js'[,\]]/);
   const sayFns = PAGE.slice(PAGE.indexOf('const SAYQ='), PAGE.indexOf('// ---------- say it, send it'));
   assert.ok(sayFns.length > 200);
   assert.doesNotMatch(sayFns, /FireGate|startTalk|OmaTalk|\/api\/(wake|sleep|send|use)/, 'Say it only speaks and shows');
   assert.match(sayFns, /if\(talk\)return/, 'nothing is said while he is talking');
-  assert.match(PAGE, /swipeOn\(logEl\);sayOn\(logEl,logWord\)/, 'chat words');
+  assert.match(PAGE, /sayOn\(logEl,logWord\)/, 'chat words');
   assert.match(PAGE, /querySelectorAll\('\.it'\)\.forEach\(e=>sayOn\(/, 'errand rows');
   assert.match(PAGE, /querySelectorAll\('\.bs'\)\.forEach\(e=>sayOn\(/, 'bag slots: a hold says it, never uses it');
   assert.match(PAGE, /how it’s usually said/);
   assert.match(sayFns, /if\(I\.sourced\)/, 'the label only with a source');
 });
 
-test('flame ring: at full voice the bottom flames clear the label under the mic (spacing only)', () => {
-  // the ring is 240 CSS px square, centred on the mic; its bottom flames reach the canvas edge (120 px below the centre)
-  const px = (re: RegExp) => { const m = re.exec(PAGE); assert.ok(m, String(re)); return Number(m![1]); };
-  const stage = px(/\.wh \.talk\.hold \.tk-stage\{height:(\d+)px\}/);
-  const ring = px(/\.wh \.tk-ring\{[^}]*height:(\d+)px/);
-  const lblGap = px(/\.wh \.talk\.hold \.tk-lbl\{margin-top:(\d+)px\}/);
-  const flamesBelowStage = ring / 2 - stage / 2;
-  assert.ok(lblGap >= flamesBelowStage + 6, `label ${lblGap}px under the stage, flames reach ${flamesBelowStage}px`);
-  // the hidden Type key gives that room back, so the talk area keeps its height while holding
-  const baseGap = px(/\.wh \.tk-lbl\{[^}]*margin-top:(\d+)px/), typeGap = px(/\.wh \.tk-type,\.wh \.tk-stop\{margin-top:(\d+)px/);
-  const typeHold = -px(/\.wh \.talk\.hold \.tk-type\{margin-top:-(\d+)px\}/);
-  assert.equal(lblGap + typeHold, baseGap + typeGap);
+test('calm talk (sheet 76): one flat 64 pt mic key, a 236 px listening panel with 48 pt ✕ and ✓, no buzz while listening', () => {
+  const css = (re: RegExp) => { const m = re.exec(PAGE); assert.ok(m, String(re)); return m![1]; };
+  assert.equal(css(/\.cwrap \.plainmic\{width:(\d+)px;height:64px/), '64');
+  assert.match(PAGE, /\.cwrap \.plainmic\{[^}]*background:#e8a940;box-shadow:0 0 0 1px #6a3e10/);
+  assert.equal(css(/\.wh \.cwrap \.talk2\.on\{height:(\d+)px\}/), '236');
+  assert.match(PAGE, /\.cwrap \.listen \.x,\.cwrap \.listen \.ok\{[^}]*width:48px;height:48px/);
+  const talkFns = PAGE.slice(PAGE.indexOf('function startTalk('), PAGE.indexOf('// the waveform:'));
+  assert.ok(talkFns.length > 200);
+  assert.doesNotMatch(talkFns, /buzz\('tap'\)/, 'no haptics while listening');
+  assert.match(PAGE, /function sendLine\([^]*?NB\.buzz\('tap'\)/, 'a light tap on send');
+  assert.match(PAGE, /if\(st==='failed'&&was==='sending'\)NB\.buzz\('error'\)/, 'an error buzz when it fails');
 });
