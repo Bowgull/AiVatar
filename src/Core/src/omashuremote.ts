@@ -17,7 +17,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseBagsLine, parseChatLine, parseGuildLine, tooltipLines, useLine, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
 import { writeFileAtomic } from './atomic.ts';
-import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanExplain, cleanInfo, cleanWowState, ensureTopic, explainAsk, expiryPush, fetchChangelog, findErrands, HomeStore, loadCodex, loadWords, migrateErrands, postNtfy, readVoice, updateKey, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
+import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanExplain, cleanInfo, cleanWowState, ensureTopic, explainAsk, expiryPush, FOREGROUND_MS, fetchChangelog, findErrands, HomeStore, loadCodex, loadWords, migrateErrands, postNtfy, readVoice, updateKey, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
 import { makeBook, spike, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
 
 export const REMOTE_PORT = 47880;
@@ -456,6 +456,8 @@ export class OmashuRemote {
   /** OmaHome: what Aang keeps for the app, chat alerts, the whisper inbox and the bag snapshot. */
   readonly home: HomeStore;
   private readonly chatAlerts = new ChatAlerts();
+  /** When a chat phone last polled with the app on screen (?fg=1): no alerts while it's open. */
+  private phoneFrontAt = -Infinity;
   inbox: WhisperInbox;
   readonly bags = new BagSnapshot();
   private updatesAskedAt = -Infinity;
@@ -675,7 +677,7 @@ export class OmashuRemote {
         // OmaHome: new lines only (never the backlog): the inbox, and a push when that channel's switch is on
         if (this.primed) {
           if (c.kind === 'whisper' && c.who) { this.inbox.add(c.who); this.home.save(); }
-          const p = this.chatAlerts.decide(c, this.book?.name ?? '', alertsOf(this.o.cfg.ntfy), this.now());
+          const p = this.chatAlerts.decide(c, this.book?.name ?? '', alertsOf(this.o.cfg.ntfy), this.now(), { foreground: this.now() - this.phoneFrontAt < FOREGROUND_MS });
           if (p) this.push(p);
         }
         const z = zoneFromRaw(l.raw);
@@ -792,6 +794,7 @@ export class OmashuRemote {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book
       if (!this.ticked) { json(res, 503, { ok: false, why: 'starting' }); return; }
       const chat = !!phone.chat && this.game === 'wow';
+      if (phone.chat && url.searchParams.get('fg') === '1') this.phoneFrontAt = this.now();
       const after = Number(url.searchParams.get('after')) || 0;
       const s = url.searchParams.get('session');
       const lines = !chat ? [] : (s && s === this.session ? this.lines.filter(l => l.seq > after) : this.lines).slice(-500);
@@ -936,9 +939,17 @@ export class OmashuRemote {
     if (p === '/api/seen') { this.whispers = 0; json(res, 200, { ok: true }); return; }
     if (p === '/api/inbox/seen') {   // one person's whispers opened (or all of them)
       const b = await body(req) as { name?: unknown; all?: unknown } | null;
-      if (b?.all === true) this.inbox.clear(); else if (typeof b?.name === 'string' && b.name.length <= 48) this.inbox.seen(b.name); else { json(res, 400, { ok: false }); return; }
+      if (b?.all === true) { this.inbox.clear(); this.chatAlerts.seenAllWhispers(); } else if (typeof b?.name === 'string' && b.name.length <= 48) { this.inbox.seen(b.name); this.chatAlerts.seen('whisper', b.name); } else { json(res, 400, { ok: false }); return; }
       this.home.s.inbox = this.inbox.unread; this.home.save();
       json(res, 200, { ok: true, inbox: this.inbox.unread });
+      return;
+    }
+    if (p === '/api/chat/seen') {   // a chat opened on the phone: its next line may alert again (one alert per chat)
+      const b = await body(req) as { kind?: unknown; name?: unknown } | null;
+      const kind = b?.kind, name = typeof b?.name === 'string' && b.name.length <= 48 ? b.name : '';
+      if (kind !== 'whisper' && kind !== 'guild' && kind !== 'party' && kind !== 'say' || kind === 'whisper' && !name) { json(res, 400, { ok: false }); return; }
+      this.chatAlerts.seen(kind, name);
+      json(res, 200, { ok: true });
       return;
     }
     if (p === '/api/updates/explain') {   // "Explain this": only on his tap, once per update (the answer is kept)

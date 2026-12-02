@@ -78,21 +78,38 @@ export function isMe(who: string | undefined, me: string): boolean {
 }
 const plainText = (l: ChatLine) => l.text.map(s => 's' in s ? s.s : `[${s.name}]`).join('').trim();
 
-/** Which chat lines push an alert: the channel's switch on, never his own lines, Say at most once per 30 s per person. */
+/** One chat's key for the "alerted, not yet opened" flag: whisper:<name> (lower case), guild, party or say. */
+export function chatKey(kind: AlertKind, name = ''): string { return kind === 'whisper' ? 'whisper:' + shortName(name).toLowerCase() : kind; }
+/** How long after the phone's last poll from the front the app counts as open (it polls every 1.5 s while on screen). */
+export const FOREGROUND_MS = 5000;
+
+/** Which chat lines push an alert (omahome PLAN.md "Chat look and talk", decided 2026-12-01): the channel's switch on,
+ *  never his own lines, nothing while the app is open on the phone, and at most ONE alert per chat until that chat is
+ *  opened in OmaHome (seen() clears it). Say also waits 30 s per person. */
 export class ChatAlerts {
   private sayAt = new Map<string, number>();
-  decide(l: ChatLine, me: string, sw: AlertSwitches, now: number): Push | null {
+  /** Chats that alerted and have not been opened since. */
+  readonly alerted = new Set<string>();
+  decide(l: ChatLine, me: string, sw: AlertSwitches, now: number, o: { foreground?: boolean } = {}): Push | null {
     const kind = KIND_OF[l.kind];
     if (!kind || !sw[kind] || !l.who || isMe(l.who, me)) return null;
-    const name = shortName(l.who);
+    if (o.foreground) return null;                 // the app is open: the line is on screen (or its banner is)
+    const name = shortName(l.who), key = chatKey(kind, name);
+    if (this.alerted.has(key)) return null;        // one alert per chat until it is opened
     if (kind === 'say') {
       const k = name.toLowerCase();
       if (now - (this.sayAt.get(k) ?? -Infinity) < SAY_GAP_MS) return null;
       this.sayAt.set(k, now);
       if (this.sayAt.size > 300) this.sayAt.delete(this.sayAt.keys().next().value!);
     }
+    this.alerted.add(key);
+    if (this.alerted.size > 300) this.alerted.delete(this.alerted.values().next().value!);
     return { title: `${KIND_WORD[kind]} · ${name}`, body: plainText(l) || '…', tags: [KIND_TAG[kind]], click: `omahome://chat/${kind}/${encodeURIComponent(name)}` };
   }
+  /** The phone opened this chat: its next line may alert again. True when a flag was cleared. */
+  seen(kind: AlertKind, name = ''): boolean { return this.alerted.delete(chatKey(kind, name)); }
+  /** Every whisper at once (the inbox cleared). */
+  seenAllWhispers() { for (const k of [...this.alerted]) if (k.startsWith('whisper:')) this.alerted.delete(k); }
 }
 
 // ------------------------------------------------------------------ whisper inbox

@@ -27,30 +27,46 @@ const L = (raw: string, seq = 1) => parseChatLine(`12/01 18:${String(10 + (seq %
 // ------------------------------------------------------------------ pure rules
 
 test('chat alerts: title, emoji tag and tap link per channel; switched-off channels and his own lines never alert', () => {
-  const a = new ChatAlerts(), on = { ...DEFAULT_ALERTS, say: true };
-  const w = a.decide(L('Tavi Ember whispers: anyone up for a dungeon'), 'Bunji', on, 0)!;
-  assert.deepEqual(w, { title: 'Whisper · Tavi Ember', body: 'anyone up for a dungeon', tags: ['speech_balloon'], click: 'omahome://chat/whisper/Tavi%20Ember' });
-  assert.equal(a.decide(L('[Guild] Morrowyn Ash: grats'), 'Bunji', on, 0)!.title, 'Guild · Morrowyn Ash');
-  assert.deepEqual(a.decide(L('[Guild] Morrowyn Ash: grats'), 'Bunji', on, 0)!.tags, ['shield']);
-  assert.deepEqual(a.decide(L('[Party] Hadrik Stone: inv me'), 'Bunji', on, 0)!.tags, ['crossed_swords']);
-  assert.deepEqual(a.decide(L('Ana Reyes says: hi'), 'Bunji', on, 0)!.tags, ['left_speech_bubble']);
-  assert.equal(a.decide(L('Ana Reyes says: hi'), 'Bunji', DEFAULT_ALERTS, 999_999), null, 'Say is off by default');
-  assert.equal(a.decide(L('[Guild] Bunji Toastwalker: thanks all'), 'Bunji', on, 0), null, 'his own guild line');
-  assert.equal(a.decide(L('To Tavi Ember: omw'), 'Bunji', on, 0), null, 'his own whisper out');
-  assert.equal(a.decide(L('[2. Trade - City] Bellacoin: WTS stuff'), 'Bunji', on, 0), null, 'numbered channels never alert');
-  assert.equal(a.decide(L('[Guild] Morrowyn Ash: x'), 'Bunji', { ...on, guild: false }, 0), null);
-  assert.equal(a.decide(L('[Party] Hadrik Stone: x'), 'Bunji', { ...on, party: false }, 0), null);
-  assert.equal(a.decide(L('Tavi Ember whispers: x'), 'Bunji', { ...on, whisper: false }, 0), null);
+  const on = { ...DEFAULT_ALERTS, say: true }, d = (raw: string, sw = on, now = 0) => new ChatAlerts().decide(L(raw), 'Bunji', sw, now);
+  assert.deepEqual(d('Tavi Ember whispers: anyone up for a dungeon'), { title: 'Whisper · Tavi Ember', body: 'anyone up for a dungeon', tags: ['speech_balloon'], click: 'omahome://chat/whisper/Tavi%20Ember' });
+  assert.equal(d('[Guild] Morrowyn Ash: grats')!.title, 'Guild · Morrowyn Ash');
+  assert.deepEqual(d('[Guild] Morrowyn Ash: grats')!.tags, ['shield']);
+  assert.deepEqual(d('[Party] Hadrik Stone: inv me')!.tags, ['crossed_swords']);
+  assert.deepEqual(d('Ana Reyes says: hi')!.tags, ['left_speech_bubble']);
+  assert.equal(d('Ana Reyes says: hi', DEFAULT_ALERTS, 999_999), null, 'Say is off by default');
+  assert.equal(DEFAULT_ALERTS.whisper, true, 'whispers are on by default');
+  assert.equal(d('[Guild] Bunji Toastwalker: thanks all'), null, 'his own guild line');
+  assert.equal(d('To Tavi Ember: omw'), null, 'his own whisper out');
+  assert.equal(d('[2. Trade - City] Bellacoin: WTS stuff'), null, 'numbered channels never alert');
+  assert.equal(d('[Guild] Morrowyn Ash: x', { ...on, guild: false }), null);
+  assert.equal(d('[Party] Hadrik Stone: x', { ...on, party: false }), null);
+  assert.equal(d('Tavi Ember whispers: x', { ...on, whisper: false }), null);
 });
 
-test('chat alerts: Say is rate limited to one alert per 30 s per sender; others are not', () => {
+test('chat alerts: one per chat until that chat is opened on the phone; none while the app is open', () => {
+  const a = new ChatAlerts(), on = { ...DEFAULT_ALERTS, say: true };
+  assert.ok(a.decide(L('Tavi Ember whispers: a'), 'Bunji', on, 0));
+  assert.equal(a.decide(L('Tavi Ember whispers: b'), 'Bunji', on, 1), null, 'a second whisper from the same person waits');
+  assert.ok(a.decide(L('Fox Glox whispers: hi'), 'Bunji', on, 2), 'another person is another chat');
+  assert.ok(a.decide(L('[Guild] Morrowyn Ash: grats'), 'Bunji', on, 3));
+  assert.equal(a.decide(L('[Guild] Hadrik Stone: gz'), 'Bunji', on, 4), null, 'Guild is one chat, whoever speaks');
+  assert.equal(a.seen('whisper', 'tavi ember'), true, 'opened on the phone (any case)');
+  assert.ok(a.decide(L('Tavi Ember whispers: c'), 'Bunji', on, 5), 'after opening, the next line alerts again');
+  a.seen('guild');
+  assert.equal(a.decide(L('[Guild] Hadrik Stone: gz'), 'Bunji', on, 6, { foreground: true }), null, 'the app is open: no alert');
+  assert.ok(a.decide(L('[Guild] Hadrik Stone: gz'), 'Bunji', on, 7), 'and the flag was not used up by it');
+  a.seenAllWhispers();
+  assert.ok(a.decide(L('Fox Glox whispers: again'), 'Bunji', on, 8));
+});
+
+test('chat alerts: Say also waits 30 s per sender after it is opened', () => {
   const a = new ChatAlerts(), on = { ...DEFAULT_ALERTS, say: true };
   assert.ok(a.decide(L('Ana Reyes says: one'), 'Bunji', on, 1000));
+  a.seen('say');
   assert.equal(a.decide(L('Ana Reyes says: two'), 'Bunji', on, 20_000), null);
   assert.ok(a.decide(L('Thornwick Vale says: other person'), 'Bunji', on, 20_000));
+  a.seen('say');
   assert.ok(a.decide(L('Ana Reyes says: three'), 'Bunji', on, 31_000));
-  assert.ok(a.decide(L('Tavi Ember whispers: a'), 'Bunji', on, 31_000));
-  assert.ok(a.decide(L('Tavi Ember whispers: b'), 'Bunji', on, 31_001), 'whispers are never rate limited');
 });
 
 test('ntfy request: Title, Tags, Click headers; names outside ASCII go as RFC 2047; topic in the URL', () => {
@@ -246,9 +262,21 @@ test('new chat lines push alerts for switched-on channels only, never the backlo
     assert.equal(r.pushes[0].click, 'omahome://chat/whisper/Tavi%20Ember');
     const p = await r.poll();
     assert.deepEqual(p.inbox, { 'Tavi Ember': 1 }, 'the backlog whisper is not counted again');
+    r.lap.log('Tavi Ember whispers: still there?');                 // not opened yet: no second alert for her
+    r.lap.log('[Guild] Hadrik Stone: gz');
+    await until(async () => ((await r.poll()).lines ?? []).some((l: { who?: string; kind: string }) => l.who === 'Hadrik Stone' && l.kind === 'guild'));
+    assert.equal(r.pushes.length, 2, 'one alert per chat until it is opened');
     const s = await (await r.as(JOSH).post('/api/inbox/seen', { name: 'Tavi Ember' })).json();
     assert.deepEqual(s.inbox, {});
     assert.deepEqual(JSON.parse(readFileSync(path.join(r.dir, 'omahome-state.json'), 'utf8')).inbox, {}, 'kept on disk for app restarts');
+    assert.equal((await r.as(JOSH).post('/api/chat/seen', { kind: 'guild' })).status, 200);
+    assert.equal((await r.as(JOSH).post('/api/chat/seen', { kind: 'trade' })).status, 400);
+    r.lap.log('Tavi Ember whispers: opened, so this one alerts');
+    await until(() => r.pushes.length >= 3);
+    await r.as(JOSH).get('/api/poll?fg=1');                          // the app on screen: nothing pushes
+    r.lap.log('[Guild] Morrowyn Ash: on screen already');
+    await until(async () => ((await r.poll()).lines ?? []).some((l: { text: { s?: string }[] }) => l.text.some(t => t.s === 'on screen already')));
+    assert.equal(r.pushes.length, 3);
   } finally { await r.done(); }
 });
 
