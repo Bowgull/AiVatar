@@ -1379,8 +1379,13 @@ app.addEventListener('pointerdown',e=>{const a=document.activeElement;
 document.addEventListener('touchstart',()=>{},{passive:true});   // lets :active show on iPhone (press feedback)
 
 // ---------- the loop ----------
-let last=performance.now();
-const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
+// The WoW home covers the whole screen, so the fire stops drawing once it has faded in and starts again when it closes:
+// no battery spent on a fire nobody can see (2026-12-02).
+let last=performance.now(),fireRunning=true;
+const fireCovered=()=>!!(home.el&&performance.now()-home.at>400);
+const fireWake=()=>{if(fireRunning)return;fireRunning=true;last=performance.now();requestAnimationFrame(loop)};
+const loop=now=>{if(fireCovered()){fireRunning=false;return}
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
   const sp=S.target>S.lv?.33:.4;S.lv+=Math.sign(S.target-S.lv)*Math.min(Math.abs(S.target-S.lv),sp*dt);
   if(S.touch){if(S.touch.down)S.touch.k=Math.min(1.1,S.touch.k+dt*2.2);else S.touch.k=Math.max(0,S.touch.k-dt*1.2);
     if(S.touch.spread<1)S.touch.spread=Math.min(1,S.touch.spread+dt*.45);
@@ -2319,7 +2324,7 @@ function openHome(){
   if(home.el||!chat.on)return;closeSheet();
   const dim=$('div','whdim');dim.addEventListener('click',closeHome);app.appendChild(dim);
   const el=$('div','wh');el.innerHTML='<div class="grip"></div><div class="head"></div><div class="well"></div><div class="hbar"></div>';
-  app.appendChild(el);home.el=panel=el;home.well=el.querySelector('.well');
+  app.appendChild(el);home.el=panel=el;home.at=performance.now();home.well=el.querySelector('.well');
   el.querySelector('.grip').addEventListener('click',closeHome);
   home.autoHide=new Set(ER.autoDone);dropTicked();loadErrands();drawHead();
   let start=unreadWhispers()>0?'chat':(()=>{try{return localStorage.getItem(HOME_KEY)}catch(e){return null}})()||'now';
@@ -2329,7 +2334,7 @@ function openHome(){
 }
 function closeHome(){
   if(!home.el)return;leavePage();closeAsk(true);home.sub=null;
-  const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());
+  const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());fireWake();
   el.classList.add('out');if(dim)dim.classList.add('out');setTimeout(()=>{el.remove();if(dim)dim.remove()},reduced()?0:160);
 }
 function leavePage(){if(home.page==='pad')closePad();else if(home.page==='chat')unmountChat()}
