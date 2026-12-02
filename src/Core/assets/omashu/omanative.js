@@ -12,8 +12,9 @@
     danger: [['notification', 'WARNING'], ['wait', 180], ['impact', 'HEAVY'], ['wait', 180], ['impact', 'HEAVY']],
     sale: [['notification', 'SUCCESS'], ['wait', 140], ['impact', 'MEDIUM']],
     send: [['impact', 'MEDIUM']],
+    error: [['notification', 'ERROR']],
   };
-  var VIBRATE = { tap: 8, whisper: [20, 90, 20], danger: [60, 120, 60, 120, 60], sale: [30, 60, 90], send: 12 };
+  var VIBRATE = { tap: 8, whisper: [20, 90, 20], danger: [60, 120, 60, 120, 60], sale: [30, 60, 90], send: 12, error: [40, 60, 40] };
 
   function create(win) {
     win = win || root;

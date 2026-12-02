@@ -676,46 +676,6 @@ svg.px{shape-rendering:crispEdges}
 /* the app's keyboard: the web view never moves; the home's bottom rises by the keyboard's height (only the bar sits on it) */
 .kbup .wh{bottom:calc(var(--kb,0px) + 6px);transition:bottom .25s var(--arrive)}
 .kbup .wh .grip,.kbup .wh .head,.kbup .wh .hbar{display:none}.kbup .wh .well{margin-top:10px;margin-bottom:10px}
-/* mic-first chat (c-chat-mic-first, f-talk-quiet/loud/cancel): the red condenser in a gold coin, Type instead under it */
-.wh .talk{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:4px 8px 12px;touch-action:none;-webkit-user-select:none;user-select:none}
-.wh .talk[hidden]{display:none}
-.wh .tk-stage{position:relative;width:240px;height:128px;display:flex;align-items:center;justify-content:center;transition:height .22s var(--arrive)}
-.wh .talk.hold .tk-stage{height:176px}
-.wh .tk-ring{position:absolute;left:0;top:calc(50% - 120px);width:240px;height:240px;image-rendering:pixelated;pointer-events:none;opacity:0;transition:opacity .2s var(--arrive)}
-.wh .talk.hold .tk-ring{opacity:1}
-.wh .tk-btn{position:relative;z-index:1;width:108px;height:108px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:none;
-  background:radial-gradient(circle at 50% 38%,#ffd98a 0%,#f4b04a 48%,#d58a2a 78%,#b86a1c 100%);
-  box-shadow:inset 0 -6px 0 #8a4a10,inset 0 4px 0 #fff0c866,0 0 0 4px #3a2212,0 0 0 7px #c8803a,0 4px 10px #000a;transition:transform .08s,background .15s,box-shadow .15s}
-.wh .tk-btn svg{display:block}
-.wh .talk.hold .tk-btn{background:radial-gradient(circle at 50% 35%,#ffe7b0,#ff9a3c 50%,#c8461a);box-shadow:inset 0 -6px 0 #8a3010,inset 0 4px 0 #fff0c866,0 0 0 4px #3a2212,0 0 0 6px #ff9a3c}
-.wh .talk.arm .tk-btn{background:radial-gradient(circle at 50% 35%,#fbf7ef,#d8d2c8 55%,#a8a096);box-shadow:inset 0 -6px 0 #6e6860,0 0 0 4px #3a2212,0 0 0 6px #8a8478}
-.wh .talk.arm .tk-ring{opacity:0}
-.wh .tk-cancel{position:absolute;left:14px;top:calc(4px + 88px - 26px);width:56px;display:none;flex-direction:column;align-items:center;gap:6px;font:600 12px "Pixelify Sans";color:#d08a60}
-.wh .tk-cancel i{width:40px;height:40px;border-radius:50%;border:2px dashed #8a5a3a;display:grid;place-items:center}
-.wh .tk-cancel svg{width:16px;height:16px}
-.wh .talk.arm .tk-cancel i{border:2px solid #e0533a;background:radial-gradient(circle,#7a1e10,#4a1208);box-shadow:0 0 14px #e0533a99}
-.wh .talk.arm .tk-cancel{color:#ff7a5a}
-.wh .tk-chev{position:absolute;left:84px;top:calc(4px + 88px - 14px);display:none;font:600 22px "Pixelify Sans";letter-spacing:-6px;color:#c88a58}
-.wh .talk.hold .tk-cancel{display:flex}.wh .talk.hold .tk-chev{display:block}.wh .talk.arm .tk-chev{display:none}
-.wh .tk-lbl{position:relative;z-index:2;text-shadow:0 1px 0 #000,0 0 6px #000;margin-top:6px;font:600 13px "Pixelify Sans";color:#f6e6c4;letter-spacing:.3px;text-align:center;min-height:18px}
-.wh .talk.hold .tk-lbl{color:#ffcf7a}.wh .talk.arm .tk-lbl{color:#ff7a5a}
-/* at full voice the ring's bottom flames reach 120 px under the mic's centre, 32 px past the stage: the label sits below
-   them while holding, and the hidden Type key gives up that room so nothing else moves (spacing only, 2026-12-01) */
-.wh .talk .tk-lbl,.wh .talk .tk-type{transition:margin-top .22s var(--arrive)}
-.wh .talk.hold .tk-lbl{margin-top:38px}.wh .talk.hold .tk-type{margin-top:-22px}
-.wh .tk-type,.wh .tk-stop{margin-top:10px;height:44px;padding:0 22px;border-radius:22px;display:flex;align-items:center;gap:10px;cursor:pointer;
-  background:#24160c;box-shadow:inset 0 0 0 2px #6a3a1e,0 2px 0 #0008;font:500 15px Figtree,system-ui;color:#f0e2bf}
-.wh .tk-type svg{width:28px;height:16px}
-.wh .tk-type:active{transform:translateY(2px)}
-.wh .talk.hold .tk-type{visibility:hidden}
-.wh .tk-stop{display:none;background:#e7d8b4;color:#3a2212;box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #3a2212;font:600 15px "Pixelify Sans"}
-.wh .tk-stop svg{width:16px;height:16px}
-.wh .talk.tapmode .tk-type{display:none}.wh .talk.tapmode .tk-stop{display:flex}.wh .talk.tapmode .tk-cancel,.wh .talk.tapmode .tk-chev{display:none}
-/* the words while holding: a dashed bubble where they'll land; struck through on cancel */
-.grp.me.live .bub{background:linear-gradient(180deg,#a8823c,#7a5a26);color:#fff3d8;text-shadow:0 1px 0 #0008;box-shadow:0 0 0 1px #0a0604,0 3px 8px #0009}
-.grp.me.live .bub::after{border:2px dashed #e8c070;opacity:.9;inset:-5px;border-radius:24px}
-.grp.me.live.struck .bub{opacity:.55;text-decoration:line-through;text-decoration-color:#2c1604}
-.grp.me.live.gone{opacity:0;transition:opacity .4s var(--leave)}
 /* the sent states (sent-tick.html): ember while sending, gold tick with a small pop, grey + ash + retry when it didn't send */
 .grp .tm{display:flex;align-items:center;gap:6px}
 .grp .tm canvas.st{flex:none}
@@ -724,7 +684,7 @@ svg.px{shape-rendering:crispEdges}
 .grp.me.failed .bub::after{border-color:#d8d4ce55}
 .st.pop{animation:stpop .26s cubic-bezier(.3,1.6,.5,1) both}@keyframes stpop{from{transform:scale(0)}to{transform:scale(1)}}
 .lg .gw .st{margin-left:6px;vertical-align:middle}
-@media (prefers-reduced-motion:reduce){.st.pop{animation:none}.wh .tk-ring{transition:none}}
+@media (prefers-reduced-motion:reduce){.st.pop{animation:none}}
 /* the Now page's updates line, the Updates page and its five alert switches (h-updates, now-page) */
 .wh .upl{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px;margin-bottom:12px;border-radius:12px;background:#1a120b;box-shadow:inset 0 0 0 2px #2a1a0e;font:600 14px Figtree,system-ui;color:#f0e2bf;cursor:pointer}
 .wh .upl span{font:600 18px "Pixelify Sans";color:#c8962e}.wh .upl:active{filter:brightness(.85)}
@@ -782,6 +742,134 @@ svg.px{shape-rendering:crispEdges}
 .wh .bs:active{transform:translateY(2px)}
 .wh .bs.ok{box-shadow:inset 0 0 0 2px #ffd36b,0 0 12px #ffd36b66}.wh .bs.no{box-shadow:inset 0 0 0 2px #b5413a}
 .wh .bnm{font:13px Figtree,system-ui;color:#a8987a;margin:8px 2px 0;min-height:18px}
+/* ---------- chat as tabs (sheet 73 A; look sheet 74-chat-rich, talk sheet 76-calm-talk; decided 2026-12-01) ----------
+   Lifted from the sheets: the strip of engraved-brass / lit-enamel tabs, the dim night forest behind the feed, bubbles with
+   tails, faces in gold rings, the NEW line, the banner for other chats, the ↓ key, the Whispers list of faces, and the calm
+   talk control (one flat mic key; tap it for the listening panel with ✕ and ✓). Icons: game-icons.net, CC BY 3.0. */
+.wh .well.flush:has(.cwrap){background:#130d08}
+.wh .cwrap{position:relative;overflow:hidden;background:#130d08;border-radius:16px;color:#f5e9cc;font:17px/1.3 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.cwrap svg.i{display:block;overflow:visible;flex:none}
+.cwrap canvas.world{position:absolute;left:0;top:0;image-rendering:pixelated;opacity:.45;pointer-events:none}
+.cwrap .wash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#130d08 0,#130d08d6 16%,#130d0899 55%,#130d08cc 100%)}
+.cwrap .ctabs{position:relative;z-index:6;flex:none;height:62px;display:flex;gap:4px;align-items:center;padding:0 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:linear-gradient(180deg,#2a1c10,#1a110a);box-shadow:0 1px 0 #4a3218,0 3px 6px #000c;touch-action:pan-x}
+.cwrap .ctabs::-webkit-scrollbar{display:none}
+.cwrap .ctab{flex:none;height:44px;display:flex;align-items:center;gap:7px;padding:0 11px 0 9px;border-radius:12px;font:600 16px "Pixelify Sans";color:#cbb38a;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cwrap .ctab.on{background:linear-gradient(180deg,#5a3c1c,#3a2410);color:#fff1cf;box-shadow:inset 0 1px 0 #9a7038,inset 0 -2px 0 #1e1208,0 0 0 1px #e2a95a,0 2px 6px #000a}
+.cwrap .ctab .dot{position:absolute;top:5px;right:4px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff0b0,#ffb84a 50%,#e0601c);box-shadow:0 0 8px #f07a2c}
+.cwrap .pager{position:relative;z-index:2;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.cwrap .page{position:absolute;inset:0;display:flex;flex-direction:column;will-change:transform}
+.cwrap .page.go{transition:transform .45s var(--arrive)}.cwrap .page.tap{transition:transform .35s var(--arrive)}
+.cwrap .feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:3px;padding:0 12px 12px;scrollbar-width:none;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.cwrap .feed::-webkit-scrollbar{display:none}
+.cwrap .feed>:first-child{margin-top:auto}
+.cwrap .cwho{font:600 15px "Pixelify Sans";margin:10px 0 3px 48px;display:flex;gap:8px;align-items:baseline;text-shadow:0 1px 2px #000}
+.cwrap .cwho span{cursor:pointer}.cwrap .cwho .tag{font:600 12px "Pixelify Sans";opacity:.85}
+.cwrap .cwho time{font:13px system-ui,-apple-system,sans-serif;color:#a98f6a}
+.cwrap .br{display:flex;gap:8px;align-items:flex-end}.cwrap .br.me{justify-content:flex-end}.cwrap .br.me.gap{margin-top:10px}
+.cwrap .cav{width:40px;height:40px;flex:none;border-radius:50%;background:#2a1a0e center/cover;box-shadow:0 0 0 2px #130d08,0 0 0 3.5px #d2a45a,0 2px 4px 3px #0008;display:grid;place-items:center;font:600 16px "Pixelify Sans";cursor:pointer}
+.cwrap .cav.none{box-shadow:none;background:none;cursor:default}
+.cwrap .bb{max-width:264px;min-width:0;padding:1.5px;border-radius:16px;background:linear-gradient(180deg,#6a4a2a,#3a2614)}
+.cwrap .bb>div{padding:9px 13px 9px;border-radius:14.5px;background:linear-gradient(180deg,#33241a,#261a10);color:#f5e9cc;display:flow-root;box-shadow:inset 0 1px 0 #ffffff12;overflow-wrap:anywhere}
+.cwrap .bb.tail-l{border-bottom-left-radius:5px}.cwrap .bb.tail-l>div{border-bottom-left-radius:4px}
+.cwrap .bb.tail-r{border-bottom-right-radius:5px}.cwrap .bb.tail-r>div{border-bottom-right-radius:4px}
+.cwrap .me .bb{background:linear-gradient(180deg,#ffe6a6,#b8721e)}.cwrap .me .bb>div{background:linear-gradient(180deg,#fae2a2,#eab45c 60%,#d99a40);color:#2a1604;box-shadow:inset 0 1px 0 #fff6da}
+.cwrap .stt{float:right;margin:8px 0 -4px 10px;display:inline-flex;gap:5px;align-items:center;font:12px system-ui,-apple-system,sans-serif;color:#a98f6a}.cwrap .me .stt{color:#7a4a12}
+.cwrap .stt canvas.st{flex:none}.cwrap .stt .st-retry{cursor:pointer}
+.cwrap .bb .ichip{background:none;padding:0;border-radius:0;font-weight:400;white-space:normal}
+.cwrap .bb .ichip img{width:18px;height:18px;vertical-align:-3px;margin-right:4px;border-radius:3px;box-shadow:0 0 0 1px #000,0 0 0 2px color-mix(in srgb,currentColor 38%,transparent)}
+.cwrap .bb .q2{text-shadow:0 0 8px #1eff0040}
+.cwrap .me .bb .ichip{text-shadow:none;filter:brightness(.55) saturate(1.4)}
+.cwrap .newl{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font:600 12px "Pixelify Sans";letter-spacing:.08em;color:#ffb84a;text-shadow:0 0 8px #f07a2c}
+.cwrap .newl::before,.cwrap .newl::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,transparent,#e0601c)}.cwrap .newl::after{background:linear-gradient(90deg,#e0601c,transparent)}
+.cwrap .sysl{align-self:center;text-align:center;max-width:300px;margin:8px 0 2px;font-size:14px;line-height:1.3;color:#a98f6a}
+.cwrap .sysl .t{display:none}
+.cwrap .none2{align-self:center;margin:auto 0;font:600 15px "Pixelify Sans";color:#7d6a50}
+.cwrap .echo{align-self:flex-end;font:600 13px "Pixelify Sans";color:#b8a27a;margin-top:6px}
+/* your lines while they travel (sent-tick.html): ember, then the gold tick; grey with a retry arrow when it didn't go */
+.cwrap .br.me.failed .bb{background:linear-gradient(180deg,#b0aaa4,#5a5652);cursor:pointer}.cwrap .br.me.failed .bb>div{background:linear-gradient(180deg,#9a9590,#6c6864);color:#f4f1ec;box-shadow:inset 0 1px 0 #ffffff33}
+.cwrap .br.me.failed .stt{color:#e4ded6}
+/* the words while listening: a dashed slip where they'll land; struck through on ✕ */
+.cwrap .liveb .bb{background:none;border:2px dashed #ffb850;padding:0;border-radius:16px}.cwrap .liveb .bb>div{background:linear-gradient(180deg,#8a5a24cc,#6a4216cc);color:#fff4d8;box-shadow:none}
+.cwrap .liveb .caret{display:inline-block;width:2px;height:18px;background:#ffd99a;vertical-align:-3px;margin-left:2px;animation:cwcar 1s steps(1) infinite}
+@keyframes cwcar{50%{opacity:0}}
+.cwrap .liveb.struck .bb>div{text-decoration:line-through;text-decoration-color:#2c1604;opacity:.55}
+.cwrap .liveb.gone{opacity:0;transition:opacity .4s var(--leave)}
+/* a run of lines from one person: name and time over the first, the face and tail on the last */
+.cwrap .cg{display:flex;flex-direction:column;gap:3px}.cwrap .cg:not(.me)>.br:first-child{margin-top:10px}
+.cwrap .stt .st-tick{display:block}
+/* the guild's "On now", folded over the Guild feed */
+.wh .cwrap .page>.roster{flex:none;margin:8px 8px 0;position:relative;z-index:1;background:#1a120bdd}
+/* the banner: another chat speaks (never the one on screen); tap = go there, swipe up = away, gone after 4 s */
+.cwrap .cbanner{position:absolute;left:10px;right:10px;top:8px;z-index:8;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;cursor:pointer;touch-action:none;
+  background:linear-gradient(180deg,#3e2a18f2,#2a1c10f2);box-shadow:0 0 0 1px var(--bc,#ff80ff66),inset 0 1px 0 #ffffff18,0 10px 24px #000c;animation:cwbin .26s var(--arrive) both}
+.cwrap .cbanner.out{opacity:0;transform:translateY(-24px);transition:opacity .2s var(--leave),transform .2s var(--leave)}
+@keyframes cwbin{from{opacity:0;transform:translateY(-14px)}}
+.cwrap .cbanner .cav{width:36px;height:36px}
+.cwrap .cbanner .tx{flex:1;min-width:0}.cwrap .cbanner .h{font:600 15px "Pixelify Sans";display:flex;justify-content:space-between}.cwrap .cbanner .h span:last-child{font:12px system-ui,-apple-system,sans-serif;color:#a98f6a}
+.cwrap .cbanner p{margin:2px 0 0;font-size:15px;color:#ead7b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwrap .cbanner{padding-bottom:14px}
+.cwrap .cbanner .grip{position:absolute;left:50%;bottom:4px;width:30px;height:3px;margin-left:-15px;border-radius:2px;background:#ffffff30}
+/* ↓ with a count (Signal): first tap the NEW line, the next the bottom; "Next unread" beside it */
+.cwrap .cjump{position:absolute;right:14px;bottom:10px;z-index:7;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 50% 35%,#4a3018,#2a1a0c);box-shadow:0 0 0 1.5px #e2a95a,0 6px 14px #000c}
+.cwrap .gem{min-width:22px;height:22px;padding:0 6px;border-radius:11px;font:600 13px/22px "Pixelify Sans";text-align:center;color:#2c1604;
+  background:linear-gradient(180deg,#fff0b0,#f5a640 60%,#e07a1c);box-shadow:0 0 0 1.5px #3a1f06,0 0 10px #f07a2c99}
+.cwrap .cjump .gem{position:absolute;top:-6px;right:-6px}
+/* "Next unread" (sheet 73 A): centred over the talk area, the chat's own icon, "Trade · 4 new", an arrow */
+.cwrap .cnext{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:7;height:40px;max-width:calc(100% - 140px);display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(180deg,#3a2614,#26180c);box-shadow:0 0 0 1px #c99a52,0 4px 10px #000a;font:600 15px "Pixelify Sans";color:#f5e9cc;white-space:nowrap}
+.cwrap .pager.hasnext .feed{padding-bottom:62px}
+.cwrap .cnext span{overflow:hidden;text-overflow:ellipsis}.cwrap .cnext:active{filter:brightness(.9)}
+/* the Whispers tab: faces, class colours, the green light, level and zone, the last line, an unread gem */
+.cwrap .wlist{flex:1;min-height:0;overflow-y:auto;padding:4px 0;scrollbar-width:none;touch-action:pan-y}
+.cwrap .wlist::-webkit-scrollbar{display:none}
+.cwrap .crow{display:flex;gap:12px;align-items:center;padding:12px 14px;position:relative;cursor:pointer}
+.cwrap .crow:active{background:#ffffff08}
+.cwrap .crow+.crow::before{content:"";position:absolute;left:70px;right:0;top:0;height:1px;background:linear-gradient(90deg,#ffffff16,#ffffff06)}
+.cwrap .crow .cav{width:46px;height:46px}
+.cwrap .crow .tx{flex:1;min-width:0}
+.cwrap .crow .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 17px "Pixelify Sans";text-shadow:0 1px 2px #000}
+.cwrap .crow .l1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cwrap .crow .l1 time{font:14px system-ui,-apple-system,sans-serif;color:#a98f6a;flex:none}
+.cwrap .crow .l2{font-size:13px;color:#a98f6a;margin-top:1px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.cwrap .on-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#7cff6a;box-shadow:0 0 6px #4cff3a}
+.cwrap .crow .l3{font-size:15px;color:#e2cfab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cwrap .crow.read .l3{color:#a98f6a}.cwrap .crow .gem{margin-left:8px;flex:none}
+.cwrap .crow .l3 .ichip{background:none;padding:0}
+/* a person's thread: back, face, name, what's known */
+.cwrap .chead{flex:none;height:62px;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(180deg,#1c120a,#1c120ae0);box-shadow:0 1px 0 #3a2614;position:relative;z-index:3}
+.cwrap .chead .back{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#2e1e0e;box-shadow:0 0 0 1px #8a6232;cursor:pointer}
+.cwrap .chead .nm2{font:600 18px "Pixelify Sans"}.cwrap .chead .sb{font-size:13px;color:#a98f6a}
+/* talk (sheet 76): idle = one flat mic key and a quiet keyboard key; tap the mic = the listening panel */
+.wh .cwrap .talk2{position:relative;z-index:6;flex:none;height:96px;transition:height .22s var(--arrive);touch-action:none;-webkit-user-select:none;user-select:none}
+.wh .cwrap .talk2.on{height:236px}
+.cwrap .tidle{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;justify-content:center;background:#150e08;box-shadow:0 -1px 0 #3a2814}
+.cwrap .plainmic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#e8a940;box-shadow:0 0 0 1px #6a3e10;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+.cwrap .plainmic:active{filter:brightness(.92)}
+.cwrap .plainkb{position:absolute;left:18px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#2a1c10;box-shadow:0 0 0 1px #4a3218;cursor:pointer}
+.cwrap .listen{position:absolute;inset:0;z-index:2;background:#150e08;box-shadow:0 -1px 0 #3a2814;opacity:0;pointer-events:none;transition:opacity .18s var(--arrive)}
+.cwrap .talk2.on .listen{opacity:1;pointer-events:auto}
+.cwrap .listen .x,.cwrap .listen .ok{position:absolute;top:16px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.cwrap .listen .x{left:16px;background:#2a1c10;box-shadow:0 0 0 1px #4a3218}
+.cwrap .listen .ok{right:16px;background:#e8a940;box-shadow:0 0 0 1px #6a3e10}
+.cwrap .listen .lbl{position:absolute;left:72px;right:72px;top:30px;text-align:center;font:600 15px "Pixelify Sans";color:#a98f6a}
+.cwrap .listen.arm .lbl{color:#ff9a7a}
+.cwrap .listen canvas.wave{position:absolute;left:40px;top:92px;width:calc(100% - 80px);height:96px}
+.cwrap .listen .who2{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13px;color:#7d6a50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 20px}
+/* typing (the keyboard key): the parchment field from sheet 74 and a brass orb that sends */
+.wh .cwrap .send{flex:none;position:relative;z-index:6;margin:0;height:72px;display:flex;gap:10px;align-items:center;padding:0 10px;background:linear-gradient(180deg,#22170d,#150e08);box-shadow:0 -1px 0 #4a3218}
+.wh .cwrap .send .box{height:46px;border-radius:23px;padding:0 18px;font:17px -apple-system,system-ui,sans-serif;color:#2a1a0e;background:linear-gradient(180deg,#f4e6c6,#ead6aa);box-shadow:inset 0 2px 3px #b8995e,0 0 0 1.5px #9a6c2a,0 0 0 3px #3a2410}
+.wh .cwrap .send .box::placeholder{color:#86683f}
+.wh .cwrap .send .emo{width:44px;height:44px;border-radius:12px;background:#2a1c10;box-shadow:0 0 0 1px #4a3218}
+.wh .cwrap .send .go{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 50% 30%,#fff0b8,#f2b54c 45%,#c4741c 80%,#8a4a10);box-shadow:inset 0 -4px 0 #7a3e0c,inset 0 2px 1px #fff8d8,0 0 0 2px #3a1f06,0 4px 0 #000a,0 0 16px #f07a2c55}
+.wh .cwrap .send .go svg{width:auto;height:auto}
+.wh .cwrap .send .hint{left:24px;bottom:auto;top:-22px}
+.wh .cwrap .send.cmd .box{background:linear-gradient(#3a2410,#26170a);box-shadow:inset 0 0 0 2px #e8b848,0 0 12px #ffc85a44;color:#ffe3a0}
+.wh .cwrap .tray,.wh .cwrap .emsheet,.wh .cwrap .csug{position:relative;z-index:6}
+.typing .wh .cwrap .ctabs{display:none}
+@media (prefers-reduced-motion:reduce){.cwrap .cbanner{animation:none}.cwrap .cbanner.out,.cwrap .page.go,.cwrap .page.tap,.wh .cwrap .talk2,.cwrap .listen,.cwrap .liveb.gone{transition:none}.cwrap .liveb .caret{animation:none}}
 </style>
 </head>
 <body>
@@ -814,6 +902,7 @@ svg.px{shape-rendering:crispEdges}
 <script src="/omatalk.js"></script>
 <script src="/flamering.js"></script>
 <script src="/omasay.js"></script>
+<script src="/gameicons.js"></script>
 <script>
 // The phone grid, every pixel 3 CSS pixels (sheet 02 is 130 x 281 on a 390 x 844 iPhone). Wider or taller phones get
 // more grid, not a blurrier scale: the Couch Mode scene (320 x 180) is cropped to the middle and sits 43 above the bottom.
@@ -1039,10 +1128,9 @@ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
   requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
 
-// ---------- WoW chat (sheets 06, 28 C; Joshua's phone only, while WoW is up): the WoW home's Chat page ----------
-// A Messages-style list (Everything on top, then NEW, then QUIET); tap a row to read it, the back arrow to return, and
-// inside, swipe left or right to the next busy one. What you type goes to the channel you're reading (no picker;
-// Everything goes to Say). The list, counts and reply targets are wowchat.js (tested in wowchat.test.ts).
+// ---------- WoW chat (Joshua's phone only, while WoW is up): the WoW home's Chat page ----------
+// Tabs you tap or swipe (sheet 73 A), drawn the sheet-74 way, talked to the sheet-76 way (all below). What you say goes to
+// the chat you're reading (no picker; All goes to Say). The tabs, counts and reply targets are wowchat.js (wowchat.test.ts).
 // WoW's own class colours (RAID_CLASS_COLORS), for the guild list
 const CLASS_COLOR={WARRIOR:'#C69B6D',MAGE:'#3FC7EB',ROGUE:'#FFF468',DRUID:'#FF7C0A',HUNTER:'#AAD372',SHAMAN:'#0070DD',PRIEST:'#FFFFFF',WARLOCK:'#8788EE',PALADIN:'#F48CBA',DEATHKNIGHT:'#C41E3A',MONK:'#00FF98',DEMONHUNTER:'#A330C9',EVOKER:'#33937F'};
 // names only: the three class colours under 4.5:1 on the log get a lighter shade of the same hue (size pass 2026-11-13)
@@ -1050,12 +1138,12 @@ const NAME_COLOR={...CLASS_COLOR,SHAMAN:'#3d9bff',DEATHKNIGHT:'#ec4c66',EVOKER:'
 const CLASS_NAME=c=>c?c.charAt(0)+c.slice(1).toLowerCase().replace('knight',' Knight').replace('hunter',c==='DEMONHUNTER'?' Hunter':'hunter'):'';
 const KIND={guild:'g',officer:'o',party:'p',raid:'r',whisper:'w','whisper-out':'w',channel:'gen',system:'sys',yell:'yl',say:''};
 const W=window.WowChat;
-const chat={ah:false,ahWin:null,typing:false,on:false,session:null,lines:[],seen:{},whispers:0,to:{to:'say'},chans:{},guild:null,guildFolded:false,
+const chat={ah:false,ahWin:null,typing:false,on:false,session:null,lines:[],seen:{},whispers:0,to:{to:'say'},chans:{},guild:null,guildFolded:true,drafts:{},rendered:0,below:0,lastView:null,typeMode:false,
   linkColor:{},view:null,order:[],danger:[],zone:null,emo:null};
 const short=W.short;
 const BACK_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M7 2h2v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h-2v-1h-1v-1h-1v-1h-1v-2h1v-1h1v-1h1z" fill="#ffd36b"/></svg>';
 const SEND_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 5h7v-2h1v1h1v1h1v2h-1v1h-1v1h-1v-2h-7z" fill="#fff"/></svg>';
-let rosterEl=null,listEl=null,dotsEl=null,chatWrap=null;
+let rosterEl=null,chatWrap=null;
 let logRO=null,logStuck=true,panel=null,logEl=null,sendEl=null,box=null,trayEl=null,moreEl=null,emoEl=null,shownSeq=0,listSig='';
 // your character's name decides which lines are yours (right side, brass). It comes with the book, which can arrive
 // after the chat is drawn: remember the last one, and redraw the open conversation when it arrives or changes
@@ -1068,94 +1156,249 @@ const chatRows=()=>{const R=W.rows(chat.lines,chat.seen,myName());if(!chat.inbox
   for(const r of [...R.fresh,...R.quiet])if(r.id.startsWith('w:'))r.u=iu(r);
   const all=[...R.fresh,...R.quiet];R.fresh=all.filter(r=>r.u>0||!r.id.startsWith('w:')&&R.fresh.includes(r));R.quiet=all.filter(r=>!R.fresh.includes(r));return R};
 function unreadWhispers(){if(chat.inbox)return Object.entries(chat.inbox).reduce((a,[n,c])=>a+(chat.view&&chat.view.startsWith('w:')&&short(chat.view.slice(2))===n?0:c),0);return chatRows().fresh.filter(r=>r.kind==='whisper').reduce((a,r)=>a+r.u,0)}
-function mountChat(well){chatWrap=$('div','cwrap');well.appendChild(chatWrap);chat.emo=null;showList('')}
-function unmountChat(){if(talk)talk.cancel();talk=null;if(ring)ring.stop();talkEl=null;if(logRO)logRO.disconnect();closeMenus();app.classList.remove('typing');chatWrap=listEl=logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=dotsEl=null;chat.view=null;chat.emo=null;listSig=''}
-function showList(dir){
-  if(!chatWrap)return;if(talk)talk.cancel();talk=null;if(ring)ring.stop();talkEl=null;if(logRO)logRO.disconnect();closeMenus();
-  chat.view='list';chatWrap.textContent='';logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=dotsEl=null;app.classList.remove('typing');
-  listEl=$('div','clist'+(dir?' '+dir:''));chatWrap.appendChild(listEl);listSig='';drawList()}
-function drawList(){
-  if(!listEl)return;const R=chatRows();
-  const sig=JSON.stringify([R.all.last&&R.all.last.seq,R.fresh.map(r=>[r.id,r.u,r.last&&r.last.seq]),R.quiet.map(r=>[r.id,r.last&&r.last.seq])]);
-  if(sig===listSig)return;listSig=sig;const top=listEl.scrollTop;listEl.textContent='';
-  listEl.appendChild(rowEl(R.all));
-  if(R.fresh.length){listEl.appendChild($('div','sep','NEW'));R.fresh.forEach(r=>listEl.appendChild(rowEl(r)))}
-  listEl.appendChild($('div','sep','QUIET'));R.quiet.forEach(r=>listEl.appendChild(rowEl(r)));
-  listEl.scrollTop=top}
-function rowEl(r){
-  const d=$('div','cv'+(r.u?' fresh':r.kind==='all'?'':' quiet'));
-  const wh=r.id.startsWith('w:'),cls=wh?clsOf(r.id.slice(2)):null;
-  const face=wh?crestEl(cls,r.id.slice(2)):embEl(r.id,r.col);
-  const b=$('div','b'),n=$('div','n'),nm=$('span',null,r.name);nm.style.color=cls&&NAME_COLOR[cls]||r.col;n.append(nm,$('small',null,r.last&&r.last.t||''));
-  const l=r.last,pre=!l?'':l.kind==='whisper-out'?'You: ':l.who&&r.kind!=='whisper'?short(l.who)+': ':'';   // a whisper row already names the person
-  const p=$('div','p');if(l){if(pre)p.appendChild($('em',null,pre));p.append(...segs(l))}else p.textContent='quiet since you logged in';
-  b.append(n,p);d.append(face,b);
-  if(r.u)d.appendChild($('span','u',r.u>99?'99+':String(r.u)));
-  d.addEventListener('click',()=>{knock();openConvo(r.id,'slide')});
-  return d}
-function openConvo(id,dir){
-  if(!chatWrap)return;
-  // the busy ones, as the list showed them (and the one opened, even a quiet one)
-  chat.order=W.swipeOrder(chat.view==='list'||!chat.order.includes(id)?[]:chat.order,W.busyOrder(chatRows()),id);
-  if(logRO)logRO.disconnect();closeMenus();
-  chat.view=id;chat.to=W.replyTo(id,chat.lines,chat.chans);chatWrap.textContent='';listEl=null;listSig='';
-  const inf=W.info(id),top=$('div','ctop'+(dir?' '+dir:''));
-  const back=$('div','back');back.innerHTML=BACK_PX;back.addEventListener('click',()=>{knock();showList('slideb')});
-  const wh=id.startsWith('w:'),hc=wh?clsOf(id.slice(2)):null;
-  const tt=$('div','ct'),nm=$('div','cn',inf.name);nm.style.color=hc&&NAME_COLOR[hc]||inf.col;
-  tt.append(nm,$('small',null,wh?(hc?CLASS_NAME(hc)+' · whisper':'whisper'):id==='all'?inf.sub:inf.name+' channel'));
-  top.append(back,wh?crestEl(hc,id.slice(2),1):embEl(id,inf.col,1),tt);
-  rosterEl=$('div','roster');rosterEl.hidden=true;rosterSig='';
-  logEl=$('div','log'+(dir?' '+dir:''));shownSeq=0;
-  logStuck=true;logEl.addEventListener('scroll',()=>{logStuck=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40});
-  if(window.ResizeObserver){logRO=logRO||new ResizeObserver(()=>{if(logStuck&&logEl)logEl.scrollTop=logEl.scrollHeight});logRO.observe(logEl)}
-  swipeOn(logEl);sayOn(logEl,logWord);
-  dotsEl=$('div','cdots');
+// ---------- the chat as tabs (sheet 73 A; look sheet 74-chat-rich, talk sheet 76-calm-talk; decided 2026-12-01) ----------
+// A fixed strip of tabs (All · Whispers · Guild · Party · Trade · General, then Defense and LFG once they speak) you tap
+// or swipe through; one page per chat, the night forest behind it. Whispers is a list of faces; a face opens that
+// person's thread. A chat opens at its NEW line; scrolled up, new lines keep your place and the ↓ key counts them.
+// Another chat speaking shows a banner (never the one on screen). Each chat keeps its own draft. The model is wowchat.js.
+// Icons: game-icons.net (Lorc, Delapouite), CC BY 3.0, one shape drawn as engraved brass or lit enamel (sheet 74).
+let gid=0;
+const MAT={
+ brass:['#fff6d2','#f2c262','#b4741e','#4a2808'],   // top, mid, bottom, engraving
+ brassDim:['#e8d2a2','#c09450','#86561c','#3a2208'],
+ dark:['#5a3a1c','#3a2410','#24160a','#fff0c0'],
+ ember:['#fff6c8','#ffcf6a','#e8861e','#3a1a04'],
+ guild:['#c8ffc0','#52f04a','#14a014','#062a06'], party:['#e6e6ff','#a8a8ff','#5a5ae0','#14143a'],
+ trade:['#fff0f0','#ffbcbc','#d8706a','#3a1010'], whisper:['#ffe0ff','#ff86ff','#c03ac0','#3a083a'],
+ cream:['#ffffff','#f6ead0','#c8b48c','#2a1a0a'], gen:['#fff0f0','#ffc8b8','#d0806a','#3a1410'], def:['#ffffd0','#ffff60','#c8b400','#2a2a04'],
+};
+function icon(name,size,mat){const m=MAT[mat]||MAT.brass,id='gi'+(gid++),d=(window.GI||{})[name];if(!d)return '';
+ return `<svg class="i" width="${size}" height="${size}" viewBox="0 0 512 512"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient></defs>
+ <path d="${d}" fill="#000" opacity=".45" transform="translate(0 22)"/>
+ <path d="${d}" fill="${m[3]}" stroke="${m[3]}" stroke-width="26" stroke-linejoin="round"/>
+ <path d="${d}" fill="url(#${id})"/>
+ <path d="${d}" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="6" transform="translate(0 -6)"/></svg>`}
+const CSV={
+ jump:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="#ffd77a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ back:'<svg width="12" height="18" viewBox="0 0 12 18"><path d="M9 2L3 9l6 7" fill="none" stroke="#ffd77a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ next:'<svg width="10" height="14" viewBox="0 0 10 14"><path d="M2 2l5 5-5 5" fill="none" stroke="#ffd77a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ tick:pop=>`<svg class="st st-tick${pop?' pop':''}" width="16" height="12" viewBox="0 0 16 12"><path d="M1 6.5l4.5 4L15 1" fill="none" stroke="#7a3e0c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ x:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#e8d6b0" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ ok:'<svg width="20" height="16" viewBox="0 0 20 16"><path d="M2 8.5l5.5 5L18 2" fill="none" stroke="#2a1404" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ mic:'<svg width="22" height="30" viewBox="0 0 22 30"><rect x="6" y="1" width="10" height="17" rx="5" fill="#2a1404"/><path d="M2 13a9 9 0 0 0 18 0" fill="none" stroke="#2a1404" stroke-width="2.4" stroke-linecap="round"/><path d="M11 22v5M6 28h10" stroke="#2a1404" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ kb:`<svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="1" width="20" height="14" rx="3" fill="none" stroke="#c8a46a" stroke-width="1.6"/>${[4,8,12,16].map(x=>`<rect x="${x}" y="4.5" width="2" height="2" fill="#c8a46a"/><rect x="${x}" y="8" width="2" height="2" fill="#c8a46a"/>`).join('')}<rect x="6" y="11.5" width="10" height="1.6" fill="#c8a46a"/></svg>`};
+const CHAN_COL={guild:'#40ff40',officer:'#40c040',party:'#aaaaff',raid:'#ff7f00',whisper:'#ff80ff','whisper-out':'#ff80ff'};
+let pagerEl=null,stripEl=null,curPg=null,jumpEl=null,nextEl=null,bannerEl=null,talk2=null,worldTimer=0,stripSig='',nextSig='';
+const lastSeq=()=>chat.lines.length?chat.lines[chat.lines.length-1].seq:0;
+const viewOf=t=>t==='whispers'?'list':t;
+const tabStrip=()=>W.tabs(chat.lines,chat.seen,myName(),{view:chat.view,guild:chat.guild,inbox:chat.inbox,people:peopleNow()});
+const peopleNow=()=>W.people(chat.lines,chat.seen,myName(),{view:chat.view,guild:chat.guild,inbox:chat.inbox});
+const tabIndex=id=>{const t=W.tabOf(id);return W.TABS.findIndex(x=>x.id===t)};
+// a face in a gold ring: the class icon, else the first letter in the class (or whisper) colour
+function avatarEl(cls,name,onTap){
+  const a=$('div','cav');
+  if(cls&&CLASS_ICON.has(cls))a.style.backgroundImage=`url(/book/icons/classicon_${cls.toLowerCase()}.jpg)`;
+  else{a.textContent=(short(name||'')[0]||'?').toUpperCase();a.style.color=cls&&NAME_COLOR[cls]||'#ff80ff'}
+  if(onTap)a.addEventListener('click',e=>{e.stopPropagation();onTap()});
+  return a}
+// "Hunter 16 · The Barrens": only what is known (level and zone come with the guild's "On now" list)
+function personSub(p){const c=p.cls?CLASS_NAME(p.cls):'',lv=p.level?(c?c+' '+p.level:'Level '+p.level):c;return [lv,p.zone].filter(Boolean).join(' · ')||'Whisper'}
+function personOf(id){return peopleNow().find(p=>p.id===id)||{id,name:short(id.slice(2)),cls:clsOf(id.slice(2)),level:null,zone:null,online:false}}
+
+function mountChat(well){
+  chatWrap=$('div','cwrap');well.appendChild(chatWrap);chat.emo=null;chat.typeMode=false;
+  const world=$('canvas','world');chatWrap.append(world,$('div','wash'));
+  stripEl=$('div','ctabs');pagerEl=$('div','pager');stripSig=nextSig='';
+  jumpEl=$('div','cjump');jumpEl.innerHTML=CSV.jump+'<span class="gem" hidden></span>';jumpEl.hidden=true;jumpEl.addEventListener('click',jumpTap);
+  nextEl=$('div','cnext');nextEl.hidden=true;nextEl.addEventListener('click',()=>{const n=nextEl._n;if(n){knock();go(n.id,'tap')}});
+  pagerEl.append(jumpEl,nextEl);pagerOn(pagerEl);
+  buildSend();talk2=talkUI();
+  chatWrap.append(stripEl,pagerEl,sendEl,talk2);
+  chat.rendered=lastSeq();
+  go(unreadWhispers()>0?'list':chat.lastView||'all','none');
+  layoutEmo();
+  requestAnimationFrame(()=>worldOn(world))}
+function unmountChat(){
+  saveDraft();if(talk)endTalk();talk=null;clearInterval(worldTimer);worldTimer=0;if(logRO)logRO.disconnect();closeMenus();hideBanner(true);app.classList.remove('typing');
+  chatWrap=logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=pagerEl=stripEl=curPg=jumpEl=nextEl=talk2=null;chat.view=null;chat.emo=null}
+// Couch Mode's night forest behind the chat, whole art pixels (3 CSS px each), as on the sheets
+function worldOn(w){
+  if(!chatWrap||!w.isConnected)return;const W3=Math.ceil(chatWrap.clientWidth/3),H3=Math.ceil(chatWrap.clientHeight/3);if(!W3||!H3)return;
+  w.width=W3;w.height=H3;w.style.width=W3*3+'px';w.style.height=H3*3+'px';
+  const off=document.createElement('canvas');off.width=320;off.height=180;const og=off.getContext('2d'),g=w.getContext('2d');let t=0;
+  const draw=()=>{if(!w.isConnected){clearInterval(worldTimer);return}drawForest(og,t,.6,{});g.imageSmoothingEnabled=false;
+    const sk=g.createLinearGradient(0,0,0,Math.max(1,H3-180));sk.addColorStop(0,'#03050b');sk.addColorStop(1,'#142230');g.fillStyle=sk;g.fillRect(0,0,W3,H3);
+    g.drawImage(off,(320-W3)>>1,0,W3,180,0,H3-180,W3,180)};
+  draw();clearInterval(worldTimer);if(!reduced())worldTimer=setInterval(()=>{t++;draw()},166)}
+// the typing bar (sheet 74): the emote key, the parchment field, a brass orb that sends
+function buildSend(){
   trayEl=tray(null);moreEl=$('div','emsheet');
   sendEl=$('div','send');
   emoEl=$('div','emo');emoEl.addEventListener('click',smiley);
   box=$('input','box');box.type='text';box.enterKeyHint='send';box.autocomplete='off';box.maxLength=240;
   box.setAttribute('autocorrect','off');box.setAttribute('autocapitalize','off');box.spellcheck=false;   // an iOS fix waiting at Return got in the way of Send (2026-12-01)
   box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
-  box.addEventListener('input',cmdUI);
+  box.addEventListener('input',()=>{cmdUI();saveDraft()});
   box.addEventListener('focus',()=>{app.classList.add('typing');if(chat.emo){chat.emo=null;layoutEmo()}});
   box.addEventListener('blur',()=>{app.classList.remove('typing');settle();
     // OmaHome: the keyboard went away with nothing typed: back to the mic
     if(micReady())setTimeout(()=>{if(box&&document.activeElement!==box&&!box.value&&!chat.emo){chat.typeMode=false;setTalkMode()}},350)});
-  const go=$('div','go');go.innerHTML=SEND_PX;go.addEventListener('pointerdown',e=>e.preventDefault());go.addEventListener('click',send);
+  const go=$('div','go');go.innerHTML=icon('paper-plane',28,'dark');go.addEventListener('pointerdown',e=>e.preventDefault());go.addEventListener('click',send);
   // one tap (2026-12-01): on iPhone the first tap only closed the keyboard and Send jumped away; act on touchstart like the auction rows
-  go.addEventListener('touchstart',e=>{e.preventDefault();send()},{passive:false});   // pointerdown kept off the box: tapping Send doesn't close the keyboard
-  sendEl.append(emoEl,box,go);
-  if(talk)talk.cancel();if(ring)ring.stop();talk=null;talkEl=talkUI();chat.typeMode=false;
-  chatWrap.append(top,rosterEl,logEl,dotsEl,talkEl,sendEl);sugEl=null;
-  chat.emo=null;layoutEmo();render(true);setTalkMode();fitPanel()}
-// swipe left or right inside a channel: the next busy one (sheet 28 C)
-function swipeOn(el){
-  let s=null;const start=(x,y)=>{s={x,y}},end=(x,y)=>{if(!s)return;const dx=x-s.x,dy=y-s.y;s=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)swipe(dx<0?1:-1)};
-  if('ontouchstart' in window){el.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)start(t.clientX,t.clientY);else s=null},{passive:true});
-    el.addEventListener('touchend',e=>{const t=e.changedTouches[0];end(t.clientX,t.clientY)});el.addEventListener('touchcancel',()=>{s=null})}
-  else{el.addEventListener('pointerdown',e=>start(e.clientX,e.clientY));el.addEventListener('pointerup',e=>end(e.clientX,e.clientY))}}
-function swipe(d){const o=chat.order,i=o.indexOf(chat.view);if(i<0||o.length<2)return;knock();openConvo(o[(i+d+o.length)%o.length],d>0?'slide':'slideb')}
-function drawDots(){if(!dotsEl)return;const o=chat.order,i=o.indexOf(chat.view);dotsEl.hidden=i<0||o.length<2;dotsEl.innerHTML=o.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}
-function seenWhispers(){if(chat.whispers){chat.whispers=0;api('/api/seen',{})}}
-// the conversation keeps its lines: only new ones are added, so a tap never lands on a line that was just replaced
-function render(full){
-  if(!chatWrap){updateBadges();return}
-  if(chat.view==='list'){drawList();updateBadges();return}
-  if(!logEl)return;const id=chat.view;
-  drawRoster();
-  const stick=full||logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;
-  if(full||!chat.lines.some(l=>l.seq===shownSeq)){logEl.textContent='';shownSeq=0;logEl._at=null}
-  let added=0;for(const l of chat.lines)if(l.seq>shownSeq&&(W.inChan(l,id)||l.cmd===id)){if(!added++){const q=logEl.querySelector('.none');if(q)q.remove()}addLine(l,id)}
-  if(chat.lines.length)shownSeq=Math.max(shownSeq,chat.lines[chat.lines.length-1].seq);
-  while(logEl.children.length>300)logEl.firstChild.remove();
-  if(!logEl.children.length)logEl.appendChild($('div','l none','Nothing yet.'));
-  if(stick)logEl.scrollTop=logEl.scrollHeight;
-  chat.seen[id]=chat.lines.length?chat.lines[chat.lines.length-1].seq:0;
+  go.addEventListener('touchstart',e=>{e.preventDefault();send()},{passive:false});
+  sendEl.append(emoEl,box,go)}
+const saveDraft=()=>{if(box&&chat.view&&chat.view!=='list')chat.drafts[chat.view]=box.value};
+// ---------- one page per chat ----------
+function pageFor(id){
+  const pg=$('div','page');pg._id=id;
+  if(id==='list'){const wl=$('div','wlist');pg.appendChild(wl);pg._list=wl;drawPeople(pg);return pg}
+  if(id.startsWith('w:'))pg.appendChild(threadHead(id));
+  if(id==='guild'){const r=$('div','roster');r.hidden=true;pg.appendChild(r);pg._roster=r}
+  const feed=$('div','feed');pg.appendChild(feed);pg._feed=feed;
+  const me=myName();pg._new=id==='all'?0:W.firstUnread(chat.lines,id,chat.seen,me);pg._u=id==='all'?0:W.unread(chat.lines,id,chat.seen,me);
+  fillFeed(pg);return pg}
+function fillFeed(pg){
+  const feed=pg._feed,id=pg._id;feed.textContent='';feed._g=null;feed._at=null;pg._newEl=null;
+  const ls=chat.lines.filter(l=>W.inChan(l,id)||l.cmd===id).slice(-300);
+  for(const l of ls){if(l.seq===pg._new){pg._newEl=$('div','newl','NEW');feed.appendChild(pg._newEl);feed._g=null}addLine(feed,l,id)}
+  if(!ls.length)feed.appendChild($('div','none2',id.startsWith('w:')?'No whispers yet.':'Nothing yet.'));
+  pg._shown=lastSeq()}
+function threadHead(id){
+  const p=personOf(id),h=$('div','chead'),back=$('div','back');back.innerHTML=CSV.back;back.setAttribute('role','button');back.setAttribute('aria-label','Back to whispers');
+  back.addEventListener('click',()=>{knock();go('list','tap')});
+  const tx=$('div'),nm=$('div','nm2',p.name);nm.style.color=p.cls&&NAME_COLOR[p.cls]||'#ff80ff';tx.append(nm,$('div','sb',personSub(p)));
+  h.append(back,avatarEl(p.cls,p.full||p.name),tx);return h}
+// the Whispers tab: faces, newest first
+function drawPeople(pg){
+  const P=peopleNow(),wl=pg._list,sig=JSON.stringify(P.map(p=>[p.id,p.u,p.last&&p.last.seq,p.cls,p.level,p.zone,p.online]));
+  if(sig===wl._sig)return;wl._sig=sig;const top=wl.scrollTop;wl.textContent='';
+  if(!P.length)wl.appendChild($('div','none2','No whispers yet.'));
+  for(const p of P){
+    const r=$('div','crow'+(p.u?'':' read')),tx=$('div','tx'),l1=$('div','l1'),nm=$('span',null,p.name);nm.style.color=p.cls&&NAME_COLOR[p.cls]||'#ff80ff';
+    l1.append(nm,$('time',null,p.last&&p.last.t||''));
+    const l2=$('div','l2');if(p.online)l2.appendChild($('i','on-dot'));l2.append(personSub(p));
+    const l=p.last,l3=$('div','l3',l?(l.kind==='whisper-out'?'You: ':'')+W.plain(l):'');
+    tx.append(l1,l2,l3);r.append(avatarEl(p.cls,p.full),tx);if(p.u)r.appendChild($('span','gem',p.u>99?'99+':String(p.u)));
+    r.addEventListener('click',()=>{knock();go(p.id,'tap')});wl.appendChild(r)}
+  wl.scrollTop=top}
+// the tab strip
+function drawTabs(){
+  if(!stripEl)return;const T=tabStrip(),cur=W.tabOf(chat.view);chat.strip=T;
+  const sig=JSON.stringify([cur,T.map(t=>[t.id,t.u>0])]);if(sig===stripSig)return;stripSig=sig;
+  stripEl.innerHTML=T.map(t=>`<div class="ctab${t.id===cur?' on':''}" data-t="${t.id}" role="tab" aria-selected="${t.id===cur}">${icon(t.icon,24,t.mat)}${t.name}${t.u>0&&t.id!==cur?'<span class="dot"></span>':''}</div>`).join('');
+  stripEl.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>{const v=viewOf(b.dataset.t);if(v===chat.view)return;knock();go(v,'tap')}));
+  const on=stripEl.querySelector('.ctab.on');if(on){const l=on.offsetLeft-8,r=on.offsetLeft+on.offsetWidth+8;if(l<stripEl.scrollLeft)stripEl.scrollLeft=l;else if(r>stripEl.scrollLeft+stripEl.clientWidth)stripEl.scrollLeft=r-stripEl.clientWidth}}
+// go to a chat: 'tap' slides it in from its side, 'swipe' keeps the page the finger brought in, 'none' just shows it
+function go(id,how,pre){
+  if(!chatWrap||!id)return;
+  saveDraft();if(talk)endTalk();closeMenus();
+  if(bannerEl&&bannerEl._id===id)hideBanner();
+  const old=curPg,oldId=chat.view;
+  chat.view=id;chat.lastView=id;chat.to=W.replyTo(id,chat.lines,chat.chans);chat.below=0;chat.jumped=false;
+  const pg=pre||pageFor(id);
+  if(pg.parentNode!==pagerEl)pagerEl.insertBefore(pg,jumpEl);
+  pg.style.transform='';
+  if(old&&old!==pg){
+    let dir=0;if(how==='tap'){dir=Math.sign(tabIndex(id)-tabIndex(oldId));if(!dir)dir=id==='list'?-1:1}
+    if(how==='swipe')setTimeout(()=>old.remove(),470);
+    else if(dir&&!reduced()){pg.classList.remove('go');pg.style.transform=`translateX(${dir*100}%)`;void pg.offsetWidth;pg.classList.add('tap');old.classList.add('tap');pg.style.transform='';old.style.transform=`translateX(${-dir*100}%)`;setTimeout(()=>old.remove(),380)}
+    else old.remove()}
+  setTimeout(()=>{if(pg.isConnected)pg.classList.remove('tap','go')},480);
+  curPg=pg;bindPage(pg);
+  // open at the NEW line (a quarter down the screen), else at the bottom
+  if(pg._feed){const f=pg._feed;if(pg._newEl){const y=pg._newEl.getBoundingClientRect().top-f.getBoundingClientRect().top+f.scrollTop;f.scrollTop=Math.max(0,y-f.clientHeight*.25)}else f.scrollTop=f.scrollHeight;
+    logStuck=f.scrollHeight-f.scrollTop-f.clientHeight<40;if(!logStuck)chat.below=pg._u||0}
+  markSeen();
+  if(box){box.value=chat.drafts[id]||'';cmdUI();chat.typeMode=!!box.value&&micReady()}
+  drawTabs();setTalkMode();drawJump();drawNext();updateBadges();setTimeout(drawJump,350)}
+function bindPage(pg){
+  if(logRO)logRO.disconnect();logEl=pg._feed||null;rosterEl=pg._roster||null;rosterSig='';drawRoster();
+  if(!logEl||logEl._bound)return;logEl._bound=true;
+  logEl.addEventListener('scroll',()=>{if(logEl!==pg._feed)return;logStuck=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;if(logStuck){chat.below=0;chat.jumped=false}drawJump()});
+  if(window.ResizeObserver){logRO=logRO||new ResizeObserver(()=>{if(logStuck&&logEl)logEl.scrollTop=logEl.scrollHeight;drawJump()});logRO.observe(logEl)}
+  sayOn(logEl,logWord)}
+function markSeen(){
+  const id=chat.view;if(!id||id==='list')return;
+  chat.seen[id]=lastSeq();
   if(chat.inbox&&id.startsWith('w:')){const n=short(id.slice(2));if(chat.inbox[n]){delete chat.inbox[n];api('/api/inbox/seen',{name:n})}}
-  if(chat.whispers&&!unreadWhispers())seenWhispers();
-  chat.order=W.swipeOrder(chat.order,W.busyOrder(chatRows()),id);   // a channel that got busy meanwhile joins the swipe
-  drawDots();box.placeholder=W.hint(id);updateBadges()}
+  if(chat.whispers&&!unreadWhispers())seenWhispers()}
+function seenWhispers(){if(chat.whispers){chat.whispers=0;api('/api/seen',{})}}
+// ↓ with a count (Signal): the first tap goes to the NEW line, the next to the bottom
+function drawJump(){
+  if(!jumpEl)return;const f=logEl,far=!!f&&f.scrollHeight-f.scrollTop-f.clientHeight>80;jumpEl.hidden=!far||!!talk;
+  const g=jumpEl.querySelector('.gem'),n=chat.below||0;g.hidden=!n;g.textContent=n>99?'99+':String(n)}
+function jumpTap(){
+  const f=logEl;if(!f)return;knock();const pg=curPg,nl=pg&&pg._newEl,beh=reduced()?'auto':'smooth';
+  const y=nl?nl.getBoundingClientRect().top-f.getBoundingClientRect().top:0;
+  if(nl&&!chat.jumped&&y>f.clientHeight*.3){chat.jumped=true;f.scrollTo({top:f.scrollTop+y-f.clientHeight*.25,behavior:beh});return}
+  chat.jumped=false;chat.below=0;f.scrollTo({top:f.scrollHeight,behavior:beh})}
+// "Next unread": the next chat after this one with something new
+function drawNext(){
+  if(!nextEl)return;const n=chat.view&&chat.view!=='list'?W.nextUnread(chat.strip||tabStrip(),peopleNow(),chat.view):null;
+  const sig=n?JSON.stringify(n)+!!talk:'';if(sig===nextSig)return;nextSig=sig;nextEl.hidden=!n||!!talk;nextEl._n=n;pagerEl.classList.toggle('hasnext',!!n);if(!n)return;
+  const t=W.TABS.find(x=>x.id===n.tab)||W.TABS[0];
+  nextEl.innerHTML=`${icon(t.icon,20,t.mat)}<span>${esc(n.name)} · ${n.n>99?'99+':n.n} new</span>${CSV.next}`}
+// the in-app banner: another chat speaks (whispers, guild, party); tap = go there, swipe up = away, gone after 4 s
+function showBanner(l){
+  if(!pagerEl)return;hideBanner(true);const id=W.chanOf(l);if(!id)return;
+  const b=$('div','cbanner');b._id=id;b.style.setProperty('--bc',(CHAN_COL[l.kind]||'#ff80ff')+'66');
+  const cls=l.cls||clsOf(l.who),tx=$('div','tx'),h=$('div','h'),nm=$('span',null,short(l.who));nm.style.color=cls&&NAME_COLOR[cls]||CHAN_COL[l.kind]||'#ff80ff';
+  h.append(nm,$('span',null,'now'));tx.append(h,$('p',null,(l.kind==='whisper'?'':W.tagOf(l)+': ')+W.plain(l)));
+  b.append(avatarEl(cls,l.who),tx,$('div','grip'));
+  let y0=null;b.addEventListener('pointerdown',e=>{y0=e.clientY});
+  b.addEventListener('pointerup',e=>{const dy=y0==null?0:e.clientY-y0;y0=null;if(dy<-18){hideBanner();return}knock();hideBanner();go(id,'tap')});
+  pagerEl.appendChild(b);bannerEl=b;b._t=setTimeout(()=>hideBanner(),4000)}
+function hideBanner(now){const b=bannerEl;if(!b)return;bannerEl=null;clearTimeout(b._t);if(now||reduced()){b.remove();return}b.classList.add('out');setTimeout(()=>b.remove(),220)}
+// one sideways gesture: the page follows the finger, past half width or a flick goes to the next tab, the ends stretch
+function pagerOn(el){
+  let g=null,eat=false;
+  el.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true);
+  el.addEventListener('pointerdown',e=>{eat=false;if(!e.isPrimary||e.button>0||talk||!curPg||e.target.closest('.cbanner,.cjump,.cnext'))return;g={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,pts:[[e.clientX,performance.now()]]}});
+  el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){g=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;
+      g.on=true;try{el.setPointerCapture(e.pointerId)}catch(_){}dragStart(g)}
+    g.pts.push([e.clientX,performance.now()]);if(g.pts.length>6)g.pts.shift();dragTo(g,dx)});
+  el.addEventListener('pointerup',e=>{if(g&&g.on&&e.pointerId===g.id){eat=true;dragEnd(g,e.clientX-g.x,false)}g=null});
+  el.addEventListener('pointercancel',()=>{if(g&&g.on)dragEnd(g,0,true);g=null})}
+function dragStart(g){
+  const nb=W.neighbours(chat.strip||tabStrip(),chat.view);g.w=pagerEl.clientWidth||1;g.from=curPg;
+  g.prev=nb.prev?pageFor(viewOf(nb.prev)):null;g.next=nb.next?pageFor(viewOf(nb.next)):null;
+  for(const p of [g.from,g.prev,g.next])if(p){p.classList.remove('go','tap');if(p.parentNode!==pagerEl)pagerEl.insertBefore(p,jumpEl)}
+  if(g.prev)g.prev.style.transform=`translateX(${-g.w}px)`;if(g.next)g.next.style.transform=`translateX(${g.w}px)`;
+  closeMenus();if(bannerEl)hideBanner(true)}
+function dragTo(g,dx){
+  let d=dx;if(d>0&&!g.prev||d<0&&!g.next)d=Math.sign(d)*(1-1/(Math.abs(d)*.55/g.w+1))*g.w*.5;   // rubber band at the ends
+  g.from.style.transform=`translateX(${d}px)`;if(g.prev)g.prev.style.transform=`translateX(${d-g.w}px)`;if(g.next)g.next.style.transform=`translateX(${d+g.w}px)`}
+function dragEnd(g,dx,cancel){
+  const [a,b]=[g.pts[0],g.pts[g.pts.length-1]],v=b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0,dir=dx<0?1:-1,to=dir>0?g.next:g.prev;
+  const commit=!cancel&&!!to&&(Math.abs(dx)>g.w/2||Math.abs(v)>.5&&Math.sign(v)===Math.sign(dx)&&Math.abs(dx)>20);
+  for(const p of [g.from,g.prev,g.next])if(p)p.classList.add('go');
+  const drop=p=>{if(p)setTimeout(()=>p.remove(),470)};
+  if(commit){g.from.style.transform=`translateX(${-dir*g.w}px)`;to.style.transform='translateX(0px)';drop(to===g.next?g.prev:g.next);knock();go(to._id,'swipe',to)}
+  else{g.from.style.transform='translateX(0px)';if(g.prev)g.prev.style.transform=`translateX(${-g.w}px)`;if(g.next)g.next.style.transform=`translateX(${g.w}px)`;drop(g.prev);drop(g.next);
+    setTimeout(()=>{if(g.from.isConnected)g.from.classList.remove('go')},470)}}
+// new lines: only new ones are added, so a tap never lands on a line that was just replaced
+function render(full){
+  const fresh=full?[]:chat.lines.filter(l=>l.seq>(chat.rendered||0));chat.rendered=lastSeq();
+  if(!chatWrap){updateBadges();return}
+  const pg=curPg,id=chat.view;
+  if(full&&pg&&id){const np=pageFor(id);pagerEl.insertBefore(np,pg);pg.remove();curPg=np;bindPage(np);if(np._feed)np._feed.scrollTop=np._feed.scrollHeight;markSeen()}
+  else if(pg&&pg._feed){
+    const f=pg._feed,stick=f.scrollHeight-f.scrollTop-f.clientHeight<40;let added=0;
+    for(const l of chat.lines)if(l.seq>pg._shown&&(W.inChan(l,id)||l.cmd===id)){
+      if(!added++){const q=f.querySelector('.none2');if(q)q.remove()}
+      const theirs=!mineL(l);
+      if(!stick&&theirs&&!pg._newEl){pg._newEl=$('div','newl','NEW');f.appendChild(pg._newEl);f._g=null}
+      addLine(f,l,id);if(!stick&&theirs)chat.below=(chat.below||0)+1}
+    pg._shown=lastSeq();
+    while(f.children.length>300&&f.firstChild!==pg._newEl)f.firstChild.remove();
+    if(stick)f.scrollTop=f.scrollHeight;
+    markSeen()}
+  else if(pg&&pg._list)drawPeople(pg);
+  // the banner: the newest line from a whisper, the guild or the party that isn't on screen
+  const ok=l=>l.who&&!mineL(l)&&['whisper','guild','officer','party','raid'].includes(l.kind)&&W.chanOf(l)!==id&&!(id==='list'&&l.kind==='whisper');
+  const b=[...fresh].reverse().find(ok);if(b)showBanner(b);
+  drawTabs();drawNext();drawJump();updateBadges()}
 // the keyboard: the home fits the part of the screen still showing (the reply box just above the keys); the log shrinks
 function fitPanel(){
   if(scrollY||scrollX)scrollTo(0,0);
@@ -1206,7 +1449,7 @@ function drawRoster(){
     r.addEventListener('click',()=>{r.classList.add('hl');guildMenu(m,r)});rosterEl.appendChild(r)}
 }
 // a whisper from a menu: that person's conversation, keyboard up
-function whisperTo(n){openConvo('w:'+n,'slide');if(box)box.focus()}
+function whisperTo(n){go('w:'+n,'tap');chat.typeMode=true;setTalkMode();if(box)box.focus()}
 function guildMenu(m,row){
   const n=m.name;const m2=menuShell(short(n),'Level '+m.level+' '+CLASS_NAME(m.cls)+(m.zone?' · '+m.zone:''));m2.classList.add('name');row.classList.add('hl');
   mi(m2,'Whisper','/w',()=>whisperTo(n));
@@ -1221,7 +1464,7 @@ function lineEl(l,id){
   if(l.em&&l.em>performance.now()){d.classList.add('new');setTimeout(()=>d.classList.remove('new'),l.em-performance.now())}
   if(l.t)d.appendChild($('span','t',l.t));
   if(id==='all'&&l.kind!=='whisper'&&l.kind!=='whisper-out'){const tag=W.tagOf(l);
-    if(tag){const ch=$('span','ch','['+tag+'] ');if(cid)ch.addEventListener('click',()=>openConvo(cid,'slide'));d.appendChild(ch)}}
+    if(tag){const ch=$('span','ch','['+tag+'] ');if(cid)ch.addEventListener('click',()=>go(cid,'tap'));d.appendChild(ch)}}
   // sheet 28: plain names (no brackets); inside a whisper, the first name
   const who=()=>{const w=$('span','who',wv?short(l.who).split(' ')[0]:short(l.who));if(l.cls&&NAME_COLOR[l.cls])w.style.color=NAME_COLOR[l.cls];w.addEventListener('click',()=>nameMenu(l,d));return w};   // class colour, as in WoW and the guild list
   if(l.kind==='whisper-out'){if(wv)d.append('You: ');else d.append('To ',who(),': ')}
@@ -1367,32 +1610,30 @@ function chipEl(s){
 const segs=l=>l.text.map(s=>'s' in s?document.createTextNode(s.s):chipEl(s));
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
 const mineL=l=>l.kind==='whisper-out'||W.isMe(l.who,myName());
-// one line into the log: whispers and Party as bubbles, other channels grouped by person; Everything, the game's own
-// lines, emotes and Defense stay single lines as before
-function addLine(l,id){addLine0(l,id);markEcho(l)}
-function addLine0(l,id){
-  if(id==='all'||l.em||l.kind==='system'||!l.who||W.chanOf(l)==='def'){logEl.appendChild(lineEl(l,id));logEl._at=toMin(l.t);return}
-  const me=mineL(l),mode=id.startsWith('w:')||id==='party'?'b':'l',key=(me?'me':short(l.who))+mode,at=toMin(l.t);
-  const gap=logEl._at==null||at==null?null:(at-logEl._at+1440)%1440;
-  if(l.t&&(gap===null||gap>=5)&&!(logEl.lastElementChild&&logEl.lastElementChild._key===key&&gap===null))logEl.appendChild($('div','when',l.t));
-  let g=logEl.lastElementChild;
-  if(!(g&&g._key===key&&(gap===null||gap<3))){g=mode==='b'?bubGroup(l,id,me):logGroup(l,id,me);g._key=key;logEl.appendChild(g)}
-  if(mode==='b')bubAdd(g,l);else{const ln=$('div','ln');ln.dataset.seq=l.seq;ln.append(...segs(l));g.querySelector('.bd').appendChild(ln)}
-  logEl._at=at}
-function bubGroup(l,id,me){
-  const g=$('div','grp'+(me?' me':''));
-  if(!me){const c=crestEl(l.cls||clsOf(l.who),l.who,1);c.addEventListener('click',()=>nameMenu(l,g));g.appendChild(c)}
-  const col=$('div','col');
-  if(!me&&!id.startsWith('w:')){const w=$('div','gw',short(l.who));w.style.color=NAME_COLOR[l.cls]||'#efe6d2';w.addEventListener('click',()=>nameMenu(l,g));col.appendChild(w)}
-  col.appendChild($('div','tm',l.t||''));g.appendChild(col);return g}
-function bubAdd(g,l){
-  const col=g.querySelector('.col'),tm=col.querySelector('.tm'),b=$('div','bub');b.dataset.seq=l.seq;b.append(...segs(l));col.insertBefore(b,tm);tm.textContent=l.t||'';
-  const bs=col.querySelectorAll('.bub');bs.forEach((x,i)=>{x.classList.remove('first','mid','last');if(i===0)x.classList.add('first');if(i===bs.length-1)x.classList.add('last');if(i>0&&i<bs.length-1)x.classList.add('mid')})}
-function logGroup(l,id,me){
-  const g=$('div','lg'+(me?' me':''));g.style.setProperty('--cc',me?'#ffd36b':W.info(id).col);
-  if(!me){const c=crestEl(l.cls||clsOf(l.who),l.who,1);c.addEventListener('click',()=>nameMenu(l,g));g.appendChild(c)}
-  const bd=$('div','bd'),w=$('div','gw'),nm=$('span',null,me?'You':short(l.who));nm.style.color=me?'#ffd36b':NAME_COLOR[l.cls]||'#efe6d2';
-  w.append(nm,$('small',null,l.t||''));if(!me)w.addEventListener('click',()=>nameMenu(l,g));bd.appendChild(w);g.appendChild(bd);return g}
+// one line into a feed (sheet 74): bubbles with tails, a face in a gold ring on the last of a run, the name and time over
+// the first in a channel (with its tag in All); a whisper thread puts the time in the bubble. Yours are gold, on the right,
+// with the time and the sent tick. The game's own lines, emotes and Defense stay small centred lines.
+function addLine(feed,l,id){const r=addLine0(feed,l,id);if(feed===logEl)markEcho(l,r)}   // never from a page only built for a swipe
+function addLine0(feed,l,id){
+  if(l.em||l.kind==='system'||!l.who||W.chanOf(l)==='def'){const d=lineEl(l,id);d.classList.add('sysl');feed.appendChild(d);feed._g=null;return null}
+  const me=mineL(l),wv=id.startsWith('w:'),key=me?'me':short(l.who),at=toMin(l.t);
+  const gap=feed._at==null||at==null?null:(at-feed._at+1440)%1440;feed._at=at;
+  let g=feed._g;
+  if(!(g&&g._key===key&&g===feed.lastElementChild&&(gap===null||gap<3))){
+    g=$('div','cg'+(me?' me':''));g._key=key;
+    if(!me&&!wv){const w=$('div','cwho'),nm=$('span',null,short(l.who));nm.style.color=NAME_COLOR[l.cls||clsOf(l.who)]||'#efe6d2';nm.addEventListener('click',()=>nameMenu(l,g));w.appendChild(nm);
+      if(id==='all'){const tag=W.tagOf(l)||(l.kind==='say'?'Say':l.kind==='yell'?'Yell':l.kind==='whisper'?'Whisper':'');
+        if(tag){const t=$('span','tag',tag);t.style.color=CHAN_COL[l.kind]||(W.CHANS.find(c=>c.id===W.chanOf(l))||{}).col||'#efe6d2';const cid=W.chanOf(l);if(cid)t.addEventListener('click',()=>go(cid,'tap'));w.appendChild(t)}}
+      if(l.t)w.appendChild($('time',null,l.t));g.appendChild(w)}
+    feed.appendChild(g);feed._g=g}
+  // the run's last bubble carries the tail (and, for others, the face)
+  const prev=g._last;if(prev){const pb=prev.querySelector('.bb');pb.classList.remove('tail-l','tail-r');const a=prev.querySelector('.cav');if(a)a.replaceWith($('div','cav none'))}
+  const r=$('div','br'+(me?' me':'')+(me&&!prev?' gap':''));r.dataset.seq=l.seq;
+  if(!me)r.appendChild(avatarEl(l.cls||clsOf(l.who),l.who,()=>nameMenu(l,r)));
+  const b=$('div','bb '+(me?'tail-r':'tail-l')),d=$('div');d.append(...segs(l));
+  if(me||wv)d.appendChild($('span','stt',l.t||''));
+  b.appendChild(d);r.appendChild(b);g.appendChild(r);g._last=r;
+  return r}
 const VOICE='<svg class="v" viewBox="0 0 6 6" shape-rendering="crispEdges"><path fill="#ffd36b" d="M2 0h1v6h-1v-1h-1v-1h-1v-2h1v-1h1zM4 1h1v1h-1zM5 2h1v2h-1zM4 4h1v1h-1z"/></svg>';
 const MOVE='<svg class="m" viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="#a8e08a" d="M4 0h2v1h-2zM3 1h2v1h-2zM1 2h4v1h-4zM0 3h1v1h-1zM2 3h2v1h-2zM5 3h1v1h-1zM2 4h3v1h-3zM1 5h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM5 6h1v1h-1z"/></svg>';
 // The one emote list (emotes.json, sheet 31) and this phone's favourites, both from Aang.
@@ -1497,7 +1738,7 @@ function layoutEmo(){
   if(!sendEl||!chatWrap)return;
   emoEl.classList.toggle('on',!!chat.emo);emoEl.innerHTML=chat.emo?SMILE_ON:SMILE;
   trayEl.hidden=chat.emo!=='tray';moreEl.hidden=chat.emo!=='more';
-  const stick=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;
+  const stick=!!logEl&&logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;
   // move the tray and More sheet only when they're not already in place: moving a node takes the cursor out of the
   // emote search box, so the keyboard opened and at once closed again (Joshua 2026-11-11: "cant click into the search bar")
   if(moreEl.parentNode!==chatWrap||moreEl.nextSibling!==trayEl||trayEl.nextSibling!==sendEl){chatWrap.insertBefore(moreEl,sendEl);chatWrap.insertBefore(trayEl,sendEl)}
@@ -1552,9 +1793,9 @@ function wordAtPoint(el,x,y){const r=document.createRange(),tw=document.createTr
   while((n=tw.nextNode()))for(const m of OmaSay.words(n.data)){r.setStart(n,m.i);r.setEnd(n,m.i+m.w.length);
     for(const b of r.getClientRects())if(x>=b.left-3&&x<=b.right+3&&y>=b.top-3&&y<=b.bottom+3)return m.w}
   return null}
-function logWord(x,y){const t=document.elementFromPoint(x,y);if(!t||!logEl||!logEl.contains(t)||t.closest('.tm,.when'))return null;
+function logWord(x,y){const t=document.elementFromPoint(x,y);if(!t||!logEl||!logEl.contains(t)||t.closest('.tm,.when,.stt,.cwho time,.newl'))return null;
   const lk=t.closest('.lk');if(lk)return lk.dataset.name||lk.textContent.trim()||null;   // an item or quest link: its whole name
-  return wordAtPoint(t.closest('.bub,.ln,.gw,.l')||t,x,y)}
+  return wordAtPoint(t.closest('.bb,.cwho,.bub,.ln,.gw,.l')||t,x,y)}
 
 // ---------- say it, send it (Joshua 2026-11-09: no confirm card for typed lines) ----------
 // Enter or the Send button sends straight away and the keyboard stays up. The line shows in the log at once, faded,
@@ -2396,81 +2637,113 @@ const plainOf=l=>W.plain(l).trim();
 
 // ---------- every line you send shows its state by its time (sheet 70-bumi/sent-tick.html) ----------
 const SENT=[];
-function pendBubble(text,cls){const g=$('div','grp me '+(cls||'pend')),col=$('div','col'),b=$('div','bub'),tm=$('div','tm');b.textContent=text;tm.textContent=hhmm();col.append(b,tm);g.appendChild(col);
-  if(logEl){logEl.appendChild(g);logEl.scrollTop=logEl.scrollHeight;logStuck=true}return g}
-function setSent(s,st){s.state=st;const g=s.g;if(!g||!g.isConnected)return;const tm=g.querySelector('.tm');tm.querySelectorAll('.st').forEach(n=>n.remove());g.classList.toggle('failed',st==='failed');
+// your line at once, gold on the right, its state by the time; cls 'liveb' = the dashed slip while you talk
+function pendBubble(text,cls){
+  const r=$('div','br me gap '+(cls||'pend')),b=$('div','bb tail-r'),d=$('div'),tx=$('span','tx',text);d.appendChild(tx);
+  if(cls==='liveb')d.appendChild($('span','caret'));else d.appendChild($('span','stt',hhmm()));
+  b.appendChild(d);r.appendChild(b);
+  if(logEl){const q=logEl.querySelector('.none2');if(q)q.remove();logEl.appendChild(r);logEl._g=null;logEl.scrollTop=logEl.scrollHeight;logStuck=true;chat.below=0;drawJump()}
+  return r}
+function setSent(s,st){
+  const was=s.state;s.state=st;if(st==='failed'&&was==='sending')NB.buzz('error');
+  const g=s.g;if(!g||!g.isConnected)return;const d=g.querySelector('.bb>div');let tm=g.querySelector('.stt');if(!tm){tm=$('span','stt',hhmm());d.appendChild(tm)}
+  tm.querySelectorAll('.st').forEach(n=>n.remove());g.classList.toggle('failed',st==='failed');
   if(st==='sending')tm.appendChild(FlameRing.icons.sending(document));
-  else if(st==='sent')tm.appendChild(FlameRing.icons.sent(document,!reduced()));
+  else if(st==='sent')tm.insertAdjacentHTML('beforeend',CSV.tick(!reduced()));
   else{const r=FlameRing.icons.retry(document);r.addEventListener('click',e=>{e.stopPropagation();retrySent(s)});tm.prepend(r);tm.appendChild(FlameRing.icons.out(document))}}
 function retrySent(s){if(s.state!=='failed')return;knock();s.at=Date.now();setSent(s,'sending');api('/api/send',s.ask).then(a=>setSent(s,OmaTalk.sentState(a)))}
 function sendLine(text,ask,g){
   const s={text,ask,at:Date.now(),g:g||pendBubble(text),state:'sending',echo:false};SENT.push(s);if(SENT.length>40)SENT.shift();
-  s.g.classList.add('pend');s.g.querySelector('.bub').addEventListener('click',()=>retrySent(s));
-  setSent(s,'sending');
+  s.g.classList.add('pend');s.g.querySelector('.bb').addEventListener('click',()=>retrySent(s));
+  NB.buzz('tap');setSent(s,'sending');
   api('/api/send',ask).then(a=>{const st=OmaTalk.sentState(a);if(st==='sent'){s.at=Date.now();setTimeout(poll,300)}setSent(s,st)});
   return s}
 const askWith=(to,text)=>to.to==='whisper'?{to:'whisper',name:to.name,text}:to.to==='channel'?{to:'channel',num:to.num,text}:{to:to.to,text};
-// WoW's own copy of a line sent from here: it takes the pending bubble's place and keeps the gold tick (no second pop)
+// WoW's own copy of a line sent from here: it takes the pending bubble's place and keeps the tick (no second pop)
 function echoOf(l){if(!mineL(l))return null;const t=plainOf(l);for(let i=SENT.length-1;i>=0;i--){const s=SENT[i];if(!s.echo&&s.state!=='failed'&&s.text===t&&Date.now()-s.at<90000)return s}return null}
-function markEcho(l){const s=echoOf(l);if(!s||!logEl)return;s.echo=true;if(s.g&&s.g.isConnected)s.g.remove();
-  const last=logEl.lastElementChild,tm=last&&(last.querySelector('.col>.tm')||last.querySelector('.gw small'));
-  if(tm&&s.state==='sent')tm.appendChild(FlameRing.icons.sent(document,false))}
+function markEcho(l,row){const s=echoOf(l);if(!s||!row)return;s.echo=true;if(s.g&&s.g.isConnected)s.g.remove();
+  const tm=row.querySelector('.stt');if(tm&&s.state==='sent')tm.insertAdjacentHTML('beforeend',CSV.tick(false))}
 
-// ---------- mic-first chat (70-bumi c-chat-mic-first, f-talk-quiet/loud/cancel; c-chat-listening from the lock screen) ----------
-let talkEl=null,talk=null,ring=null,liveG=null,liveT0=0,liveTimer=0;
-const KBD='<svg viewBox="0 0 14 8" shape-rendering="crispEdges"><path fill="#f0e2bf" d="M0 0h14v8h-14zM1 1v6h12v-6z"/><path fill="#f0e2bf" d="M2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h2v1h-2zM2 4h2v1h-2zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h2v1h-2zM4 6h6v1h-6z"/></svg>';
-const XPX='<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h2v1h1v1h2v-1h1v-1h2v2h-1v1h-1v2h1v1h1v2h-2v-1h-1v-1h-2v1h-1v1h-2v-2h1v-1h1v-2h-1v-1h-1z"/></svg>';
+// ---------- talk (sheet 76, calm talk): one flat mic key; tap = the listening panel with ✕ and ✓ ----------
+// Tap the mic: the bottom becomes the listening panel, the words write live in a dashed slip, ✓ (or a tap where the mic
+// was) sends, ✕ throws it away. Hold the mic and let go: sent; slide off it first: nothing is sent. The waveform follows
+// the real mic level (still with reduced motion). Haptics: a light tap on send, an error buzz if it fails, none while listening.
+let talk=null,liveG=null,talkPress=null,wave={raf:0,lvl:0,hist:[],env:null,t:0};
 const micReady=()=>!!NB.speech&&chat.on;
-function talkTo(){const id=chat.view;if(!id||id==='list')return '';if(id.startsWith('w:'))return short(id.slice(2)).split(' ')[0];return id==='all'?'Say':W.info(id).name}
-function setTalkLbl(){if(!talkEl)return;const c=talkEl.classList,l=talkEl.querySelector('.tk-lbl');
-  l.textContent=c.contains('tapmode')?'Listening… tap to send':c.contains('arm')?'Let go to cancel · nothing is sent':c.contains('hold')?'Let go to send · slide left to cancel':`Hold to talk to ${talkTo()}`}
-function setTalkMode(){if(!talkEl||!sendEl)return;const mic=micReady()&&!chat.typeMode;talkEl.hidden=!mic;sendEl.hidden=mic;setTalkLbl()}
 function talkUI(){
-  const t=$('div','talk');
-  t.innerHTML=`<div class="tk-cancel"><i>${XPX}</i>cancel</div><div class="tk-chev">‹‹‹</div><div class="tk-stage"><canvas class="tk-ring" width="80" height="80"></canvas><div class="tk-btn" role="button" aria-label="Hold to talk">${FlameRing.micSvg(3)}</div></div><div class="tk-lbl"></div><div class="tk-type">${KBD}Type instead</div><div class="tk-stop">${XPX}Cancel</div>`;
-  ring=FlameRing.ring(t.querySelector('.tk-ring'));
-  const btn=t.querySelector('.tk-btn'),tap=()=>t.classList.contains('tapmode');
-  btn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(tap()){if(talk)talk.up();return}try{btn.setPointerCapture(e.pointerId)}catch(_){}startTalk(e.clientX,false)});
-  btn.addEventListener('pointermove',e=>{if(talk&&!tap())talk.move(e.clientX)});
-  btn.addEventListener('pointerup',()=>{if(talk&&!tap())talk.up()});
-  btn.addEventListener('pointercancel',()=>{if(talk&&!tap()){talk.move(-1e6);talk.up()}});   // iPhone took the touch: nothing is sent
-  btn.addEventListener('contextmenu',e=>e.preventDefault());
-  t.querySelector('.tk-type').addEventListener('click',()=>{knock();chat.typeMode=true;setTalkMode();if(box)box.focus()});
-  t.querySelector('.tk-stop').addEventListener('click',()=>{knock();if(talk){talk.move(-1e6);talk.up()}});
+  const t=$('div','talk2');
+  t.innerHTML=`<div class="tidle"><div class="plainkb" role="button" aria-label="Type">${CSV.kb}</div><div class="plainmic" role="button" aria-label="Talk">${CSV.mic}</div></div>`+
+    `<div class="listen"><div class="x" role="button" aria-label="Throw it away">${CSV.x}</div><div class="lbl">Listening</div><div class="ok" role="button" aria-label="Send">${CSV.ok}</div><canvas class="wave"></canvas><div class="who2"></div></div>`;
+  const mic=t.querySelector('.plainmic');
+  mic.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(talk||!chat.view||chat.view==='list')return;try{mic.setPointerCapture(e.pointerId)}catch(_){}
+    const r=mic.getBoundingClientRect();talkPress={t:performance.now(),cx:r.left+r.width/2,cy:r.top+r.height/2,off:false};startTalk()});
+  mic.addEventListener('pointermove',e=>{const p=talkPress;if(!p||!talk)return;const off=Math.hypot(e.clientX-p.cx,e.clientY-p.cy)>80;if(off!==p.off){p.off=off;talk.move(off?-1e6:0)}});
+  mic.addEventListener('pointerup',()=>{const p=talkPress;talkPress=null;if(!p||!talk)return;if(performance.now()-p.t<350&&!p.off)return;talk.up()});   // a tap keeps listening
+  mic.addEventListener('pointercancel',()=>{if(talkPress&&talk){talk.move(-1e6);talk.up()}talkPress=null});   // iPhone took the touch: nothing is sent
+  mic.addEventListener('contextmenu',e=>e.preventDefault());
+  t.querySelector('.plainkb').addEventListener('click',()=>{knock();chat.typeMode=true;setTalkMode();if(box)box.focus()});
+  t.querySelector('.x').addEventListener('click',()=>{if(talk){talk.move(-1e6);talk.up()}});
+  const sendNow=()=>{if(talk&&!talkPress)talk.up()};
+  t.querySelector('.listen').addEventListener('click',e=>{if(!e.target.closest('.x'))sendNow()});   // ✓, or a tap where the mic was
   return t}
+function setTalkMode(){
+  if(!talk2||!sendEl)return;const list=!chat.view||chat.view==='list',mic=micReady()&&!chat.typeMode;
+  talk2.hidden=list||!mic;sendEl.hidden=list||mic;
+  if(list&&chat.emo){chat.emo=null;layoutEmo()}
+  if(box&&!list)box.placeholder=W.hint(chat.view);
+  talk2.querySelector('.who2').textContent=list?'':'to '+W.toName(chat.view)}
 function showLive(text){
   if(!logEl)return;
-  if(!liveG||!liveG.isConnected){liveG=pendBubble('','live');liveT0=performance.now();clearInterval(liveTimer);
-    const tick=()=>{if(!liveG)return;const s=Math.floor((performance.now()-liveT0)/1000);liveG.querySelector('.tm').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tick();liveTimer=setInterval(tick,500)}
-  liveG.querySelector('.bub').textContent=text;if(logStuck)logEl.scrollTop=logEl.scrollHeight}
-function startTalk(x,tapmode){
-  if(talk||!micReady()||!chat.view||chat.view==='list')return;
-  const to=JSON.parse(JSON.stringify(chat.to));       // the channel open at touch-down is where it goes
-  talkEl.classList.add('hold');talkEl.classList.toggle('tapmode',!!tapmode);talkEl.classList.remove('arm');ring.start();setTalkLbl();NB.buzz('tap');
+  if(!liveG||!liveG.isConnected)liveG=pendBubble('','liveb');
+  liveG.querySelector('.tx').textContent=text;if(logStuck)logEl.scrollTop=logEl.scrollHeight}
+// the end of a talk, said or not: the panel folds back to the mic key
+function endTalk(){if(!talk)return;const t=talk;talk=null;t.cancel();talkDone();if(liveG){liveG.remove();liveG=null}}
+function talkDone(){stopWave();talkPress=null;if(!talk2)return;nextSig='';drawJump();drawNext();talk2.classList.remove('on');const L=talk2.querySelector('.listen');L.classList.remove('arm');L.querySelector('.lbl').textContent='Listening'}
+function startTalk(){
+  if(talk||!micReady()||!chat.view||chat.view==='list'||!talk2)return false;
+  const to=JSON.parse(JSON.stringify(chat.to));       // the chat open at the start is where it goes
+  const L=talk2.querySelector('.listen');talk2.classList.add('on');setTalkMode();startWave(L.querySelector('canvas.wave'));
   liveG=null;
-  talk=OmaTalk.hold({speech:NB.speech,correct:fixWords,
-    onPartial:t=>showLive(t),onLevel:v=>ring.level(v),
-    onArm:a=>{talkEl.classList.toggle('arm',a);if(liveG)liveG.classList.toggle('struck',a);setTalkLbl();NB.buzz('tap')},
-    onEnd:e=>{ring.stop();talkEl.classList.remove('hold','arm','tapmode');setTalkLbl();clearInterval(liveTimer);const g=liveG;liveG=null;talk=null;
-      if(e.state==='said'&&e.text){let gg=g&&g.isConnected?g:null;if(gg){gg.classList.remove('live','struck');gg.querySelector('.bub').textContent=e.text;gg.querySelector('.tm').textContent=hhmm()}
+  const h=talk=OmaTalk.hold({speech:NB.speech,correct:fixWords,
+    onPartial:t=>showLive(t),onLevel:v=>{wave.lvl=v},
+    onArm:a=>{L.classList.toggle('arm',a);L.querySelector('.lbl').textContent=a?'Let go to throw it away':'Listening';if(liveG)liveG.classList.toggle('struck',a)},
+    onEnd:e=>{if(talk!==h)return;talk=null;talkDone();const g=liveG;liveG=null;
+      if(e.state==='said'&&e.text){const gg=g&&g.isConnected?g:null;
+        if(gg){gg.classList.remove('liveb','struck');const c=gg.querySelector('.caret');if(c)c.remove();gg.querySelector('.tx').textContent=e.text}
         sendLine(e.text,askWith(to,e.text),gg||undefined)}
       else if(e.state==='cancelled'&&g){g.classList.add('struck');setTimeout(()=>g.classList.add('gone'),500);setTimeout(()=>g.remove(),950)}
-      else if(g)g.remove()}});
-  talk.down(x)}
+      else if(g)g.remove();
+      if(e.state==='failed')NB.buzz('error')}});
+  drawJump();drawNext();h.down(0);return true}
+// the waveform: ember bars, tallest in the middle; the newest level in the centre, older ones moving out to the edges
+const WC=['#7a2410','#c8401c','#f07a2c','#ffb84a','#ffe9a0'];
+function startWave(c){
+  stopWave();if(!c)return;const k=Math.min(3,window.devicePixelRatio||1),w=Math.round((c.clientWidth||270)*k),h=Math.round((c.clientHeight||96)*k);c.width=w;c.height=h;
+  const g=c.getContext('2d'),n=27,bw=w/n;wave={raf:0,lvl:0,hist:new Array(14).fill(0),env:OmaTalk.envelope(),t:performance.now(),acc:0};
+  const bars=vs=>{g.clearRect(0,0,w,h);for(let i=0;i<n;i++){const v=vs(i),hh=Math.round(v*h*.9/2)*2;g.fillStyle=WC[Math.min(4,Math.floor(v*5))];
+    g.fillRect(Math.round(i*bw+bw*.25),Math.round((h-hh)/2),Math.max(3,Math.round(bw*.5)),hh)}};
+  const gauss=i=>Math.exp(-Math.pow((i-n/2)/(n/3.2),2));
+  if(reduced()){bars(i=>Math.max(.08,gauss(i)*(.55+.45*Math.sin(1.05+i*.9)*Math.cos(.63+i*.37))));return}   // still: sheet 76's resting shape
+  const step=now=>{const dt=Math.min(.1,(now-wave.t)/1000);wave.t=now;const v=wave.env.step(wave.lvl,dt);wave.acc+=dt;
+    if(wave.acc>=.06){wave.acc=0;wave.hist.unshift(v);wave.hist.length=14}
+    bars(i=>{const d=Math.min(13,Math.abs(Math.round(i-(n-1)/2)));return Math.max(.08,Math.min(1,(wave.hist[d]||0)*(.35+.65*gauss(i))*(.85+.15*Math.sin(now/90+i*1.7))))});
+    wave.raf=requestAnimationFrame(step)};
+  wave.raf=requestAnimationFrame(step)}
+function stopWave(){cancelAnimationFrame(wave.raf);wave.raf=0}
 // the lock card's Talk and Control Center: straight into listening, to the last person who whispered (else the open chat)
 function talkNow(){
   if(!chat.on){OH.pending={talk:true};return}
   openHome();if(home.page!=='chat')showPage('chat');
   let id=chat.view&&chat.view!=='list'?chat.view:null;
   for(let i=chat.lines.length-1;i>=0;i--){const l=chat.lines[i];if(l.kind==='whisper'&&l.who){id='w:'+l.who;break}}
-  openConvo(id||'all','');chat.typeMode=false;setTalkMode();
-  if(micReady())startTalk(0,true)}
+  go(id||'all','none');chat.typeMode=false;setTalkMode();startTalk()}
+// an alert's tap (omahome://chat/<kind>/<name>): that chat, already listening
 function openChatPath(c){
   if(!chat.on){OH.pending={chat:c};return}
   openHome();if(home.page!=='chat')showPage('chat');
   let id=OmaNative.convoOf(c);
-  if(c.kind==='whisper'){const R=chatRows(),hit=[...R.fresh,...R.quiet].find(r=>r.id.startsWith('w:')&&short(r.id.slice(2)).toLowerCase()===c.name.toLowerCase());if(hit)id=hit.id}
-  openConvo(id,'');chat.typeMode=false;setTalkMode()}
+  if(c.kind==='whisper'){const hit=peopleNow().find(p=>p.name.toLowerCase()===short(c.name).toLowerCase());if(hit)id=hit.id}
+  go(id,'none');chat.typeMode=false;setTalkMode();startTalk()}
 function runOpen(p){if(!p)return;if(p.talk)talkNow();else if(p.chat)openChatPath(p.chat);else if(p.updates){if(!chat.on){OH.pending=p;return}openHome();showPage('now');openUpdates()}}
 NB.onApp(runOpen,()=>{poll();if(book.on)loadBook()});
 
@@ -2592,7 +2865,7 @@ if(chat.lines.length>2000)chat.lines.splice(0,chat.lines.length-2000);
       if(NATIVE&&j.lines&&j.lines.length&&!newSession&&was){if(j.lines.some(l=>l.kind==='whisper'))NB.buzz('whisper');else if(j.lines.some(l=>l.kind==='system'&&/^A buyer has been found for your auction/.test(W.plain(l))))NB.buzz('sale')}
       // the auction house and which window is up: the mouse pad's search slot and lever (sheet 21)
       const ah=!!j.ah;chat.ahWin=ah&&(j.ahWin==='improved'||j.ahWin==='game')?j.ahWin:null;if(ah!==chat.ah){chat.ah=ah;if(ah)loadItems()}chat.typing=j.typing===true;if(tp.el)drawRail();
-      const gChanged=JSON.stringify(j.guild??null)!==JSON.stringify(chat.guild);chat.guild=j.guild??null;if(gChanged&&rosterEl)drawRoster();
+      const gChanged=JSON.stringify(j.guild??null)!==JSON.stringify(chat.guild);chat.guild=j.guild??null;if(gChanged&&rosterEl)drawRoster();if(gChanged&&curPg&&curPg._list)drawPeople(curPg);
       // danger in his zone (sheet 27): Aang keeps the last 15 minutes of LocalDefense trouble for the zone he is in
       const dMax=Math.max(0,...(Array.isArray(j.danger)?j.danger:[]).map(d=>d.seq||0));if(NATIVE&&chat.dMax!=null&&dMax>chat.dMax)NB.buzz('danger');chat.dMax=dMax;
       chat.danger=Array.isArray(j.danger)?j.danger:[];chat.zone=j.zone||null;
