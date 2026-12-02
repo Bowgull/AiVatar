@@ -10,7 +10,9 @@ test('Now opens', async ({ page, shot }) => {
 
 test('Book opens', async ({ page, shot }) => {
   await openHome(page, 'book')
-  await expect(page.locator('.wh .well')).not.toBeEmpty()
+  // the book draws in its own shadow root (Playwright's locators look inside it)
+  await expect(page.locator('.wh .well .bhost .btabs span')).toHaveText(['Fight', 'Talents'])
+  await expect(page.locator('.wh .well .bhost .bw')).not.toBeEmpty()
   await page.waitForTimeout(1500)
   await shot('book')
 })

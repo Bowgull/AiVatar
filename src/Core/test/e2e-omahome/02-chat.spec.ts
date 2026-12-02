@@ -60,6 +60,7 @@ test.describe('chat', () => {
     const box = page.locator('.cwrap .send .box')
     await expect(box).toBeVisible()   // no speech in Safari: the typing bar, not the mic
     await box.fill('half a thought for the guild')
+    await box.blur()                  // the keyboard away first: while typing, the tabs make room for it
     await tab(page, 'party')
     await expect(box).toHaveValue('')
     await tab(page, 'guild')
