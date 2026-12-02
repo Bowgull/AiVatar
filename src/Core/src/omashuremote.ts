@@ -788,7 +788,7 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/emotes.json') { send(res, 200, readFileSync(CATALOG_FILE), 'application/json'); return; }
     if (req.method === 'GET' && p === '/api/favourites') { json(res, 200, { favourites: phone.favourites ?? CATALOG.favourites }); return; }
-    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
+    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js', '/gameicons.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
 
     if (req.method === 'GET' && p === '/api/poll') {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book

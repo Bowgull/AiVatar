@@ -150,3 +150,14 @@ test('NEW line: the first unread line of a chat, never your own; swipe neighbour
   assert.deepEqual(C.neighbours(strip, 'lfg'), { prev: 'def', next: null });
   assert.deepEqual([C.toName('all'), C.toName('w:Fox Glox'), C.toName('gen')], ['Say', 'Fox Glox', 'General']);
 });
+
+test('tab icons (sheet 74): every tab icon is in gameicons.js, which the page loads and the remote serves', () => {
+  const dir = path.join(import.meta.dirname, '..', 'assets', 'omashu');
+  const box: { window: { GI?: Record<string, string> } } = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(dir, 'gameicons.js'), 'utf8'), box);
+  const GI = box.window.GI!;
+  for (const t of C.TABS) assert.match(GI[t.icon] ?? '', /^M/, t.icon);
+  for (const n of ['microphone', 'paper-plane']) assert.ok(GI[n], n);
+  assert.match(readFileSync(path.join(dir, 'remote.html'), 'utf8'), /<script src="\/gameicons\.js"><\/script>/);
+  assert.match(readFileSync(path.join(import.meta.dirname, '..', 'src', 'omashuremote.ts'), 'utf8'), /'\/gameicons\.js'\]/);
+});
