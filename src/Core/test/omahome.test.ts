@@ -308,7 +308,7 @@ test('errands live on Aang: save, migrate the old phone list once, tick automati
   const r = await rig();
   try {
     let j = await (await r.as(JOSH).get('/api/errands')).json();
-    assert.deepEqual(j, { list: [], autoDone: [], migrated: false });
+    assert.deepEqual(j, { list: [], autoDone: [], migrated: false, rev: 1 });
     j = await (await r.as(JOSH).post('/api/errands', { migrate: [{ n: 'Linen Cloth', id: 2589, q: 1, c: 3 }] })).json();
     assert.equal(j.list.length, 1); assert.equal(j.migrated, true);
     j = await (await r.as(JOSH).post('/api/errands', { migrate: [{ n: 'Again', id: 0, q: 1, c: 1 }] })).json();

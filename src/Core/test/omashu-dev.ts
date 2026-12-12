@@ -35,7 +35,7 @@ if (process.argv.includes('--ah') || process.argv.includes('--ah-game')) {
 }   // e.g. CLOSE_MS=6000: a slow close like the real WoW's
 const remote = new OmashuRemote({
   cfg: { port: Number(process.env.PORT ?? 47880), laptop: { url: lap.url, key: KEY, mac: MAC, broadcast: ['127.0.0.1'], wakePort: lap.udpPort }, phones: [{ name: 'Josh', key: PHONE, chat: true }] },
-  host: '127.0.0.1', notify: t => console.log(`[buzz] ${t}`),
+  host: '127.0.0.1',
   // OmaHome: pushes are only printed, the internet for changelogs is a fake, and Aang's state lives in a throwaway file
   // OmaGuide's release notes come from this fake GitHub, so its card has notes and an Explain key
   push: p => { console.log(`[push] ${p.title}: ${p.body}`); },

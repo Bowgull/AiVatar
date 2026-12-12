@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { writeFileAtomic } from './atomic.ts';
 import type { BagSlot, ChatLine } from './omashu.ts';
-import { DETOURS, PROF_ICON, PROF_TRAINERS, WEAPON_MASTERS, nearest } from './omashubook.ts';
+import { DETOURS, PROF_ICON, PROF_TRAINERS, WEAPON_MASTERS, nearest, type BookView } from './omashubook.ts';
 
 type Fetch = typeof fetch;
 
@@ -250,7 +250,11 @@ export function readVoice(file: string = VOICE_FILE): string | null {
 // ------------------------------------------------------------------ errands
 
 export type ErrandKind = 'item' | 'note' | 'train' | 'quest';
-export interface Errand { n: string; kind: ErrandKind; id?: number; q?: number; c?: number; where?: string; quest?: number; done: boolean }
+export interface Errand { n: string; kind: ErrandKind; id?: number; q?: number; c?: number; where?: string; quest?: number; done: boolean;
+  /** From Gold (2026-12-12): something to gather or to flip. Without it an item is simply to be bought. */
+  act?: 'gather' | 'flip'; /** gather: what the line says */ verb?: 'Pick' | 'Skin'; /** flip: buy at or under, sell at (copper) */ buy?: number; sell?: number;
+  /** the list ticking itself (omagold.ts tickList): carried when added, carried at the last look once he had them all, left his bags at the auction house */
+  base?: number; got?: number; sold?: number; /** he ticked or unticked it himself */ held?: boolean }
 const ERR_MAX = 40;
 /** One errand from the phone, cleaned; quantity only on things you buy (items). */
 export function cleanErrand(v: unknown): Errand | null {
@@ -264,7 +268,13 @@ export function cleanErrand(v: unknown): Errand | null {
     if (Number.isInteger(o.id) && (o.id as number) > 0 && (o.id as number) < 1e7) e.id = o.id as number;
     e.q = Number.isInteger(o.q) ? Math.max(0, Math.min(7, o.q as number)) : 1;
     e.c = Number.isInteger(o.c) ? Math.max(1, Math.min(999, o.c as number)) : 1;
+    if (e.id && (o.act === 'gather' || o.act === 'flip')) {
+      e.act = o.act;
+      if (o.act === 'gather') e.verb = o.verb === 'Skin' ? 'Skin' : 'Pick';
+      for (const k of ['buy', 'sell', 'base', 'got', 'sold'] as const) if (Number.isInteger(o[k]) && (o[k] as number) >= 0 && (o[k] as number) < 1e10) e[k] = o[k] as number;
+    }
   }
+  if (o.held === true) e.held = true;
   if (typeof o.where === 'string' && o.where.trim()) e.where = o.where.replace(/[\x00-\x1f<>]/g, '').slice(0, 120);
   if (kind === 'quest' && Number.isInteger(o.quest) && (o.quest as number) > 0 && (o.quest as number) < 1e6) e.quest = o.quest as number;
   return e;
@@ -451,8 +461,17 @@ export interface HomeState {
   /** Automatic rows (train, learn) ticked off, by key. */ autoDone: string[];
   updates: UpdateEntry[]; wow: WowState | null; addonSeen: string[];
   info: AppInfo | null; warnedFor: string | null;
+  /** The last thing seen of the game, for Now and Gold while WoW is closed (2026-12-12). */ last: LastSeen;
 }
+export interface LastSeen { book: BookView | null; money: number | null; skills: Record<string, number>; bags: BagSlot[] | null; bagsAt: number }
 const KEEP_DAYS = 30;
+function cleanLast(v: unknown): LastSeen {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<LastSeen>;
+  const skills: Record<string, number> = {};
+  for (const [k, n] of Object.entries(o.skills && typeof o.skills === 'object' ? o.skills : {})) if (typeof n === 'number') skills[k] = n;
+  return { book: o.book && typeof o.book === 'object' && typeof o.book.level === 'number' ? o.book : null, money: typeof o.money === 'number' ? o.money : null, skills,
+    bags: Array.isArray(o.bags) ? o.bags.filter(b => b && Number.isInteger(b.id) && Number.isInteger(b.count)) : null, bagsAt: typeof o.bagsAt === 'number' ? o.bagsAt : 0 };
+}
 export class HomeStore {
   s: HomeState;
   private file: string | null;
@@ -467,6 +486,7 @@ export class HomeStore {
       updates: Array.isArray(j.updates) ? j.updates.filter(e => e && typeof e.at === 'number' && okStr(e.name, 200)).slice(-300) : [],
       wow: cleanWowState(j.wow), addonSeen: Array.isArray(j.addonSeen) ? j.addonSeen.filter(k => okStr(k, 200)).slice(-500) : [],
       info: cleanInfo(j.info), warnedFor: typeof j.warnedFor === 'string' ? j.warnedFor : null,
+      last: cleanLast(j.last),
     };
   }
   prune(now: number) { this.s.updates = this.s.updates.filter(e => now - e.at < KEEP_DAYS * 86400_000); }

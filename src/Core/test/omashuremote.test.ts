@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FakeLaptop } from './fakes/omashulaptop.ts';
-import { Laptop, OmashuRemote, Wowhead, loadRemoteConfig, sendWake, zoneFromRaw, dangerOf, lineAt, omqLine, type RemoteConfig } from '../src/omashuremote.ts';
+import { Laptop, OmashuRemote, Wowhead, loadRemoteConfig, sendWake, zoneFromRaw, omqLine, type RemoteConfig } from '../src/omashuremote.ts';
 import { parseChatLine } from '../src/omashu.ts';
 import dgram from 'node:dgram';
 import { createHmac } from 'node:crypto';
@@ -22,7 +22,7 @@ const until = async (f: () => boolean | Promise<boolean>, ms = 3000) => {
   throw new Error('timed out waiting');
 };
 
-async function rig(o: { wowhead?: Wowhead; now?: () => number; missGraceMs?: number; setup?: (lap: FakeLaptop) => void } = {}) {
+async function rig(o: { external?: typeof fetch; wowhead?: Wowhead; now?: () => number; missGraceMs?: number; setup?: (lap: FakeLaptop) => void } = {}) {
   const lap = new FakeLaptop({ key: KEY, mac: MAC });
   await lap.start();
   o.setup?.(lap);
@@ -30,9 +30,8 @@ async function rig(o: { wowhead?: Wowhead; now?: () => number; missGraceMs?: num
     port: 0, laptop: { url: lap.url, key: KEY, mac: MAC, broadcast: ['127.0.0.1'], wakePort: lap.udpPort },
     phones: [{ name: 'Josh', key: JOSH, chat: true }, { name: 'Guest', key: GUEST }],
   };
-  const notes: string[] = [];
-  const remote = new OmashuRemote({ cfg, host: '127.0.0.1', tickMs: { busy: 40, idle: 40 }, notify: t => notes.push(t), log: () => {}, wowhead: o.wowhead,
-    push: () => {}, external: (async () => { throw new Error('no internet in tests'); }) as typeof fetch,
+  const remote = new OmashuRemote({ cfg, host: '127.0.0.1', tickMs: { busy: 40, idle: 40 }, log: () => {}, wowhead: o.wowhead,
+    push: () => {}, external: o.external ?? ((async () => { throw new Error('no internet in tests'); }) as typeof fetch),
     now: o.now, missGraceMs: o.missGraceMs ?? (o.now ? undefined : 400) });
   const port = await remote.start();
   const base = `http://127.0.0.1:${port}`;
@@ -42,7 +41,7 @@ async function rig(o: { wowhead?: Wowhead; now?: () => number; missGraceMs?: num
       fetch(base + p, { method: 'POST', headers: { ...(key ? { cookie: `omashu=${key}` } : {}), 'Content-Type': 'application/json', ...extra }, body: JSON.stringify(body) }),
   });
   const poll = async (key = JOSH, q = '') => (await as(key).get('/api/poll' + q)).json() as Promise<{ fire: string; game: string | null; chat: boolean; whispers?: number; session?: string; lines?: { seq: number; kind: string; who?: string; text: unknown[] }[]; guild?: { name: string; level: number; cls: string; zone: string }[] | null; ah?: boolean }>;
-  return { lap, remote, base, as, poll, notes, done: async () => { await remote.stop(); await lap.stop(); } };
+  return { lap, remote, base, as, poll, done: async () => { await remote.stop(); await lap.stop(); } };
 }
 
 test('dark: the fire is out while the laptop still answers; touching it posts /wake and it catches when dark ends', async () => {
@@ -224,12 +223,10 @@ test('chat: read while WoW is up, cleared when it closes, whispers counted and n
     r.lap.log('Old-Realm whispers: before Aang looked');       // backlog: shown, not buzzed
     r.lap.log('[Guild] Morrowyn: grats on 11!');
     await until(async () => ((await r.poll()).lines ?? []).length === 2);
-    assert.equal(r.notes.length, 0);
     r.lap.log('[2. Trade - City] Bellacoin: WTS |cff1eff00|Hitem:9811::::::::12:::::::|h[Grips of Control]|h|r 2g');
     r.lap.log('Hadrik Stone whispers: bring a mage too if you can');
     await until(async () => ((await r.poll()).lines ?? []).length === 4);
     await r.remote['tickRunning'];
-    assert.equal(r.notes.length, 0, 'a whisper never buzzes the phone');
     const p = await r.poll();
     assert.equal(p.game, 'wow'); assert.equal(p.whispers, 2);
     assert.deepEqual(p.lines!.map(l => l.kind), ['whisper', 'guild', 'channel', 'whisper']);
@@ -368,7 +365,7 @@ test('paladin book (sheet 18): made from OmaBook\'s save while WoW runs, only fo
     const bk = await (await r.as(JOSH).get('/api/book')).json();
     assert.equal(bk.name, 'Bunji');
     assert.equal(bk.cards[0].t, 'Spend your talent point');
-    assert.match(bk.cards[0].d, /Sanctified Judgement, rank 1 of 3/);
+    assert.match(bk.cards[0].d, /Benediction, rank 1 of 5/);
     assert.ok(bk.restock.some((x: { t: string; price: string[] }) => x.t === 'Healing Potion ×5' && x.price[0] === 'AH 18s'), 'auction prices reach the restock list');
     assert.equal((await r.as(GUEST).get('/api/book')).status, 403, 'a phone without chat gets no book');
     const icon = await r.as(JOSH).get('/book/icons/classicon_paladin.jpg');
@@ -395,12 +392,12 @@ test('paladin book (sheet 18): made from OmaBook\'s save while WoW runs, only fo
     // a laptop that stays silent is gone: fire out, book closed
     r.lap.awake = false;
     await until(async () => (await r.poll()).fire === 'out');
-    assert.equal((await r.as(JOSH).get('/api/book')).status, 404, 'silent laptop: the book closes');
+    assert.equal((await r.as(JOSH).get('/api/book')).status, 200, 'silent laptop: the last book stays for Now (2026-12-12)');
     r.lap.awake = true;
     await until(async () => (await r.poll()).chat === true);
     r.lap.stopWow();
     await until(async () => (await r.poll()).chat === false);
-    assert.equal((await r.as(JOSH).get('/api/book')).status, 404, 'WoW closed: the book closes too');
+    assert.equal((await r.as(JOSH).get('/api/book')).status, 200, 'WoW closed: the last book stays');
     // another character logs in: their save replaces the book (a warlock's: no book)
     r.lap.startWow(); r.lap.bookSave = save;
     await until(async () => ((await r.poll()) as { book?: { level: number } | null }).book?.level === 23);
@@ -461,7 +458,6 @@ test('a long backlog (2026-11-26): all of the laptop\'s lines arrive, not just i
     assert.deepEqual(ls.at(-1)!.text, [{ s: 'line 800' }]);
     r.lap.log('[Guild] Morrowyn: and one more');
     await until(() => r.remote.lines.length === 801);
-    assert.equal(r.notes.length, 0, 'backlog never buzzes');
   } finally { await r.done(); }
 });
 
@@ -594,66 +590,13 @@ test('Add to Polestar (sheet 27): {omq: id} reaches WoW as /omq <id>, only whole
   } finally { await r.done(); }
 });
 
-test('danger, the pure parts: zone from the channel tag, attacks and Alliance call-outs, backlog times, /omq lines', () => {
+test('the zone from the channel tag, and /omq lines', () => {
   assert.equal(zoneFromRaw('11/27 16:53:00.000  [1. General - Tirisfal Glades] Gideon Byrne: hi'), 'Tirisfal Glades');
   assert.equal(zoneFromRaw('11/27 16:53:00.000  Changed Channel: |Hchannel:1|h[1. General - Silverpine Forest]|h'), 'Silverpine Forest');
   assert.equal(zoneFromRaw('11/27 16:53:00.000  [2. Trade - City] Bob: wts'), null, 'Trade is not a zone');
   assert.equal(zoneFromRaw('11/27 16:53:00.000  Bob says: [1. General - Mulgore]'), null, 'only the line\'s own tag');
-  const atk = parseChatLine('11/27 16:53:00.000  [3. LocalDefense - Tirisfal Glades] The Bulwark is under attack!', 1)!;
-  assert.deepEqual(dangerOf(atk), { kind: 'attack', place: 'The Bulwark', text: 'The Bulwark is under attack' });
-  const ally = parseChatLine('11/27 16:55:00.000  [3. LocalDefense - Tirisfal Glades] Crypto Exchange: lots of alliance camping outside sm entrance', 2)!;
-  assert.deepEqual(dangerOf(ally), { kind: 'alliance', who: 'Crypto Exchange', text: 'lots of alliance camping outside sm entrance' });
-  assert.equal(dangerOf(parseChatLine('11/27 16:55:00.000  [1. General - Tirisfal Glades] Bob: alliance in brill', 3)!), null, 'Defense only');
-  assert.equal(dangerOf(parseChatLine('11/27 16:55:00.000  [3. LocalDefense - Tirisfal Glades] Bob: anyone selling bags', 4)!), null);
-  const now = new Date(2026, 10, 27, 17, 0).getTime();
-  assert.equal(lineAt('4:53', now), new Date(2026, 10, 27, 16, 53).getTime());
-  assert.equal(lineAt('5:10', now), new Date(2026, 10, 27, 5, 10).getTime(), 'a 12-hour time later than now is the morning one');
-  assert.equal(lineAt('', now), now);
-  assert.equal(omqLine({ omq: 5730 }), '/omq 5730');
-  assert.equal(omqLine({ omqdrop: 99 }), '/omq drop 99', 'the Drop card (2026-11-28)');
-  for (const bad of [{ omqdrop: '99' }, { omqdrop: 0 }, { omqdrop: 1.5 }, { omqdrop: 99, x: 1 }]) assert.equal(omqLine(bad), null, JSON.stringify(bad));
+  assert.equal(omqLine({ omq: 5730 }), '/omq 5730'); assert.equal(omqLine({ omqdrop: 99 }), null, 'the Drop card is gone (2026-12-12)');
   assert.equal(omqLine({ omq: 0 }), null); assert.equal(omqLine({ omq: 5730, x: 1 }), null); assert.equal(omqLine([5730]), null);
-});
-
-test('danger (sheet 27): Defense lines in his zone reach Now; an attack buzzes once per zone per 10 min, never the backlog', async () => {
-  let t = Date.now();
-  const r = await rig({ now: () => t, missGraceMs: 400 });
-  type P = { zone?: string | null; danger?: { kind: string; text: string; zone: string; who?: string }[]; book?: unknown };
-  const poll = async () => await r.poll() as unknown as P;
-  try {
-    r.lap.startWow();
-    r.lap.log('[3. LocalDefense - Tirisfal Glades] The Bulwark is under attack!');   // backlog: shown, not buzzed
-    await until(async () => ((await poll()).danger ?? []).length === 1);
-    let p = await poll();
-    assert.equal(p.zone, 'Tirisfal Glades', 'the zone from the Defense tag');
-    assert.deepEqual(p.danger!.map(d => [d.kind, d.text, d.zone]), [['attack', 'The Bulwark is under attack', 'Tirisfal Glades']]);
-    assert.equal(r.notes.length, 0, 'the backlog never buzzes');
-    r.lap.log('Ferathiel whispers: pst for ginv');
-    r.lap.log('[3. LocalDefense - Tirisfal Glades] Brill is under attack!');
-    await until(() => r.notes.length === 1);
-    assert.equal(r.notes[0], 'Brill is under attack (Tirisfal Glades)');
-    r.lap.log('[3. LocalDefense - Tirisfal Glades] Brill is under attack!');
-    r.lap.log('[3. LocalDefense - Tirisfal Glades] Crypto Exchange: lots of alliance camping outside sm entrance');
-    await until(async () => ((await poll()).danger ?? []).length === 4);
-    await r.remote['tickRunning'];
-    assert.equal(r.notes.length, 1, 'the same zone within 10 minutes: no second buzz; Alliance call-outs and whispers never buzz');
-    assert.equal((await poll()).danger![0].kind, 'alliance', 'newest first');
-    // he rides into Silverpine: the Tirisfal lines leave the card, the new zone buzzes on its own
-    r.lap.log('Changed Channel: [1. General - Silverpine Forest]');
-    await until(async () => (await poll()).zone === 'Silverpine Forest');
-    assert.deepEqual((await poll()).danger, []);
-    r.lap.log('[3. LocalDefense - Silverpine Forest] The Sepulcher is under attack!');
-    await until(() => r.notes.length === 2);
-    assert.equal(r.notes[1], 'The Sepulcher is under attack (Silverpine Forest)');
-    // 11 minutes on: the same zone buzzes again; 16 minutes after a line it leaves the card
-    t += 11 * 60_000;
-    r.lap.log('[3. LocalDefense - Silverpine Forest] The Sepulcher is under attack!');
-    await until(() => r.notes.length === 3);
-    t += 5 * 60_000;
-    p = await poll();
-    assert.equal(p.danger!.length, 1, 'the 16-minute-old line is gone, the 5-minute-old one stays');
-    assert.equal((await r.as(GUEST).get('/api/poll').then(x => x.json()) as P).danger, undefined, 'only the chat phone sees it');
-  } finally { await r.done(); }
 });
 
 test('chat list (sheet 28 C): rows grouped NEW then QUIET, whispers one row per person, reply goes to what you read', async () => {
@@ -775,5 +718,37 @@ test('a touch meant for the mouse pad never puts the fire out (2026-11-29: a tap
     const s = await r.as(JOSH).get('/firegate.js');
     assert.equal(s.status, 200, 'served to the phone');
     assert.match(await s.text(), /root\.FireGate/);
+  } finally { await r.done(); }
+});
+
+test('live from OmaChat (2026-12-12): level, gold, bags and skills reach his phone; the list ticks itself; the last look stays when WoW closes', async () => {
+  const prices = { v: 1, u: 1765560000, i: { 3369: [1777, 1200, 2364, 3233, 12] } };
+  const r = await rig({ external: (async () => new Response(JSON.stringify(prices))) as never });
+  type P = { mine?: boolean; money?: number; town?: string | null; zone?: string; listRev?: number; chat: boolean; book?: { level: number; point: string | null } | null };
+  const poll = async () => await r.poll() as unknown as P;
+  try {
+    r.lap.startWow();
+    await until(async () => (await poll()).chat === true);
+    r.lap.log('{omashu-me} Bunji|PALADIN|31|100|1000|310500|1|0|Desolace|Shadowprey Village');
+    r.lap.log('{omashu-skills} 1 1/2 Herbalism=174'); r.lap.log('{omashu-skills} 1 2/2 Skinning=199');
+    await until(async () => (await poll()).book?.level === 31);
+    const p = await poll();
+    assert.equal(p.money, 310500); assert.equal(p.book!.point, 'Reverence'); assert.equal(p.zone, 'Desolace'); assert.equal(p.town, null);
+    assert.ok(!(p as unknown as { lines: { text: unknown }[] }).lines.some(l => JSON.stringify(l).includes('omashu-')), 'the feed never shows in chat');
+    let g: any; await until(async () => (g = await (await r.as(JOSH).get('/api/gold')).json()).pick.length > 0);
+    assert.equal(g.pick[0].n, 'Grave Moss'); assert.equal(g.money, 310500);
+    assert.equal((await r.as(GUEST).get('/api/gold')).status, 403);
+    await r.as(JOSH).post('/api/errands', { list: [{ n: 'Greater Healing Potion', kind: 'item', id: 1710, c: 5 }] });
+    const rev = (await poll()).listRev!;
+    r.lap.log('{omashu-bags} 1 1/1 0.1.1710.5');
+    await until(async () => (await poll()).listRev! > rev);
+    assert.equal((await (await r.as(JOSH).get('/api/errands')).json()).list[0].done, true);
+    r.lap.stopWow();
+    await until(async () => (await poll()).chat === false);
+    const off = await poll();
+    assert.equal(off.mine, true); assert.equal(off.book!.level, 31);
+    assert.equal((await (await r.as(JOSH).get('/api/bags')).json()).bags.length, 1, 'the last bags stay');
+    assert.equal((await (await r.as(JOSH).get('/api/gold')).json()).money, 310500);
+    assert.equal((await r.as(GUEST).get('/api/poll').then(x => x.json()) as P).mine, undefined);
   } finally { await r.done(); }
 });

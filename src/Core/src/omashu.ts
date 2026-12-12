@@ -196,6 +196,24 @@ export function parseBagsLine(raw: string): { list: number; i: number; n: number
   return { list, i, n, slots };
 }
 
+/** What OmaChat says about him while he plays (2026-12-12): level, xp, gold, talent points to spend, where he is. */
+export interface LiveMe { name: string; cls: string; level: number; xp: number; xpMax: number; money: number; unspent: number; /** in a city or an inn */ rest: boolean; zone: string; sub: string }
+/** "{omashu-me} Name|CLASS|level|xp|xpMax|copper|points to spend|0 or 1|zone|subzone"; null for any other line. */
+export function parseMeLine(raw: string): LiveMe | null {
+  const x = String(raw ?? '').match(/\{omashu-me\} ([^|]{1,48})\|([A-Z]{4,12})\|(\d{1,3})\|(\d{1,10})\|(\d{1,10})\|(\d{1,12})\|(\d{1,2})\|([01])\|([^|\r\n]{0,60})\|([^|\r\n]{0,60})\s*$/);
+  return x ? { name: x[1], cls: x[2], level: +x[3], xp: +x[4], xpMax: +x[5], money: +x[6], unspent: +x[7], rest: x[8] === '1', zone: x[9].trim(), sub: x[10].trim() } : null;
+}
+/** "{omashu-skills} <list> <i>/<n> Name=rank;Name=rank" and the same for {omashu-talents}: a map in parts; null for any other line. */
+export function parseRanksLine(raw: string): { what: 'skills' | 'talents'; list: number; i: number; n: number; ranks: Record<string, number> } | null {
+  const x = String(raw ?? '').match(/\{omashu-(skills|talents)\} (\d{1,4}) (\d{1,2})\/(\d{1,2})(?: ([^|\r\n]{3,280}))?\s*$/);
+  if (!x) return null;
+  const list = +x[2], i = +x[3], n = +x[4], ranks: Record<string, number> = {};
+  if (n === 0) return i === 0 && !x[5] ? { what: x[1] as 'skills', list, i, n, ranks } : null;
+  if (!x[5] || i < 1 || i > n) return null;
+  for (const p of x[5].split(';')) { const m = /^([^=]{2,60})=(\d{1,3})$/.exec(p.trim()); if (!m) return null; ranks[m[1]] = +m[2]; }
+  return { what: x[1] as 'skills', list, i, n, ranks };
+}
+
 /** "/use <bag> <slot>" for one tap on the phone's Bags page, or null when the slot is out of range. */
 export function useLine(v: unknown): string | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;

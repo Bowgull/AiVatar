@@ -2934,9 +2934,6 @@ ${backup}` : t, card ? { brief: card } : {});
         if (!r.ok) console.log(`omahome: no explanation: ${r.detail ?? r.why}`);
         return r.ok ? r.text : null;
       },
-      // Only an attack in the zone he's in buzzes (sheet 27, 2026-11-27), once per zone per 10 minutes. Whispers never do:
-      // Joshua 2026-11-27, "stop surfacing whispers in game as discord notifications" (the phone's coin still counts them).
-      notify: text => this.sendTo('discord', { t: 'bubble', text: `WoW: ${text.slice(0, 300)}`, stream: false, proactive: true, buzz: true }),
     });
     this.omashu.start().then(p => console.log(`omashu remote: listening on port ${p} (home Wi-Fi only)`), e => console.error(`omashu remote: could not start: ${(e as Error).message}`));
   }

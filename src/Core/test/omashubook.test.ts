@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { profNudges, spike, nearest, PROF_TRAINERS, MAX_NUDGES, type PriceDay } from '../src/omashubook.ts';
-import { makeBook, nextTalent, road, coin, rotation, detours, drops, swaps, learnErrands, ICONS, FETCHED_ICONS, DETOURS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
+import { makeBook, nextTalent, road, pathRanks, coin, rotation, swaps, ICONS, FETCHED_ICONS, PATH, TREE, LADDER, FOOD, WATER, POTION, SPELLS, type BookSave } from '../src/omashubook.ts';
 
 // the Horde book (2026-11-27): Icy Veins' order at 23, holding the Moonsilver Blade, the Bandarion and Redemption chains done
 const at23 = { Deflection: 5, 'Sanctified Judgement': 3, 'Improved Judgement': 2, 'Seal of Command': 1, 'Pursuit of Justice': 2, Conviction: 1 };   // the path through level 23
@@ -41,9 +41,9 @@ test('all done: no cards, nothing to restock, the stocked list', () => {
 test('talent point: the next point of the leveling path, with its rank', () => {
   const b = makeBook(base({ unspent: 1, talents: { ...at23, 'Sanctified Judgement': 0 } }))!;
   assert.equal(b.cards[0].t, 'Spend your talent point');
-  assert.equal(b.cards[0].d, 'Sanctified Judgement, rank 1 of 3');
-  assert.equal(nextTalent({}, 10)?.name, 'Deflection', 'parry first');
-  assert.equal(nextTalent(at23, 23), null, 'all taken');
+  assert.equal(b.cards[0].d, 'Benediction, rank 1 of 5');
+  assert.equal(nextTalent({}, 10)?.name, 'Benediction');
+  assert.equal(nextTalent(pathRanks(21), 31)?.name, 'Reverence');
   assert.equal(makeBook(base({ unspent: 2 }))!.cards[0].t, 'Spend your 2 talent points');
 });
 
@@ -231,90 +231,31 @@ test('11. a malformed save never breaks the page', () => {
   assert.ok(makeBook(base({ train: [null, 'x', { name: 3 }] as never, cu: { list: [null, 7] as never } })));
 });
 
-test('the road (sheet 25): one point a level from his next point; off the path moves it, never breaks it', () => {
+test('the road: one point a level from his next point; off the path moves it, never breaks it', () => {
   const r0 = road({});
-  assert.deepEqual(r0.road.slice(0, 2), [{ lvl: 10, name: 'Deflection', rank: 1 }, { lvl: 11, name: 'Deflection', rank: 2 }]);
-  assert.equal(r0.road.length, 51, '10 to 60'); assert.equal(r0.capstone, 40); assert.deepEqual(r0.off, []);
-  assert.deepEqual(road(at23).road[0], { lvl: 24, name: 'Conviction', rank: 2 }, 'level 23 on the path: Conviction 2 next, at 24');
-  // Benediction 2 instead of Deflection: finish Benediction to 5 in Deflection's place, capstone still 40
-  const b = road({ Benediction: 2 });
-  assert.deepEqual(b.road.slice(0, 3).map(p => p.name + ' ' + p.rank + ' @' + p.lvl), ['Benediction 3 @12', 'Benediction 4 @13', 'Benediction 5 @14']);
-  assert.ok(!b.road.some(p => p.name === 'Deflection'), 'no Deflection after the swap');
-  assert.equal(b.capstone, 40); assert.equal(b.off[0].name, 'Benediction'); assert.match(b.off[0].note, /Finish it to 5\. Unsealed Wrath still lands at 40/);
-  // two points somewhere else: the whole road moves two levels, and says so
-  const o = road({ Deflection: 5, 'Divine Strength': 2 });
-  assert.equal(o.road[0].lvl, 17); assert.equal(o.capstone, 42);
-  assert.equal(o.off[0].name, 'Divine Strength'); assert.match(o.off[0].note, /Unsealed Wrath moves to 42/);
-  // the road never runs past 60
+  assert.deepEqual(r0.road.slice(0, 2), [{ lvl: 10, name: 'Benediction', rank: 1 }, { lvl: 11, name: 'Benediction', rank: 2 }]);
+  assert.equal(r0.road.length, 51, '10 to 60'); assert.deepEqual(r0.off, []);
+  assert.deepEqual(road(pathRanks(21)).road[0], { lvl: 31, name: 'Reverence', rank: 1 }, 'level 31: the card on the approved sheet');
+  assert.equal(r0.road.find(p => p.name === 'Holy Shock')!.lvl, 46);
+  const o = road({ ...pathRanks(5), Deflection: 2 });
+  assert.equal(o.road[0].lvl, 17, 'two points elsewhere: the rest moves two levels'); assert.equal(o.off[0].name, 'Deflection');
   assert.ok(o.road.every(p => p.lvl <= 60));
   // tier gates hold on the path: no point comes before its row opens (5 points in that tree per row)
   const per: Record<string, number> = {};
   for (const p of r0.road) { const t = TREE.find(x => x.name === p.name)!; assert.ok((per[t.tree] ?? 0) >= 5 * (t.tier - 1), `${p.name} at ${p.lvl}`); per[t.tree] = (per[t.tree] ?? 0) + 1; }
+  assert.deepEqual(per, { Retribution: 20, Holy: 31 });
 });
 
-test('detours (sheet 27): the nearest and the biggest two-hander in reach, with the gain over his weapon', () => {
-  const d = detours(7, 1.84, new Set(), 'Tirisfal Glades');
-  assert.deepEqual(d.map(x => x.id), [99156, 5730], 'level 7: Rear Guard Patrol (nearest), Hidden Enemies (biggest)');
-  assert.equal(d[0].gain, 4.8); assert.equal(d[1].gain, 8.8);
-  assert.equal(d[0].here, true, 'Deathguard Linnea is in his zone'); assert.equal(d[1].here, false);
-  assert.deepEqual(detours(7, 1.84, new Set([99156]), '').map(x => x.id), [99, 5730], 'a done quest never shows');
-  assert.equal(detours(7, 0, new Set(), '')[0].gain, undefined, 'no gain without his weapon\'s DPS');
-  assert.deepEqual(detours(35, 21, new Set(), '').map(x => x.id), [1383, 93128], 'past 30: the 30-60 list');
-  assert.deepEqual(detours(30, 21, new Set(), '').map(x => x.id), [98823, 1089], 'one two-hander in reach: the nearest armor fills in');
-  assert.ok(!detours(34, 21, new Set(), '').some(x => x.id === 98823), 'outgrown two levels past it');
-  const late = detours(16, 30, new Set(), '');
-  assert.ok(late.every(x => !x.dps) && late.length === 2, 'no two-hander beats a 30 DPS weapon: the nearest armor or XP quests instead');
-  assert.ok(late.every(x => x.min <= 16));
-  assert.deepEqual(detours(60, 70, new Set(DETOURS.map(x => x.id)), ''), [], 'all done: nothing');
-  for (const x of DETOURS) { assert.ok(Number.isInteger(x.id) && x.id > 0 && x.id <= 999999, x.name); assert.ok(x.min <= x.lvl, x.name); assert.ok(x.dps || x.stats || x.xp, x.name); }
-  assert.ok(!DETOURS.some(x => x.id === 95126 || x.id === 95140), 'the Lumina class chain is Polestar\'s');
+test('a save with no talents: he is taken to be on the path, minus the points he has not spent', () => {
+  assert.equal(makeBook(base({ level: 31, talents: {}, unspent: 1 }))!.next, 'Reverence');
 });
 
-test('detours and profession switches reach the book', () => {
-  const b = makeBook(base({ level: 7, weapon: { id: 1, dps: 1.84, sub: 5 }, zone: 'Tirisfal Glades', done: {} }))!;
-  assert.deepEqual(b.detours.map(x => x.id), [99156, 5730]);
-  assert.deepEqual(b.weapon, { dps: 1.84, word: 'mace' });
-  assert.deepEqual(b.swaps, []);
+test('profession switches and bag counts reach the book', () => {
+  const b = makeBook(base({ level: 7, weapon: { id: 1, dps: 1.84, sub: 5 }, done: {} }))!;
+  assert.deepEqual(b.weapon, { dps: 1.84, word: 'mace' }); assert.deepEqual(b.swaps, []);
   assert.deepEqual(swaps(50, { Skinning: 200 }).map(s => s.to), ['Alchemy'], 'Skinning -> Alchemy at 50 (2026-11-28)');
-  assert.deepEqual(swaps(60, { Skinning: 200, Herbalism: 250 }).map(s => s.to), ['Alchemy'], 'Herbalism stays for good');
-  assert.deepEqual(swaps(60, { Alchemy: 1 }), [], 'gone once learned');
-  assert.deepEqual(swaps(49, {}), []);
+  assert.deepEqual(swaps(60, { Alchemy: 1 }), [], 'gone once learned'); assert.deepEqual(swaps(49, {}), []);
   assert.deepEqual(makeBook(base({ bags: { 858: 3 } }))!.bags, { 858: 3 }, 'bag counts for his own errands');
-});
-
-// 2026-11-28 (reports/Undead Ret paladin leveling gear.md, Joshua: "Do all of it")
-test('ladder: Corpsemaker is a two-hand axe (not a polearm); the Greataxe is a detour with its skill', () => {
-  assert.equal(LADDER.find(r => r.name === 'Corpsemaker')!.skill, 'Two-Handed Axes');
-  assert.equal(DETOURS.find(d => d.reward === 'Forsaken Greataxe')!.skill, 'Two-Handed Axes');
-});
-test('learn errands: each missing weapon skill once due, with trainer and cost; none once learned or outgrown', () => {
-  const sk = { Maces: 1, 'Two-Handed Maces': 1 };
-  const at10 = learnErrands(10, sk, 7.2, new Set());
-  assert.deepEqual(at10.map(l => l.skill), ['Two-Handed Swords'], 'swords from 10 (before Old Fire-Eye)');
-  assert.match(at10[0].where, /Archibald/); assert.equal(at10[0].cost, 1000);
-  assert.deepEqual(learnErrands(12, sk, 7.2, new Set()).map(l => l.skill), ['Two-Handed Swords', 'Two-Handed Axes'], 'axes from 12');
-  assert.deepEqual(learnErrands(12, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1 }, 7.2, new Set()).map(l => l.skill), [], 'learned: gone');
-  assert.ok(!learnErrands(33, sk, 70, new Set()).length, 'nothing that needs it would be an upgrade: no errand');
-  assert.ok(learnErrands(32, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1 }, 30, new Set()).some(l => l.skill === 'Polearms'), 'polearms from 32, for the Harpoon');
-  assert.ok(learnErrands(40, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1, Polearms: 1 }, 30, new Set()).some(l => l.skill === 'Plate Mail'), 'plate at 40');
-  assert.ok(!learnErrands(40, { ...sk, 'Two-Handed Swords': 1, 'Two-Handed Axes': 1, Polearms: 1, 'Plate Mail': 1 }, 30, new Set()).some(l => l.skill === 'Plate Mail'), 'plate learned: gone');
-});
-test('detours: a weapon he cannot use yet says which skill to learn first, and where', () => {
-  const d = detours(13, 7.2, new Set(), 'Tirisfal Glades', { Maces: 1, 'Two-Handed Maces': 1 });
-  const axe = d.find(x => x.skill === 'Two-Handed Axes');
-  assert.equal(axe?.learn, 'Learn Two-Handed Axes first (Orgrimmar)', JSON.stringify(axe));
-  const known = detours(13, 7.2, new Set(), 'Tirisfal Glades', { 'Two-Handed Axes': 1 });
-  assert.ok(known.every(x => !x.learn), 'skill known: no line');
-  assert.ok(detours(13, 7.2, new Set(), '', {}).every(x => !x.learn), 'skills not read yet: no line');
-});
-test('detours: 25% better to be worth the trip; an outgrown quest in the log is offered to drop (Joshua 2026-11-28)', () => {
-  const ids = (l: { id: number }[]) => l.map(x => x.id);
-  assert.ok(!ids(detours(10, 10, new Set(), '', {})).includes(99), 'Logsplitter 10.8 vs 10: x1.08, hidden');
-  assert.ok(ids(detours(10, 10, new Set(), '', {})).includes(5730), 'Axe of Orgrimmar 16.1 vs 10: x1.6, shown');
-  assert.deepEqual(drops([99, 5730], 12, new Set()).map(d => d.id), [99], 'with a 12 DPS mace only Arugal\'s Folly is outgrown');
-  assert.deepEqual(drops([99], 12, new Set([99])), [], 'done: nothing to drop');
-  assert.deepEqual(drops([99], 0, new Set()), [], 'weapon unknown: never offer to drop');
-  assert.deepEqual(drops(undefined, 12, new Set()), [], 'no log read');
 });
 
 // ---- professions and gold (2026-11-28; omashu reports/WoW Forever professions for Ret leveling.md, "Twelve phone cards")

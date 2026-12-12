@@ -15,10 +15,11 @@ import dgram from 'node:dgram';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseBagsLine, parseChatLine, parseGuildLine, tooltipLines, useLine, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
+import { buildLine, CATALOG, CATALOG_FILE, cleanFavourites, isHomeAddress, magicPacket, macBytes, parseBagsLine, parseChatLine, parseGuildLine, parseMeLine, parseRanksLine, type LiveMe, tooltipLines, useLine, type ChatLine, type GuildMember, type SendAsk, type TipLine } from './omashu.ts';
 import { writeFileAtomic } from './atomic.ts';
 import { addonEntries, alertsOf, BagSnapshot, byDay, ChatAlerts, cleanAlerts, cleanErrands, cleanExplain, cleanInfo, cleanWowState, ensureTopic, explainAsk, expiryPush, FOREGROUND_MS, fetchChangelog, findErrands, HomeStore, loadCodex, loadWords, migrateErrands, postNtfy, readVoice, updateKey, updatePush, wowDiff, WhisperInbox, type NtfyCfg, type Push, type UpdateEntry, type WowState } from './omahome.ts';
-import { makeBook, spike, PRICE_IDS, FIGHTS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView } from './omashubook.ts';
+import { GOLD_IDS, goldView, PRICE_URL, readPrices, tickList, type GoldView, type PriceFile } from './omagold.ts';
+import { makeBook, spike, PRICE_IDS, TREE, DESC, PATH, TALENT_PAD, ICONS, type BookView, type PriceDay } from './omashubook.ts';
 
 export const REMOTE_PORT = 47880;
 const ASSETS = path.join(import.meta.dirname, '..', 'assets', 'omashu');
@@ -316,7 +317,7 @@ export class Wowhead {
   private remember(k: string, v: Tip | null) { this.cache.set(k, v); while (this.cache.size > 300) this.cache.delete(this.cache.keys().next().value!); }
 }
 
-// ------------------------------------------------------------------ danger in his zone (sheet 27)
+// ------------------------------------------------------------------ the zone he is in
 
 /** The zone a raw chat line says he is in: General and LocalDefense are per zone, so their tag carries it
  *  ("[1. General - Tirisfal Glades] ...", and WoW's own "Changed Channel: [1. General - Brill]"). Null when it doesn't. */
@@ -325,43 +326,33 @@ export function zoneFromRaw(raw: string): string | null {
   const m = /^(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\s+)?(?:(?:Changed|Joined) Channel: )?\[\d{1,2}\. (?:General|LocalDefense) - ([^\]]{2,60})\]/.exec(b);
   return m ? m[1].trim() : null;
 }
-export interface Danger { kind: 'attack' | 'alliance'; text: string; place?: string; who?: string; zone: string; /** ms */ at: number; seq: number }
-/** A LocalDefense line that means trouble: the game's "X is under attack!", or a player calling out Alliance. */
-export function dangerOf(c: ChatLine): Pick<Danger, 'kind' | 'text' | 'place' | 'who'> | null {
-  if (c.kind !== 'channel' || !c.chan || !/^(?:localdefense|defense)/i.test(c.chan.name)) return null;
-  const text = c.text.map(x => 's' in x ? x.s : `[${x.name}]`).join('').trim();
-  const m = !c.who ? /^(.{2,60}?) is under attack!?$/i.exec(text) : null;
-  if (m) return { kind: 'attack', place: m[1], text: `${m[1]} is under attack` };
-  if (c.who && /\b(?:alliance|ally|allies|allys|alys|alli|ali)\b/i.test(text)) return { kind: 'alliance', who: String(c.who).split('-')[0], text: text.slice(0, 200) };
-  return null;
-}
-/** When a backlog line was written: its "4:53" (12-hour) read as the latest such time at or before now. */
-export function lineAt(t: string, now: number): number {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(t ?? '');
-  if (!m) return now;
-  const d = new Date(now), h = Number(m[1]) % 12, min = Number(m[2]);
-  let best = -Infinity;
-  for (const back of [0, 1]) for (const pm of [0, 12]) {
-    const c = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back, h + pm, min).getTime();
-    if (c <= now && c > best) best = c;
-  }
-  return Number.isFinite(best) ? best : now;
-}
-const DANGER_SHOW_MS = 15 * 60_000;   // the Now page's danger card: the last ~15 minutes
-const DANGER_BUZZ_MS = 10 * 60_000;   // the phone buzzes once per zone per 10 minutes
-
 /** A Polestar quest the phone asks for (sheet 27, "Add to Polestar"): {omq: id}, an id 1..999999, nothing else. */
 export function omqLine(v: unknown): string | null {
-  // {omqdrop: id}: abandon that quest (the phone's Drop card, 2026-11-28); OmaRoute does it in game, never /run
-  if (v && typeof v === 'object' && Object.keys(v).length === 1 && 'omqdrop' in v) {
-    const n = (v as { omqdrop: unknown }).omqdrop;
-    return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 999999 ? `/omq drop ${n}` : null;
-  }
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const o = v as Record<string, unknown>;
   if (Object.keys(o).length !== 1 || typeof o.omq !== 'number' || !Number.isInteger(o.omq) || o.omq < 1 || o.omq > 999999) return null;
   return `/omq ${o.omq}`;
 }
+
+/** A map of ranks sent in parts (skills, talents): swapped in only once every part of one list arrived. */
+class RanksSnapshot {
+  ranks: Record<string, number> | null = null;
+  private parts: { list: number; n: number; got: (Record<string, number> | undefined)[] } | null = null;
+  take(p: { list: number; i: number; n: number; ranks: Record<string, number> }): boolean {
+    if (p.n === 0) { this.ranks = {}; this.parts = null; return true; }
+    if (!this.parts || this.parts.list !== p.list || this.parts.n !== p.n) this.parts = { list: p.list, n: p.n, got: new Array(p.n) };
+    this.parts.got[p.i - 1] = p.ranks;
+    let have = 0; for (let k = 0; k < p.n; k++) if (this.parts.got[k]) have++;
+    if (have < p.n) return false;
+    this.ranks = Object.assign({}, ...this.parts.got); this.parts = null;
+    return true;
+  }
+  clear() { this.ranks = null; this.parts = null; }
+}
+const CITIES = new Set(['Orgrimmar', 'Undercity', 'Thunder Bluff', 'Silvermoon City', 'Shattrath City']);
+const PRICES_FRESH_MS = 3600_000, PRICES_RETRY_MS = 300_000;
+/** A sale can reach his bags a moment after he closes the auction house. */
+const AH_GRACE_MS = 10_000;
 
 // ------------------------------------------------------------------ the service
 
@@ -377,9 +368,6 @@ export interface RemoteOpts {
   fetch?: Fetch;
   wowhead?: Wowhead;
   wake?: (mac: string, targets: string[], port: number) => Promise<void>;
-  /** An attack in the zone he's in: buzz Joshua's phone (core.ts sends it through Discord). Whispers never buzz
-   *  (Joshua 2026-11-27: "stop surfacing whispers in game as discord notifications"). */
-  notify?: (text: string) => void;
   log?: (s: string) => void;
   now?: () => number;
   /** Fast polling for tests. */
@@ -442,13 +430,23 @@ export class OmashuRemote {
   /** The Paladin Book (sheet 18): made from the newest OmaBook save while WoW runs; null when that save isn't a paladin. */
   book: BookView | null = null;
   private bookAskedAt = 0;
+  /** What the book was made from, so a live level, talent or bag change makes it again without asking the laptop. */
+  private bookRaw: { save: Record<string, unknown> | null; prices: Record<string, number>; hist: Record<string, PriceDay[]>; names: Record<string, string> } | null = null;
+  /** Live from OmaChat while he plays (2026-12-12); null until it speaks (or with an older OmaChat). */
+  live: LiveMe | null = null;
+  private readonly ranks: Record<'skills' | 'talents', RanksSnapshot> = { skills: new RanksSnapshot(), talents: new RanksSnapshot() };
+  /** The hourly price file for Gold. */
+  private prices: PriceFile | null = null;
+  private pricesAskedAt = -Infinity;
+  private pricesAsk: Promise<void> | null = null;
+  /** Goes up whenever the list changes, so every phone page knows to read it again. */
+  private listRev = 1;
+  private ahAt = -Infinity;
   /** Who in the guild is online (sheet 11): the last complete list from the add-on; null until one arrives. */
   guild: GuildMember[] | null = null;
   private guildParts: { list: number; n: number; got: (GuildMember | undefined)[] } | null = null;
-  /** LocalDefense trouble this session (sheet 27), and the zone the chat last said he is in. */
-  danger: Danger[] = [];
+  /** The zone the chat last said he is in. */
   private chatZone: string | null = null;
-  private buzzed = new Map<string, number>();
   private tickRunning: Promise<void> | null = null;
   private tickAgain = false;  // asked for a look while one was running: one more right after it
   private ticked = false;     // the first look has finished: until then /api/poll knows nothing true
@@ -535,7 +533,7 @@ export class OmashuRemote {
     if (st !== null && now - this.updatesAskedAt > 120_000) { this.updatesAskedAt = now; await this.watchUpdates(); }
     this.checkExpiry();
     if (this.game === 'wow') await this.follow();
-    else { this.forget(); this.book = null; this.bookAskedAt = 0; }
+    else { this.keepLast(true); this.forget(); this.book = null; this.bookRaw = null; this.bookAskedAt = 0; }
   }
 
   // ---------- OmaHome: pushes, updates, the app's expiry ----------
@@ -595,7 +593,7 @@ export class OmashuRemote {
   }
   /** The bag snapshot for the Bags page: names from the auction list, else Wowhead (cached). */
   async bagView(): Promise<{ at: string | null; bags: { bag: number; slot: number; id: number; count: number; name?: string }[] }> {
-    const slots = this.bags.slots;
+    const live = this.bags.slots, slots = live ?? this.home.s.last.bags, at = live ? this.bags.at : this.home.s.last.bagsAt;
     if (!slots) return { at: null, bags: [] };
     const byId = new Map((this.items?.items ?? []).filter(x => x[3]).map(x => [x[3], x[0]]));
     let asked = 0;
@@ -605,16 +603,76 @@ export class OmashuRemote {
       if (name === undefined && asked++ < 12) { const t = await this.wowhead.byId('item', s.id); name = t?.name ?? null; this.bagNames.set(s.id, name); if (t?.icon) this.itemIcons.set(s.id, t.icon); }
       out.push(name ? { ...s, name } : { ...s });
     }
-    return { at: new Date(this.bags.at).toISOString(), bags: out };
+    return { at: new Date(at).toISOString(), bags: out };
   }
 
-  private forget() { this.bags.clear(); this.ah = false; this.ahWin = null; this.typing = false; this.session = null; this.after = 0; this.lines = []; this.whispers = 0; this.primed = false; this.guild = null; this.guildParts = null; this.danger = []; this.chatZone = null; }
+  private forget() { this.bags.clear(); this.live = null; this.ranks.skills.clear(); this.ranks.talents.clear(); this.ah = false; this.ahWin = null; this.typing = false; this.session = null; this.after = 0; this.lines = []; this.whispers = 0; this.primed = false; this.guild = null; this.guildParts = null; this.chatZone = null; }
   /** The zone he is in: what the chat last said, else the book's (as of his last reload). '' when neither knows. */
-  zone(): string { return this.chatZone ?? this.book?.zone ?? ''; }
-  /** Danger for the Now page: his zone, the last 15 minutes, newest first. */
-  dangerNow(): Danger[] {
-    const z = this.zone(), now = this.now();
-    return this.danger.filter(d => (!z || !d.zone || d.zone === z) && now - d.at < DANGER_SHOW_MS).reverse();
+  zone(): string { return this.live?.zone || this.chatZone || this.book?.zone || ''; }
+  /** The town he is in (a city, or the inn's town), else null. */
+  town(): string | null {
+    const z = this.zone();
+    if (CITIES.has(z)) return z;
+    return this.live?.rest ? this.live.sub || z : null;
+  }
+  /** His bags as counts: live, else the last ones seen. */
+  private bagCounts(): Record<number, number> {
+    const out: Record<number, number> = {};
+    for (const b of this.bags.slots ?? this.home.s.last.bags ?? []) out[b.id] = (out[b.id] ?? 0) + b.count;
+    return out;
+  }
+  /** The book again from the same save, with what OmaChat says now on top. */
+  private makeTheBook(): void {
+    const r = this.bookRaw, me = this.live?.cls === 'PALADIN' ? this.live : null;
+    if (!r && !me) return;
+    const save = r?.save ?? null, same = !me || !save || String(save.name ?? '') === me.name;
+    const raw: Record<string, unknown> | null = me ? { class: 'PALADIN', ...(same ? save ?? {} : {}), name: me.name, level: me.level, xp: me.xp, xpMax: me.xpMax, money: me.money, unspent: me.unspent, zone: me.zone,
+      ...(this.ranks.talents.ranks ? { talents: this.ranks.talents.ranks } : {}),
+      skills: { ...((same ? save?.skills : null) as Record<string, number> | null ?? {}), ...(this.ranks.skills.ranks ?? {}) },
+      ...(this.bags.slots ? { bags: this.bagCounts() } : {}) } : save;
+    if (this.live && !me) { this.book = null; return; }      // another class is on: Bunji's book waits
+    const book = makeBook(raw, r?.prices ?? {}, r?.hist ?? {}, r?.names ?? {});
+    if (book && this.book && book.cu.list.length) for (const u of book.cu.list) { const o = this.book.cu.list.find(x => x.id === u.id); if (o) Object.assign(u, { icon: o.icon, q: o.q, lvl: o.lvl }); }
+    if (book) this.book = book;
+  }
+  /** What to show of him while WoW is closed: the last things seen. Saved at most once a minute, and when WoW closes. */
+  private lastSavedAt = -Infinity;
+  private keepLast(now = false): void {
+    if (!this.book || !now && this.now() - this.lastSavedAt < 60_000) return;
+    this.lastSavedAt = this.now();
+    const L = this.home.s.last;
+    L.book = this.book;
+    if (this.live) L.money = this.live.money;
+    if (this.ranks.skills.ranks) L.skills = this.ranks.skills.ranks;
+    if (this.bags.slots) { L.bags = this.bags.slots; L.bagsAt = this.bags.at; }
+    this.home.save();
+  }
+  /** His list against his bags (Joshua 2026-12-12: lines tick themselves when the game shows it). Bunji only. */
+  private tickTheList(): void {
+    if (!this.bags.slots || this.live?.cls !== 'PALADIN') return;
+    const next = tickList(this.home.s.errands, this.bagCounts(), this.ah || this.now() - this.ahAt < AH_GRACE_MS);
+    if (!next) return;
+    this.home.s.errands = next; this.listRev++; this.home.save();
+  }
+  /** The price file, asked for at most once an hour; an old one stays until a new one arrives. */
+  private async freshPrices(): Promise<void> {
+    const age = this.now() - this.pricesAskedAt;
+    if (age < (this.prices ? PRICES_FRESH_MS : PRICES_RETRY_MS)) return this.pricesAsk ?? undefined;
+    this.pricesAskedAt = this.now();
+    this.pricesAsk = (async () => {
+      try {
+        const r = await (this.o.external ?? fetch)(PRICE_URL, { signal: AbortSignal.timeout(15_000) });
+        const f = r.ok ? readPrices(await r.json()) : null;
+        if (f) this.prices = f; else this.log('gold: the price file could not be read');
+      } catch (e) { this.log(`gold: no prices: ${(e as Error).message}`); }
+      this.pricesAsk = null;
+    })();
+    return this.pricesAsk;
+  }
+  async gold(): Promise<GoldView> {
+    await this.freshPrices();
+    const L = this.home.s.last, b = this.book ?? L.book;
+    return goldView({ file: this.prices, money: this.live?.money ?? L.money, skills: this.ranks.skills.ranks ?? L.skills, zone: this.zone() || b?.zone || '', level: this.live?.level ?? b?.level ?? 0 });
   }
 
   private async follow(): Promise<void> {
@@ -628,7 +686,16 @@ export class OmashuRemote {
         const hist = bagIds.length ? await this.laptop.ahPrices(bagIds) : null;
         const names: Record<string, string> = {};
         for (const [id, days] of Object.entries(hist?.items ?? {})) if (spike(days)) { const t = await this.wowhead.byId('item', +id); if (t) names[id] = t.name; }
-        const book = makeBook(bk.book, bk.prices, hist?.items ?? {}, names);
+        const raw = bk.book as Record<string, unknown> | null;
+        // 2026-11-26: WoW rewrites the save at /reload and the laptop can answer "no book" meanwhile; keep the one we
+        // have until WoW closes (tick drops it) or another character's save arrives
+        if (raw || !this.bookRaw) {
+          const other = !!raw && !!this.book && String(raw.name ?? 'Paladin') !== this.book.name && !this.live;
+          this.bookRaw = { save: raw, prices: bk.prices, hist: hist?.items ?? {}, names };
+          if (other) this.book = null;
+          this.makeTheBook();
+        }
+        const book = this.book;
         // Cheap Upgrades' items: their icon, quality and level from Wowhead (cached), for the Upgrades tab
         for (const u of book?.cu.list ?? []) {
           const t = await this.wowhead.byId('item', u.id);
@@ -639,16 +706,13 @@ export class OmashuRemote {
           if (lv) u.lvl = Number(lv);
         }
         for (const c of book?.cards ?? []) { const u = c.item && book!.cu.list.find(x => x.id === c.item); if (u && u.icon) c.icon = u.icon; }
-        // 2026-11-26: WoW rewrites the save at /reload and the laptop can answer "no book" meanwhile; keep the one we
-        // have until WoW closes (tick drops it) or another character's save arrives
-        const raw = bk.book as { name?: unknown } | null;
-        if (book || !this.book || (raw && String(raw.name ?? 'Paladin') !== this.book.name)) this.book = book;
       }
     }
     const from = this.after;
     let b = await this.laptop.chat(from);
     if (!b) return;
     this.ah = !!b.ah;
+    if (this.ah) this.ahAt = this.now();
     this.ahWin = this.ah ? b.win ?? null : null;
     this.typing = !!b.typing;
     if (this.ah && this.now() - this.itemsAskedAt > 300_000) { this.itemsAskedAt = this.now(); const it = await this.laptop.ahItems(); if (it && it.items.length) this.items = it; }
@@ -660,6 +724,7 @@ export class OmashuRemote {
     }
     // 2026-11-26: the laptop sends at most 500 lines a batch and keeps up to 1000, so a new session (or Aang just
     // started) takes more than one: after moves only to the last line received, and full batches are followed up
+    let moved = false;
     for (let n = 1; ; n++) {
       for (const l of b.lines) {
         if (l.seq <= this.after) continue;
@@ -667,7 +732,11 @@ export class OmashuRemote {
         const gl = parseGuildLine(l.raw);
         if (gl) { this.takeGuild(gl); continue; }      // the guild list: never shown as chat
         const bl = parseBagsLine(l.raw);
-        if (bl) { this.bags.take(bl, this.now()); continue; }   // the bag snapshot (OmaHome): never shown as chat either
+        if (bl) { if (this.bags.take(bl, this.now())) moved = true; continue; }   // the bag snapshot (OmaHome): never shown as chat either
+        const me = parseMeLine(l.raw);                           // level, gold, where he is (2026-12-12)
+        if (me) { if (this.live && this.live.name !== me.name) { this.bags.clear(); this.ranks.skills.clear(); this.ranks.talents.clear(); } this.live = me; moved = true; continue; }
+        const rk = parseRanksLine(l.raw);
+        if (rk) { if (this.ranks[rk.what].take(rk)) moved = true; continue; }
         const c = parseChatLine(l.raw, l.seq);
         if (!c) continue;
         // the speaker's class, sent by the laptop since chat strip v2 (2026-11-11): the phone colours the name by it
@@ -682,17 +751,6 @@ export class OmashuRemote {
         }
         const z = zoneFromRaw(l.raw);
         if (z) this.chatZone = z;
-        const d = dangerOf(c);
-        if (d) {
-          const now = this.now(), zone = z ?? this.zone();
-          this.danger.push({ ...d, zone, at: this.primed ? now : lineAt(c.t, now), seq: c.seq });
-          if (this.danger.length > 60) this.danger.splice(0, this.danger.length - 60);
-          // the buzz: an attack in the zone he's in, once per zone per 10 minutes, never for the backlog
-          if (this.primed && d.kind === 'attack' && zone && zone === this.zone() && now - (this.buzzed.get(zone) ?? -Infinity) >= DANGER_BUZZ_MS) {
-            this.buzzed.set(zone, now);
-            this.o.notify?.(`${d.text} (${zone})`);
-          }
-        }
       }
       if (b.lines.length < CHAT_BATCH || n >= 4) break;
       const more = await this.laptop.chat(this.after);
@@ -701,6 +759,8 @@ export class OmashuRemote {
     }
     if (this.lines.length > KEEP_LINES) this.lines.splice(0, this.lines.length - KEEP_LINES);
     this.primed = true;
+    if (moved) { this.makeTheBook(); this.tickTheList(); }
+    this.keepLast();
   }
 
   private takeGuild(g: { list: number; i: number; n: number; m?: GuildMember }) {
@@ -798,8 +858,11 @@ export class OmashuRemote {
       const after = Number(url.searchParams.get('after')) || 0;
       const s = url.searchParams.get('session');
       const lines = !chat ? [] : (s && s === this.session ? this.lines.filter(l => l.seq > after) : this.lines).slice(-500);
-      const book = this.book ? { level: this.book.level, at: this.book.at, cls: 'PALADIN', train: this.book.train ? this.book.train.fresh.length + this.book.train.ups.length : 0 } : null;
-      json(res, 200, { fire: this.fire, game: this.game, chat, ...(chat ? { inbox: this.inbox.unread, upd: this.updatesToday(), bagsAt: this.bags.at || null, session: this.session, whispers: this.whispers, lines, guild: this.guild, ah: this.ah, ahWin: this.ahWin, typing: this.typing, book, zone: this.zone() || null, danger: this.dangerNow() } : {}) });
+      const B = this.book ?? (chat ? null : this.home.s.last.book);
+      const book = B ? { level: B.level, at: B.at, cls: 'PALADIN', train: B.train ? B.train.fresh.length + B.train.ups.length : 0, point: this.live?.unspent ? B.next : null } : null;
+      // his phone also gets the home while WoW is closed: the list, the last bags and the last book (2026-12-12)
+      const mine = phone.chat ? { mine: true, upd: this.updatesToday(), bagsAt: (chat ? this.bags.at : this.home.s.last.bagsAt) || null, listRev: this.listRev, book } : {};
+      json(res, 200, { fire: this.fire, game: this.game, chat, ...mine, ...(chat ? { inbox: this.inbox.unread, session: this.session, whispers: this.whispers, lines, guild: this.guild, ah: this.ah, ahWin: this.ahWin, typing: this.typing, zone: this.zone() || null, town: this.town(), money: this.live?.money ?? null } : {}) });
       return;
     }
     // a suggestion's picture (sheet 21): only items on the laptop's list, the icon from Wowhead's store, kept in memory
@@ -809,7 +872,7 @@ export class OmashuRemote {
       const id = Number(itemPic);
       // the auction list's items, or an item on a profession nudge or its guide (2026-11-28)
       const onNudge = this.book?.nudges.some(n => n.item === id || n.guide.items?.some(i => i.id === id));
-      const inBags = this.bags.slots?.some(s => s.id === id) || this.home.s.errands.some(e => e.id === id);
+      const inBags = GOLD_IDS.has(id) || (this.bags.slots ?? this.home.s.last.bags)?.some(s => s.id === id) || this.home.s.errands.some(e => e.id === id);
       if (!this.items?.items.some(x => x[3] === id) && !onNudge && !inBags) { res.writeHead(404).end(); return; }
       let name = this.itemIcons.get(id);
       if (name === undefined) { const t = await this.wowhead.byId('item', id); name = t?.icon ?? null; this.itemIcons.set(id, name); if (this.itemIcons.size > 2000) this.itemIcons.delete(this.itemIcons.keys().next().value!); }
@@ -853,7 +916,8 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/api/book') {
       if (!phone.chat) { json(res, 403, { ok: false }); return; }
-      json(res, this.book ? 200 : 404, this.book ? { ...this.book, fights: FIGHTS, tree: TREE, desc: DESC, path: PATH, pad: TALENT_PAD } : { ok: false });
+      const B = this.book ?? (this.game === 'wow' ? null : this.home.s.last.book);
+      json(res, B ? 200 : 404, B ? { ...B, tree: TREE, desc: DESC, path: PATH, pad: TALENT_PAD } : { ok: false });
       return;
     }
     const icon = /^\/book\/icons\/([a-z0-9_]{3,64})\.jpg$/.exec(p)?.[1];
@@ -876,7 +940,7 @@ export class OmashuRemote {
     }
 
     // ---- OmaHome (CONTRACT.md): his phone only
-    if (req.method === 'GET' && p.startsWith('/api/omahome/') || req.method === 'GET' && ['/api/updates', '/api/errands', '/api/errands/find', '/api/bags'].includes(p)) {
+    if (req.method === 'GET' && p.startsWith('/api/omahome/') || req.method === 'GET' && ['/api/updates', '/api/errands', '/api/errands/find', '/api/bags', '/api/gold'].includes(p)) {
       if (!phone.chat) { json(res, 403, { ok: false }); return; }
       if (p === '/api/omahome/config') {
         const n = this.o.cfg.ntfy ??= {};
@@ -888,9 +952,10 @@ export class OmashuRemote {
       }
       if (p === '/api/omahome/words') { const w = loadWords(this.o.wordsFile ?? ''); json(res, 200, { version: w.version, phrases: w.phrases }); return; }
       if (p === '/api/updates') { json(res, 200, { days: byDay(this.home.s.updates), wow: this.home.s.wow }); return; }
-      if (p === '/api/errands') { json(res, 200, { list: this.home.s.errands, autoDone: this.home.s.autoDone, migrated: this.home.s.errandsMigrated }); return; }
+      if (p === '/api/errands') { json(res, 200, { list: this.home.s.errands, autoDone: this.home.s.autoDone, migrated: this.home.s.errandsMigrated, rev: this.listRev }); return; }
       if (p === '/api/errands/find') { json(res, 200, findErrands((url.searchParams.get('q') ?? '').slice(0, 60), this.zone(), loadCodex(this.o.codexFile))); return; }
       if (p === '/api/bags') { json(res, 200, await this.bagView()); return; }
+      if (p === '/api/gold') { json(res, 200, await this.gold()); return; }
       res.writeHead(404).end(); return;
     }
     // ---- music: every paired phone (Lindz's too), not only the chat ones (sheet 35 v3). The laptop's player status, cleaned to what the phone draws.
@@ -983,10 +1048,13 @@ export class OmashuRemote {
       } else {
         const list = cleanErrands(b?.list);
         if (!list) { json(res, 400, { ok: false, why: 'refused' }); return; }
-        H.errands = list;
+        // how far a line has got is counted here: a phone's older copy never turns it back
+        H.errands = list.map(e => { const o = e.act ? H.errands.find(x => x.id === e.id && x.act === e.act && x.c === e.c) : undefined; return o ? { ...e, base: o.base, got: o.got, sold: o.sold } : e; });
+        this.tickTheList();
       }
+      this.listRev++;
       this.home.save();
-      json(res, 200, { ok: true, list: H.errands, autoDone: H.autoDone, migrated: H.errandsMigrated });
+      json(res, 200, { ok: true, rev: this.listRev, list: H.errands, autoDone: H.autoDone, migrated: H.errandsMigrated });
       return;
     }
     if (p === '/api/use') {   // the Bags page: one /use per tap, through the same path as chat
@@ -1050,7 +1118,7 @@ export class OmashuRemote {
     if (p === '/api/send') {
       const ask = await body(req) as SendAsk | null;
       // "Add to Polestar" (sheet 27): /omq <quest id>, typed like any chat line; Couch Mode's allow-list still decides
-      const line = ask && typeof ask === 'object' && ('omq' in ask || 'omqdrop' in ask) ? omqLine(ask) : ask ? buildLine(ask) : null;
+      const line = ask && typeof ask === 'object' && 'omq' in ask ? omqLine(ask) : ask ? buildLine(ask) : null;
       if (!line) { json(res, 400, { ok: false, why: 'refused' }); return; }
       if (this.game !== 'wow') { json(res, 409, { ok: false, why: 'not-in-wow' }); return; }
       const r = await this.laptop.send(line);

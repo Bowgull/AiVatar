@@ -28,12 +28,11 @@ export interface BookSave {
 export interface TreeNode { sid: string; name: string; max: number; icon: string; tree: 'Holy' | 'Protection' | 'Retribution'; col: number; tier: number }
 export const TREE: TreeNode[] = JSON.parse(readFileSync(path.join(BOOK_DIR, 'tree.json'), 'utf8'));
 
-/** The levelling order for an Undead Ret paladin questing alone on a PvP realm (reports/Forever paladin talent builds.md,
- *  2026-11-27; Joshua: "whatever gets me leveled fastest and is strongest"). The six guides' shared Ret core, with
- *  Deflection (parry) first, Repentance at 30 and hit (Precision) by 48; Guardian's Favor at 59-60 for world PvP.
- *  [talent, first level, ranks], one point a level from 10. Every tier gate checked against the game's tree (tree.json):
- *  Seal of Command at 20 with 10 Ret points, Repentance at 30 with 20, Unsealed Wrath at 40 with 30. */
-export const PATH: [string, number, number][] = [['Deflection', 10, 5], ['Sanctified Judgement', 15, 3], ['Improved Judgement', 18, 2], ['Seal of Command', 20, 1], ['Pursuit of Justice', 21, 2], ['Conviction', 23, 2], ['Sacred Arbiter', 25, 1], ['Two-Handed Weapon Specialization', 26, 3], ['Conviction', 29, 1], ['Repentance', 30, 1], ['Vengeance', 31, 3], ['Vindication', 34, 1], ['Champion of the Light', 35, 5], ['Unsealed Wrath', 40, 1], ['Divine Intellect', 41, 5], ['Precision', 46, 3], ['Divine Strength', 49, 5], ['Improved Seals', 54, 5], ["Guardian's Favor", 59, 2]];
+/** The leveling order (Joshua 2026-12-12): Whiter's hybrid on Mobalytics, which quests alone and heals 5-man dungeons
+ *  (mockups omashu/bunji-build-2026-12-12.md). [talent, first level, ranks], one point a level from 10; ends 31 Holy / 20 Ret. */
+export const PATH: [string, number, number][] = [['Benediction', 10, 5], ['Sanctified Judgement', 15, 3], ['Improved Judgement', 18, 2], ['Pursuit of Justice', 20, 2], ['Seal of Command', 22, 1],
+  ['Divine Strength', 23, 5], ['Conviction', 28, 3], ['Reverence', 31, 2], ['Improved Seals', 33, 3], ['Illumination', 36, 5], ['Oath of Light', 41, 1], ['Divine Favor', 42, 1], ['Holy Conduit', 43, 2],
+  ['Divine Precision', 45, 1], ['Holy Shock', 46, 1], ['Consecrated Ground', 47, 2], ['Boundless Light', 49, 2], ['Holy Power', 51, 5], ["Light's Vigil", 56, 1], ['Sacred Arbiter', 57, 1], ['Two-Handed Weapon Specialization', 58, 3]];
 
 /** Each point of the path in order: the level it is taken at, and the rank it brings that talent to. */
 const POINTS: { name: string; lvl: number; rank: number }[] = (() => {
@@ -43,7 +42,7 @@ const POINTS: { name: string; lvl: number; rank: number }[] = (() => {
 })();
 
 /** Talents that change the pad (OmaPad v4 map), for the talents tab. */
-export const TALENT_PAD: Record<string, string> = { 'Seal of Command': 'Takes Righteousness\'s spot: RT + Y', 'Repentance': 'New on your pad: LT + B', 'Unsealed Wrath': 'Second Seal arrives: RT + D-right' };
+export const TALENT_PAD: Record<string, string> = { 'Seal of Command': 'Takes Righteousness\'s spot: RT + Y' };
 
 export const DESC: Record<string, string> = {
   'Deflection': '+1% parry per rank.', 'Conviction': 'More critical strikes with all spells and attacks.',
@@ -55,6 +54,8 @@ export const DESC: Record<string, string> = {
   'Repentance': 'Puts a mob to sleep for up to 6 sec; any damage wakes it. Seal of Command\'s Judgement hits it twice as hard.', 'Benediction': 'Instant spells (Judgement, Holy Strike, Seals) cost less mana. Less drinking.',
   'Champion of the Light': 'Intellect becomes spell damage; Hammer of Wrath casts faster.',
   'Unsealed Wrath': 'Hits store copies of your Seal (up to 3, 15 sec). Hit with a different Seal and each copy gets its normal chance to go off. Optional: costs a second Seal.', 'Divine Strength': '+2% Strength per rank.',
+  'Illumination': 'A heal that crits gives you mana back.', 'Oath of Light': 'Swear it on your tank: your Holy Shock and Flash of Light heal them for more.', 'Divine Favor': 'Your next heal is a sure crit.',
+  'Holy Shock': 'Instant: heals a friend or hurts an enemy.', 'Holy Power': 'More crit on your Holy spells.',
   'Reverence': '30% of mana regen keeps going while you cast.', 'Improved Seals': '+3% Seal and Judgement damage per rank.',
   'Divine Intellect': '+2% Intellect per rank. Opens Precision, and more Intellect feeds Champion of the Light.', 'Precision': '+1% hit per rank: swings, Judgement and spells. Fewer misses in a gank.',
   'Vindication': "Your hits can lower the target's attack power and raise yours, up to 3%.",
@@ -194,21 +195,6 @@ export const WEAPON_MASTERS: Record<string, { where: string; cost: number; from:
   'Two-Handed Axes': { where: 'Sayoc, Orgrimmar', cost: 1000, from: 12, icon: 'inv_axe_04', for: 'the Axe of Orgrimmar and Corpsemaker' },
   'Polearms': { where: 'Archibald, Undercity', cost: 10000, from: 32, minLvl: 20, icon: 'inv_spear_04', for: 'the Harpoon of Command at 35' },
 };
-/** Errands for the next town trip: each weapon skill he doesn't have yet, once due and while a weapon that needs it would
- *  still be an upgrade; plate armor at 40 (his class trainer) until he wears it. */
-export interface Learn { skill: string; where: string; cost: number; icon: string; why: string }
-export function learnErrands(level: number, skills: Record<string, number>, myDps: number, spells: Set<string>): Learn[] {
-  const out: Learn[] = [];
-  for (const [skill, m] of Object.entries(WEAPON_MASTERS)) {
-    if (skills[skill] !== undefined || level < m.from || level < (m.minLvl ?? 0)) continue;
-    if (!LADDER.some(r => r.skill === skill && r.dps > myDps + 0.5)) continue;
-    out.push({ skill, where: m.where, cost: m.cost, icon: m.icon, why: 'For ' + m.for });
-  }
-  if (level >= 40 && level < 43 && skills['Plate Mail'] === undefined && !spells.has('Plate Mail'))
-    out.push({ skill: 'Plate Mail', where: 'your paladin trainer', cost: 0, icon: 'inv_chest_plate01', why: 'Every armor upgrade from 40 is plate' });
-  return out;
-}
-
 /** Forsaken paladin class quests (Polestar's Horde guides "Tyr's Watch and Redemption" and "Moonsilver Blade and
  *  Wolfsbane", quest ids from its quest data, 2026-11-27). Each reads as done by the spell it gives, the last quest of its
  *  chain (`ends`), or its own id; OmaBook saves exactly these ids. The Moonsilver Blade and Wolfsbane are the weapon
@@ -309,37 +295,6 @@ export const DETOURS: DetourQuest[] = [
   { id: 7877, name: "The Treasure of the Shen'dralar", lvl: 60, min: 56, zone: 'Dire Maul', giver: "Shen'dralar Ancient", reward: 'Bonecrusher', dps: 53.8, icon: 'inv_hammer_15', note: 'Dire Maul.', skill: 'Two-Handed Maces' },
   { id: 5466, name: 'The Lich, Ras Frostwhisper', lvl: 60, min: 57, zone: 'Western Plaguelands', giver: 'Magistrate Marduke', reward: 'Warblade of Caer Darrow', dps: 57.4, icon: 'inv_sword_25', note: 'A Scholomance chain.', skill: 'Two-Handed Swords' },
 ];
-/** The Now page's detours for this level (sheet 27): of the two-handers that beat what he holds and are within reach
- *  (he can take it within 3 levels, it is at most 10 levels off), the nearest and the biggest; only when that makes
- *  fewer than two, the nearest armor or XP quest he can take now. Never a quest done or outgrown (2 levels past it). */
-export interface Detour extends DetourQuest { /** times his weapon's DPS (two-handers, when his DPS is known) */ gain?: number; /** in his zone now */ here: boolean; /** the weapon skill to learn first, and where (2026-11-28) */ learn?: string }
-/** A detour weapon is worth the trip at 25% better than what he holds (DECISIONS 2026-11-28); with no weapon read, any upgrade. */
-export const WORTH = 1.25;
-export function worthIt(dps: number, myDps: number): boolean { return myDps > 0 ? dps >= myDps * WORTH : dps > 0; }
-/** A detour quest already in his log whose weapon no longer pays (he found better): the phone offers to drop it. */
-export interface Drop { id: number; name: string; reward: string; dps: number; mine: number; icon: string }
-export function drops(log: unknown, myDps: number, done: Set<number>): Drop[] {
-  if (!Array.isArray(log) || !(myDps > 0)) return [];
-  const inLog = new Set(log.map(Number).filter(Number.isInteger));
-  return DETOURS.filter(d => d.dps && inLog.has(d.id) && !done.has(d.id) && !worthIt(d.dps, myDps))
-    .map(d => ({ id: d.id, name: d.name, reward: d.reward, dps: d.dps!, mine: myDps, icon: d.icon }));
-}
-export function detours(level: number, myDps: number, done: Set<number>, zone: string, skills: Record<string, number> = {}): Detour[] {
-  const open = DETOURS.filter(d => !done.has(d.id) && d.lvl + 2 >= level);
-  // 2026-11-28 (Joshua: "if I'm going to go out of my way for a quest item, it should be a decent upgrade"): 25% better
-  const weapons = open.filter(d => d.dps && d.min <= level + 3 && d.lvl <= level + 10 && worthIt(d.dps, myDps)).sort((a, b) => a.lvl - b.lvl || a.id - b.id);
-  const pick: DetourQuest[] = [];
-  if (weapons.length) pick.push(weapons[0]);
-  const big = [...weapons].sort((a, b) => b.dps! - a.dps! || a.lvl - b.lvl)[0];
-  if (big && !pick.includes(big)) pick.push(big);
-  for (const d of open.filter(d => !d.dps && d.min <= level).sort((a, b) => a.lvl - b.lvl)) { if (pick.length >= 2) break; pick.push(d); }
-  const learn = (d: DetourQuest) => {
-    if (!d.skill || skills[d.skill] !== undefined || !Object.keys(skills).length) return {};   // no skills read yet: say nothing
-    const m = WEAPON_MASTERS[d.skill];
-    return { learn: `Learn ${d.skill} first${m ? ` (${m.where.replace(/^.*, /, '')})` : ''}` };
-  };
-  return pick.map(d => ({ ...d, ...(d.dps && myDps > 0 ? { gain: Math.round(d.dps / myDps * 10) / 10 } : {}), here: !!zone && d.zone === zone, ...learn(d) }));
-}
 /** The two profession switches (DECISIONS 2026-11-27), as errands once due, until the new one is learned. */
 export interface Swap { lvl: number; from: string; to: string; icon: string }
 export function swaps(level: number, skills: Record<string, number>): Swap[] {
@@ -614,10 +569,10 @@ export interface BookView {
   /** The road ahead (sheet 25): one point a level, and what he took off the path. */
   road: RoadPoint[]; off: OffPath[];
   bracket: string;
-  /** The WoW home's Now page (sheet 27): quests worth a detour, the two profession switches once due, bag counts. */
+  /** The WoW home's Now page (sheet 27): the two profession switches once due, bag counts. */
   /** Professions and gold (2026-11-28): at most 3 nudges, each with the guide a tap opens. */
   nudges: Nudge[];
-  detours: Detour[]; swaps: Swap[]; bags: Record<string, number>; /** weapon skills and plate to learn next time in town */ learn: Learn[]; /** detour quests in his log no longer worth it */ drops: Drop[];
+  swaps: Swap[]; bags: Record<string, number>;
   /** What he holds: its DPS (0 = unknown) and a plain word for it ("mace"). */
   weapon: { dps: number; word: string };
   /** Cheap Upgrades (sheet 17): its mode (rich = biggest in budget), budget in copper, and its list from the last scan.
@@ -639,36 +594,20 @@ const slotName = (v: unknown) => typeof v === 'number' ? SLOT_NAMES[v] ?? '' : t
 export interface RoadPoint { lvl: number; name: string; rank: number }
 /** Talents he has that the path doesn't (or more ranks than it takes), with a calm line on what it changes. */
 export interface OffPath { name: string; ranks: number; note: string }
-/** The road from where he is (the talents tab, sheet 25; Joshua 2026-11-27): every path point he doesn't have yet, in
- *  the path's order, one a level from his next point. Going off the path never breaks it (the talent research's rule:
- *  keep spending in Ret, take the next point on the list): off-path points still count toward rows, they only move
- *  the rest of the road later. Benediction instead of Deflection (both row 1): finish whichever has more to 5. */
-export function road(ranks: Record<string, number>): { road: RoadPoint[]; off: OffPath[]; capstone: number | null } {
+/** The road from where he is: every path point he doesn't have yet, in the path's order, one a level from his next
+ *  point. Going off the path never breaks it: a point spent elsewhere still counts, it only moves the rest later. */
+export function road(ranks: Record<string, number>): { road: RoadPoint[]; off: OffPath[] } {
   const has = (n: string) => ranks[n] ?? 0;
   const spent = Object.values(ranks).reduce((a, r) => a + (r > 0 ? r : 0), 0);
-  let pts = POINTS.filter(p => has(p.name) < p.rank).map(p => ({ name: p.name, rank: p.rank }));
-  const ben = has('Benediction'), swap = ben > 0 && ben >= has('Deflection') && has('Deflection') < 5;
-  if (swap) {   // Benediction takes Deflection's place in the order
-    const at = pts.findIndex(p => p.name === 'Deflection');
-    pts = pts.filter(p => p.name !== 'Deflection');
-    const add = []; for (let r = ben + 1; r <= 5; r++) add.push({ name: 'Benediction', rank: r });
-    pts.splice(at < 0 ? 0 : at, 0, ...add);
-  }
-  const out = pts.map((p, k) => ({ lvl: spent + 10 + k, ...p })).filter(p => p.lvl <= 60);
-  const cap = out.find(p => p.name === 'Unsealed Wrath')?.lvl ?? null;
+  const out = POINTS.filter(p => has(p.name) < p.rank).map((p, k) => ({ lvl: spent + 10 + k, name: p.name, rank: p.rank })).filter(p => p.lvl <= 60);
   // what the path would have by now (his first `spent` points): anything past that is off the road or taken early
-  const byNow: Record<string, number> = {}; for (const p of POINTS.slice(0, spent)) byNow[p.name] = p.rank;
-  const off: OffPath[] = [];
-  for (const t of TREE) {
-    const h = has(t.name); if (h <= (byNow[t.name] ?? 0) || t.name === 'Benediction' && swap) continue;
-    if (t.name === 'Deflection' && swap) continue;
-    const extra = h - (byNow[t.name] ?? 0);
-    off.push({ name: t.name, ranks: h, note: t.name === 'Benediction' && !swap
-      ? `Not on the road, and that's fine: it saves mana instead. Deflection comes first now; Benediction stays as it is.`
-      : `Not on the road, and that's fine: ${extra === 1 ? 'that point still counts' : 'those points still count'} toward its row.${cap && cap > 40 ? ` Unsealed Wrath moves to ${cap}.` : cap ? ` Unsealed Wrath still lands at ${cap}.` : ''}` });
-  }
-  if (swap) off.unshift({ name: 'Benediction', ranks: ben, note: `Not on the road, and that's fine: it saves mana instead of parrying. Finish it to 5.${cap ? ` Unsealed Wrath ${cap > 40 ? 'moves to' : 'still lands at'} ${cap}.` : ''}` });
-  return { road: out, off, capstone: cap };
+  const total: Record<string, number> = {}; for (const p of POINTS) total[p.name] = p.rank;
+  const off = TREE.filter(t => has(t.name) > (total[t.name] ?? 0)).map(t => ({ name: t.name, ranks: has(t.name), note: 'Not on the road. It still counts toward its row.' }));
+  return { road: out, off };
+}
+/** The ranks the path has at a level, for when the game didn't say which talents he took. */
+export function pathRanks(points: number): Record<string, number> {
+  const r: Record<string, number> = {}; for (const p of POINTS.slice(0, Math.max(0, points))) r[p.name] = p.rank; return r;
 }
 
 /** The talent the next unspent point goes in (the first point of the road), or null. */
@@ -695,6 +634,8 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}, hist
   const level = Math.max(1, Math.min(60, Math.floor(num(s.level, 1))));
   const ranks: Record<string, number> = {};
   for (const [k, v] of Object.entries(s.talents ?? {})) if (typeof v === 'number') ranks[k] = v;
+  // the save often has no talents at all (the game empties the list as it shuts down): then he is taken to be on the path
+  if (!Object.keys(ranks).length && level > 10) Object.assign(ranks, pathRanks(level - 9 - Math.max(0, Math.floor(num(s.unspent)))));
   const bags: Record<string, number> = {};
   for (const [k, v] of Object.entries(s.bags ?? {})) if (typeof v === 'number' && v > 0) bags[k] = v;
   const skills = s.skills ?? {};
@@ -808,11 +749,6 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}, hist
     if (bd) stock('Bandage', BANDAGE, 10, 5, () => ['you make it'], () => `First Aid ${fa}`, { ...bd, lvl: 1 });
   }
 
-  // the WoW home's Now page (sheet 27)
-  const doneIds = new Set<number>([...doneSet].map(Number).filter(Number.isInteger));
-  const dets = detours(level, myDps, doneIds, typeof s.zone === 'string' ? s.zone : '', skills);
-  const learn = learnErrands(level, skills, myDps, known);
-  const drop = drops(s.log, myDps, doneIds);
   const sw = swaps(level, skills);
   const caps: Record<string, number> = {};
   for (const [k, v] of Object.entries(s.caps ?? {})) if (typeof v === 'number' && v > 0) caps[k] = v;
@@ -834,7 +770,7 @@ export function makeBook(raw: unknown, prices: Record<string, number> = {}, hist
     spec: spec && spec[1] > 0 ? spec[0] : '', zone: typeof s.zone === 'string' ? s.zone : '', at: num(s.at), money: Math.max(0, Math.floor(num(s.money))),
     cards, restock, fine: fine.length ? `All stocked: ${fine.join(', ')}.` : '',
     ranks, next: nt?.name ?? nextTalent(ranks, level + 1)?.name ?? null, ...(({ road: r, off }) => ({ road: r, off }))(road(ranks)),
-    nudges, detours: dets, swaps: sw, learn, drops: drop, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
+    nudges, swaps: sw, bags, weapon: { dps: myDps, word: weaponWord(owned?.sub) }, bracket: level < 20 ? '1-20' : level < 40 ? '20-40' : '40+',
     cu: {
       rich: s.cu?.rich === true, max: num(s.cu?.max) > 0 ? num(s.cu?.max) : null,
       list: cuRows.filter(u => Number.isInteger(u.id) && num(u.id) > 0 && typeof u.name === 'string').slice(0, 10)
