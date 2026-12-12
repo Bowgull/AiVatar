@@ -442,6 +442,8 @@ export class OmashuRemote {
   /** Goes up whenever the list changes, so every phone page knows to read it again. */
   private listRev = 1;
   private ahAt = -Infinity;
+  private bookRev = 1;
+  private bookSig = '';
   /** Who in the guild is online (sheet 11): the last complete list from the add-on; null until one arrives. */
   guild: GuildMember[] | null = null;
   private guildParts: { list: number; n: number; got: (GuildMember | undefined)[] } | null = null;
@@ -633,7 +635,11 @@ export class OmashuRemote {
     if (this.live && !me) { this.book = null; return; }      // another class is on: Bunji's book waits
     const book = makeBook(raw, r?.prices ?? {}, r?.hist ?? {}, r?.names ?? {});
     if (book && this.book && book.cu.list.length) for (const u of book.cu.list) { const o = this.book.cu.list.find(x => x.id === u.id); if (o) Object.assign(u, { icon: o.icon, q: o.q, lvl: o.lvl }); }
-    if (book) this.book = book;
+    if (!book) return;
+    this.book = book;
+    // the phone reads the whole book again only when something it draws from it changed (never for a kill's xp)
+    const sig = JSON.stringify([book.name, book.level, book.at, book.ranks, book.next, book.train, book.spec]);
+    if (sig !== this.bookSig) { this.bookSig = sig; this.bookRev++; }
   }
   /** What to show of him while WoW is closed: the last things seen. Saved at most once a minute, and when WoW closes. */
   private lastSavedAt = -Infinity;
@@ -848,7 +854,7 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/emotes.json') { send(res, 200, readFileSync(CATALOG_FILE), 'application/json'); return; }
     if (req.method === 'GET' && p === '/api/favourites') { json(res, 200, { favourites: phone.favourites ?? CATALOG.favourites }); return; }
-    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js', '/gameicons.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
+    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js', '/gameicons.js', '/omamoment.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
 
     if (req.method === 'GET' && p === '/api/poll') {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book
@@ -859,7 +865,7 @@ export class OmashuRemote {
       const s = url.searchParams.get('session');
       const lines = !chat ? [] : (s && s === this.session ? this.lines.filter(l => l.seq > after) : this.lines).slice(-500);
       const B = this.book ?? (chat ? null : this.home.s.last.book);
-      const book = B ? { level: B.level, at: B.at, cls: 'PALADIN', train: B.train ? B.train.fresh.length + B.train.ups.length : 0, point: this.live?.unspent ? B.next : null } : null;
+      const book = B ? { level: B.level, rev: B === this.book ? this.bookRev : 0, xp: B.xpPct, cls: 'PALADIN', train: B.train ? B.train.fresh.length + B.train.ups.length : 0, point: this.live?.unspent ? B.next : null } : null;
       // his phone also gets the home while WoW is closed: the list, the last bags and the last book (2026-12-12)
       const mine = phone.chat ? { mine: true, upd: this.updatesToday(), bagsAt: (chat ? this.bags.at : this.home.s.last.bagsAt) || null, listRev: this.listRev, book } : {};
       json(res, 200, { fire: this.fire, game: this.game, chat, ...mine, ...(chat ? { inbox: this.inbox.unread, session: this.session, whispers: this.whispers, lines, guild: this.guild, ah: this.ah, ahWin: this.ahWin, typing: this.typing, zone: this.zone() || null, town: this.town(), money: this.live?.money ?? null } : {}) });

@@ -62,17 +62,15 @@ export const test = base.extend<{ errors: string[]; guard: void; shot: (name: st
   },
 })
 
-/** Pair (the /pair/<key> link sets the cookie and is the remote) and wait for WoW's coin. */
+/** Pair (the /pair/<key> link sets the cookie and is the remote) */
 export async function pair(page: Page) {
   await page.goto(process.env.E2E_PAIR!)
-  await expect(page.locator('.wowcoin.on')).toBeVisible({ timeout: 20_000 })
 }
 
-/** The WoW home on a page of it: 'now' | 'chat' | 'pad' | 'book'. */
-export async function openHome(page: Page, p?: 'now' | 'chat' | 'pad' | 'book') {
+/** The WoW home on a page of it: 'now' | 'chat' | 'gold' | 'pad'. */
+export async function openHome(page: Page, p?: 'now' | 'chat' | 'gold' | 'pad') {
   await pair(page)
-  await page.locator('.wowcoin.on').click()
-  await expect(page.locator('.wh')).toBeVisible()
+  await expect(page.locator('.wh')).toBeVisible({ timeout: 20_000 })   // it opens by itself
   if (p) {
     await page.locator(`.wh .hbar .bk[data-p="${p}"]`).click()
     await expect(page.locator(`.wh .hbar .bk.on[data-p="${p}"]`)).toBeVisible()

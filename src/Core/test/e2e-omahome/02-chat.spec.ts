@@ -46,7 +46,7 @@ test.describe('chat', () => {
     await openHome(page, 'chat')
     await tab(page, 'guild')
     await laptop.say('[Party] Ana Reyes: pull in five')
-    const banner = page.locator('.cwrap .cbanner')
+    const banner = page.locator('.wh .drop')
     await expect(banner).toContainText('pull in five')
     await shot('banner')
     await banner.click()

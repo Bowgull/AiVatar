@@ -5,16 +5,17 @@
 (function (root) {
   'use strict';
   // Each buzz as steps, so they can be told apart with eyes closed (PLAN.md feature 2): a light tap on keys, two soft taps
-  // for a whisper, a warning and two heavy knocks for danger, a bright success for a sale.
+  // for a whisper, a bright success for a sale, a firm knock for a mouse click and the lightest tick for each step of the wheel.
   var PATTERNS = {
     tap: [['impact', 'LIGHT']],
     whisper: [['impact', 'LIGHT'], ['wait', 110], ['impact', 'LIGHT']],
-    danger: [['notification', 'WARNING'], ['wait', 180], ['impact', 'HEAVY'], ['wait', 180], ['impact', 'HEAVY']],
+    click: [['impact', 'MEDIUM']],
+    scroll: [['selection']],
     sale: [['notification', 'SUCCESS'], ['wait', 140], ['impact', 'MEDIUM']],
     send: [['impact', 'MEDIUM']],
     error: [['notification', 'ERROR']],
   };
-  var VIBRATE = { tap: 8, whisper: [20, 90, 20], danger: [60, 120, 60, 120, 60], sale: [30, 60, 90], send: 12, error: [40, 60, 40] };
+  var VIBRATE = { tap: 8, whisper: [20, 90, 20], click: 10, scroll: 4, sale: [30, 60, 90], send: 12, error: [40, 60, 40] };
 
   function create(win) {
     win = win || root;
@@ -37,6 +38,7 @@
               var s = steps[i];
               try {
                 if (s[0] === 'wait') await wait(s[1]);
+                else if (s[0] === 'selection') { if (H.selectionChanged) await H.selectionChanged(); }
                 else if (s[0] === 'impact') await H.impact({ style: s[1] });
                 else if (s[0] === 'notification') await H.notification({ type: s[1] });
               } catch (e) { /* a missing haptic is never an error */ }

@@ -78,16 +78,15 @@ test('page wiring: loaded and served; a hold swallows its tap; never touches the
   assert.doesNotMatch(sayFns, /FireGate|startTalk|OmaTalk|\/api\/(wake|sleep|send|use)/, 'Say it only speaks and shows');
   assert.match(sayFns, /if\(talk\)return/, 'nothing is said while he is talking');
   assert.match(PAGE, /sayOn\(logEl,logWord\)/, 'chat words');
-  assert.match(PAGE, /querySelectorAll\('\.it'\)\.forEach\(e=>sayOn\(/, 'errand rows');
-  assert.match(PAGE, /querySelectorAll\('\.bs'\)\.forEach\(e=>sayOn\(/, 'bag slots: a hold says it, never uses it');
+  assert.match(PAGE, /querySelectorAll\('\[data-i\]'\)\.forEach\(e=>\{sayOn\(/, 'list rows');
+  assert.match(PAGE, /querySelectorAll\('\.slot\[data-i\]'\)\.forEach\(e=>\{sayOn\(/, 'bag slots: a hold says it, never uses it');
   assert.match(PAGE, /how it’s usually said/);
   assert.match(sayFns, /if\(I\.sourced\)/, 'the label only with a source');
 });
 
-test('calm talk (sheet 76): one flat 64 pt mic key, a 236 px listening panel with 48 pt ✕ and ✓, no buzz while listening', () => {
+test('calm talk (sheet 76): one round 72 pt mic key (mockup 83), a 236 px listening panel with 48 pt ✕ and ✓, no buzz while listening', () => {
   const css = (re: RegExp) => { const m = re.exec(PAGE); assert.ok(m, String(re)); return m![1]; };
-  assert.equal(css(/\.cwrap \.plainmic\{width:(\d+)px;height:64px/), '64');
-  assert.match(PAGE, /\.cwrap \.plainmic\{[^}]*background:#e8a940;box-shadow:0 0 0 1px #6a3e10/);
+  assert.equal(css(/\.cwrap \.plainmic\{border-radius:50%;width:(\d+)px;height:72px/), '72');
   assert.equal(css(/\.wh \.cwrap \.talk2\.on\{height:(\d+)px\}/), '236');
   assert.match(PAGE, /\.cwrap \.listen \.x,\.cwrap \.listen \.ok\{[^}]*width:48px;height:48px/);
   const talkFns = PAGE.slice(PAGE.indexOf('function startTalk('), PAGE.indexOf('// the waveform:'));

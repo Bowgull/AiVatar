@@ -236,23 +236,9 @@ svg.px{shape-rendering:crispEdges}
 .tpad .key svg{width:30px;height:30px}
 .tpad .key.down{background:linear-gradient(#24140a,#2e1a0c);box-shadow:inset 0 5px 0 #0a0503,inset 0 0 18px #ffd36b33,0 0 0 2px #0a0503}
 @keyframes trise{from{transform:translateY(8px);opacity:0}}
-.tpad .slot{flex:1;min-width:0;height:60px;border-radius:10px;background:#120a05;box-shadow:inset 0 3px 8px #000,inset 0 0 0 2px #3a2412,0 1px 0 #5a3a20;display:flex;align-items:center;gap:10px;padding:0 12px;transition:box-shadow .2s ease-out}
-.tpad .slot svg{width:22px;height:22px;flex:none}
-.tpad .slot input::placeholder{color:#ff9a7a}
-.tpad .slot input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:500 17px Figtree,system-ui,sans-serif;color:#f0e2bf;caret-color:#ffd36b;-webkit-user-select:text;user-select:text}
-.tpad .slot:focus-within{box-shadow:inset 0 3px 8px #000,inset 0 0 0 2px #ffd36b88,0 0 14px #ffd36b33}
-.tpad .slot.no{box-shadow:inset 0 3px 8px #000,inset 0 0 0 2px #b5413a}
-.tpad .slot.sent{box-shadow:inset 0 3px 8px #000,inset 0 0 0 2px #ffd36b,0 0 18px #ffd36b66}
 /* the window lever (sheet 21, drawn flat in sheet 78's look): left = Improved Forever's window, right = the game's own.
    The ember thumb goes to the tapped side at once (a ring while WoW hasn't said); it fills and the glyph turns dark once
    WoW reports that window up. Refused: a red flash and the thumb goes back. */
-.tpad .lev{position:relative;flex:none;display:flex;width:104px;height:44px;border-radius:12px;background:#120d09;box-shadow:inset 0 0 0 1px #3a2a18;cursor:pointer;touch-action:manipulation;transition:box-shadow .2s ease-out}
-.tpad .lev .th{position:absolute;left:4px;top:4px;width:46px;height:36px;border-radius:9px;background:#e8a940;opacity:0;transition:transform .3s cubic-bezier(.3,1.4,.6,1),background .22s ease-out,box-shadow .22s ease-out,opacity .15s}
-.tpad .lev.a .th,.tpad .lev.b .th{opacity:1}.tpad .lev.b .th{transform:translateX(50px)}
-.tpad .lev .th.wait{background:transparent;box-shadow:inset 0 0 0 1.5px #e8a940}
-.tpad .lev .ic{position:relative;z-index:1;flex:1;display:grid;place-items:center;color:#9c8460;transition:color .22s ease-out}
-.tpad .lev .ic.lit{color:#2a1606}.tpad .lev .ic.wait{color:#e8a940}
-.tpad .lev.no{box-shadow:inset 0 0 0 1px #d0503a}.tpad .lev.no .th{background:#d0503a;box-shadow:none}
 .tpad .sugg{display:flex;flex-direction:column;gap:5px;z-index:1}
 .tpad .sugg:empty{display:none}
 .tpad .sg img{width:30px;height:30px;border-radius:5px;box-shadow:0 0 0 2px #000;flex:none}
@@ -280,7 +266,7 @@ svg.px{shape-rendering:crispEdges}
 .tpad .bar+.bar{border-left:2px solid #0a0503}
 .tpad .bar.down{background:linear-gradient(#24140a,#2e1a0c);box-shadow:inset 0 5px 0 #0a0503,inset 0 0 18px #ffd36b33}
 .tpad.kb{bottom:auto;box-shadow:0 0 0 6px var(--wood),0 0 0 9px var(--wood-dark),inset 0 0 0 2px #120803,0 0 0 100vmax #000d}.tpad.kb .surf,.tpad.kb .bars{display:none}   /* typing: the rest of the screen dims, nothing under it to hit */
-@media (prefers-reduced-motion:reduce){.tpad{animation:none}.tpad .tslot{animation:none}.tpad .lev .th,.tpad .lev .ic,.tpad .slot{transition:none}}
+@media (prefers-reduced-motion:reduce){.tpad{animation:none}.tpad .tslot{animation:none}}
 /* ---------- the WoW home (sheets 27 and 28 C, approved 2026-11-27): one coin on the campfire opens one home with a bar
    of wood keys along the bottom, Now · Chat · Pad · Book. Lifted from the mockups; arrive 300 ms on the arrive curve,
    leave 160 ms, pages fade in 220 ms, chat pages push 280 ms (back 160 ms). ---------- */
@@ -313,9 +299,7 @@ svg.px{shape-rendering:crispEdges}
 .wowcoin .n{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#c8509a;color:#fff;font:600 13px "Pixelify Sans";display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px #2a0a1a}
 .wowcoin .dot{position:absolute;top:-2px;left:-4px;width:14px;height:14px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 2px #3a1a08,0 0 10px var(--hot)}
 @keyframes wcbr{0%,100%{box-shadow:0 0 0 3px #3a1a08,inset 0 -5px 0 #5a2a0a,0 0 16px #ffb84a44}50%{box-shadow:0 0 0 3px #3a1a08,inset 0 -5px 0 #5a2a0a,0 0 30px #ffb84aaa}}
-.whdim{position:absolute;inset:0;z-index:6;background:#000b;animation:whdi .3s var(--arrive)}
 @keyframes whdi{from{opacity:0}}
-.whdim.out{opacity:0;transition:opacity .16s var(--leave)}
 .wh{position:absolute;left:10px;right:10px;top:max(56px,calc(env(safe-area-inset-top,0px) + 8px));bottom:max(14px,env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:7;
   background:#f1e4c3;border-radius:30px;box-shadow:0 0 0 7px #b8662c,0 0 0 10px #6a3412,0 -10px 40px #000a;display:flex;flex-direction:column;color:#2a1a0e;
   animation:whup .3s var(--arrive);touch-action:auto}
@@ -358,36 +342,7 @@ svg.px{shape-rendering:crispEdges}
 /* Now */
 .wh .k{font:12px "Pixelify Sans";color:#9a8f78;letter-spacing:.6px;margin:4px 2px 7px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline}
 .wh .k b{color:#c8b890;font-weight:400}
-.wh .danger{display:flex;gap:10px;align-items:center;border-radius:12px;padding:9px 10px;margin-bottom:12px;background:linear-gradient(90deg,#3a1408,#22100a);box-shadow:inset 0 0 0 2px #ff8a5a88}
-.wh .danger img{width:34px;height:34px;border-radius:6px;box-shadow:0 0 0 2px #000;flex:none}
-.wh .danger .ti{font:600 15px Figtree,system-ui;color:#ffd0b8}.wh .danger .de{font:12px Figtree,system-ui;color:#c89a80;margin-top:1px;overflow-wrap:anywhere}
-.wh .danger .ago{margin-left:auto;font:600 11px "Pixelify Sans";color:#ff9a7a;flex:none;text-align:right}
-.wh .er{background:#1a120b;border-radius:12px;box-shadow:inset 0 0 0 2px #2a1a0e;padding:9px 10px;margin-bottom:7px}
-.wh .er .top,.wh .dtc .top{display:flex;align-items:center;gap:9px}
-.wh .er .top img.sw{width:34px;height:34px;border-radius:6px;box-shadow:0 0 0 2px #000;flex:none}
 .wh .ti{font:600 15px Figtree,system-ui;color:#fff3d8;line-height:1.15}.wh .de{font:12px/1.35 Figtree,system-ui;color:#a8987a}
-.wh .er .cost{margin-left:auto;font:600 14px Figtree,system-ui;color:#f0e2bf;flex:none}
-.wh .spells{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.wh .spells img{width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 2px #000,0 0 0 3px #c8962e}
-.wh .it{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid #2a1a0e;cursor:pointer;min-height:46px}
-.wh .it:first-child{border-top:0}
-.wh .it img,.wh .noimg{width:34px;height:34px;border-radius:6px;box-shadow:0 0 0 2px #000;flex:none;background:#2a1a0e}
-.wh .it .ti{flex:1;min-width:0;transition:color .3s,opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wh .it .q{font:600 13px "Pixelify Sans";color:#c8b890}
-.wh .tick{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 2px #6a4a2a;background:#120a05;display:grid;place-items:center;transition:background .2s,box-shadow .2s}
-.wh .tick svg{width:16px;height:16px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s var(--spring)}
-.wh .it.done .tick{background:#3a2a10;box-shadow:inset 0 0 0 2px var(--hot)}.wh .it.done .tick svg{opacity:1;transform:scale(1)}
-.wh .it.done .ti{color:#7a6a50;text-decoration:line-through;text-decoration-color:#7a6a5088}
-.wh .add{display:flex;align-items:center;gap:9px;margin-top:6px;padding:9px 10px;min-height:44px;border-radius:10px;background:#120a05;box-shadow:inset 0 0 0 2px #3a2412;font:600 14px Figtree,system-ui;color:#9a8f78;cursor:pointer}
-.wh .add svg{width:20px;height:20px}
-.wh .it:active,.wh .add:active{filter:brightness(.85)}
-.wh .dtc{background:#1a120b;border-radius:12px;box-shadow:inset 0 0 0 2px #2a1a0e;padding:9px 10px;margin-bottom:8px}
-.wh .dtc .top{gap:10px}
-.wh .dtc img.rw{width:42px;height:42px;border-radius:7px;box-shadow:0 0 0 2px #000,0 0 0 3px #4a6aff88;flex:none}
-.wh .dtc .rwn{font:600 13px Figtree,system-ui;color:#4a90ff}
-.wh .dtc .de{margin-top:2px}
-.wh .dtc .gain{margin-left:auto;text-align:right;flex:none;font:600 15px "Pixelify Sans";color:#2fdc3a}
-.wh .dtc .gain small{display:block;font:11px "Pixelify Sans";color:#8a7b63}
 .wh .pgo{margin-top:9px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
   font:600 14px "Pixelify Sans";color:#2a1405;background:linear-gradient(#e0b04a,#a8761e);box-shadow:inset 0 -4px 0 #6a4a1a,inset 0 2px 0 #fff3c0,0 0 0 2px #3a1a08;transition:transform .06s}
 .wh .pgo:active{transform:translateY(2px)}
@@ -395,14 +350,6 @@ svg.px{shape-rendering:crispEdges}
 .wh .pgo.no{background:#2a1c0e;color:#ff9a7a;box-shadow:inset 0 0 0 2px #b5413a}
 .wh .pgo.busy{filter:brightness(.85)}
 .wh .pgo svg{width:18px;height:18px}
-/* a detour quest in his log he has outgrown (2026-11-28): warm edge = it waits on him; the reward greyed = outgrown */
-.wh .dtc.old{box-shadow:inset 0 0 0 2px #a8701e}
-.wh .dtc.old img.rw{filter:saturate(.2) brightness(.65);box-shadow:0 0 0 2px #000,0 0 0 3px #5a4a30}
-.wh .dtc.old .rwn{color:#8a7b63}
-.wh .dtc .two{display:flex;gap:8px}.wh .dtc .two .pgo{flex:1}
-.wh .pgo.keep{background:#2a1c0e;color:#c8b890;box-shadow:inset 0 -3px 0 #120a04,inset 0 0 0 2px #4a3a26}
-/* a detour's weapon he can't use yet: the skill to learn first, in the page's warm gold (2026-11-28) */
-.wh .dtc .lf{font:600 13px Figtree,system-ui;color:#e6b850;margin-top:2px}
 /* adding an errand: the auction search look (sheet 22) */
 .wh .askdim{position:absolute;inset:0;border-radius:30px;z-index:4;background:#0006;animation:whdi .3s var(--arrive)}
 .wh .ask{position:absolute;left:0;right:0;bottom:0;top:194px;background:#0d0906;border-radius:22px;box-shadow:0 0 0 6px #b8662c,0 0 0 9px #6a3412;padding:12px;animation:whup .3s var(--arrive);z-index:5;overflow:auto;scrollbar-width:none;color:#f0e2bf}
@@ -490,7 +437,7 @@ svg.px{shape-rendering:crispEdges}
 .tpad.inwell.kb{bottom:0;box-shadow:none}
 /* Book: Fight and Talents only */
 .wh .bhost{display:block}
-@media (prefers-reduced-motion:reduce){.wowcoin,.wh,.whdim,.wh .ask,.wh .askdim,.wh .pagefade,.wh .slide,.wh .slideb{animation:none}.wh.out,.whdim.out,.wh .ask.out{transition:none}.wowcoin{box-shadow:0 0 0 3px #3a1a08,inset 0 -5px 0 #5a2a0a,0 0 24px #ffb84a88}}
+@media (prefers-reduced-motion:reduce){.wowcoin,.wh,.wh .ask,.wh .askdim,.wh .pagefade,.wh .slide,.wh .slideb{animation:none}.wh.out,.wh .ask.out{transition:none}.wowcoin{box-shadow:0 0 0 3px #3a1a08,inset 0 -5px 0 #5a2a0a,0 0 24px #ffb84a88}}
 [hidden]{display:none!important}
 /* sheet omashu/remote/31 (Joshua 2026-11-27): the emote tray by moment, a pixel picture per emote, a gold speaker when your
    character says it out loud, a green figure when it moves; typing your own /commands in any chat */
@@ -802,15 +749,8 @@ svg.px{shape-rendering:crispEdges}
 /* the guild's "On now", folded over the Guild feed */
 .wh .cwrap .page>.roster{flex:none;margin:8px 8px 0;position:relative;z-index:1;background:#1a120bdd}
 /* the banner: another chat speaks (never the one on screen); tap = go there, swipe up = away, gone after 4 s */
-.cwrap .cbanner{position:absolute;left:10px;right:10px;top:8px;z-index:8;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;cursor:pointer;touch-action:none;
   background:linear-gradient(180deg,#3e2a18f2,#2a1c10f2);box-shadow:0 0 0 1px var(--bc,#ff80ff66),inset 0 1px 0 #ffffff18,0 10px 24px #000c;animation:cwbin .26s var(--arrive) both}
-.cwrap .cbanner.out{opacity:0;transform:translateY(-24px);transition:opacity .2s var(--leave),transform .2s var(--leave)}
 @keyframes cwbin{from{opacity:0;transform:translateY(-14px)}}
-.cwrap .cbanner .cav{width:36px;height:36px}
-.cwrap .cbanner .tx{flex:1;min-width:0}.cwrap .cbanner .h{font:600 15px "Pixelify Sans";display:flex;justify-content:space-between}.cwrap .cbanner .h span:last-child{font:12px system-ui,-apple-system,sans-serif;color:#a98f6a}
-.cwrap .cbanner p{margin:2px 0 0;font-size:15px;color:#ead7b2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cwrap .cbanner{padding-bottom:14px}
-.cwrap .cbanner .grip{position:absolute;left:50%;bottom:4px;width:30px;height:3px;margin-left:-15px;border-radius:2px;background:#ffffff30}
 /* ↓ with a count (Signal): first tap the NEW line, the next the bottom; "Next unread" beside it */
 .cwrap .cjump{position:absolute;right:14px;bottom:10px;z-index:7;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
   background:radial-gradient(circle at 50% 35%,#4a3018,#2a1a0c);box-shadow:0 0 0 1.5px #e2a95a,0 6px 14px #000c}
@@ -846,14 +786,14 @@ svg.px{shape-rendering:crispEdges}
 .wh .cwrap .talk2{position:relative;z-index:6;flex:none;height:96px;transition:height .22s var(--arrive);touch-action:none;-webkit-user-select:none;user-select:none}
 .wh .cwrap .talk2.on{height:236px}
 .cwrap .tidle{position:absolute;left:0;right:0;bottom:0;height:96px;display:flex;align-items:center;justify-content:center;background:#150e08;box-shadow:0 -1px 0 #3a2814}
-.cwrap .plainmic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#e8a940;box-shadow:0 0 0 1px #6a3e10;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
+.cwrap .plainmic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#f0b04a;box-shadow:0 0 0 1px #6a3e10;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
 .cwrap .plainmic:active{filter:brightness(.92)}
 .cwrap .plainkb{position:absolute;left:18px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#2a1c10;box-shadow:0 0 0 1px #4a3218;cursor:pointer}
 .cwrap .listen{position:absolute;inset:0;z-index:2;background:#150e08;box-shadow:0 -1px 0 #3a2814;opacity:0;pointer-events:none;transition:opacity .18s var(--arrive)}
 .cwrap .talk2.on .listen{opacity:1;pointer-events:auto}
 .cwrap .listen .x,.cwrap .listen .ok{position:absolute;top:16px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
 .cwrap .listen .x{left:16px;background:#2a1c10;box-shadow:0 0 0 1px #4a3218}
-.cwrap .listen .ok{right:16px;background:#e8a940;box-shadow:0 0 0 1px #6a3e10}
+.cwrap .listen .ok{right:16px;background:#f0b04a;box-shadow:0 0 0 1px #6a3e10}
 .cwrap .listen .lbl{position:absolute;left:72px;right:72px;top:30px;text-align:center;font:600 15px "Pixelify Sans";color:#a98f6a}
 .cwrap .listen.arm .lbl{color:#ff9a7a}
 .cwrap .listen canvas.wave{position:absolute;left:40px;top:92px;width:calc(100% - 80px);height:96px}
@@ -871,155 +811,188 @@ svg.px{shape-rendering:crispEdges}
 .wh .cwrap .tray,.wh .cwrap .emsheet,.wh .cwrap .csug{position:relative;z-index:6}
 .typing .wh .cwrap .ctabs{display:none}
 @media (prefers-reduced-motion:reduce){.cwrap .cbanner{animation:none}.cwrap .cbanner.out,.cwrap .page.go,.cwrap .page.tap,.wh .cwrap .talk2,.cwrap .listen,.cwrap .liveb.gone{transition:none}.cwrap .liveb .caret{animation:none}}
-/* ---------- One look (sheet 78 omashu/remote/78-one-look, decided 2026-12-01; omahome PLAN.md "One look"). Overrides
-   the cream frame, the brass and the gloss above for the whole WoW home:
-   one surface (dark walnut, the copper rim only on the outside); one button (flat, 1 px line, 12 px corners, ember =
-   on / send / unread, dark glyph on it); game-icons.net shapes in one flat colour; WoW colours only on names and channel
-   icons; Pixelify Sans only for one-word labels (tabs, keys, chips), the phone's own font for everything read. ---------- */
-:root{--bg:#120d09;--panel:#1a130d;--raise:#241a11;--line:#3a2a18;--text:#f2e4c4;--dim:#9c8460;--ember:#e8a940;--ink:#2a1606;--rim:#9b4f1d;
-  --read:-apple-system,system-ui,"Segoe UI",sans-serif}
-/* the frame: the whole screen, the copper rim on its edge; the character, the panel, the four keys */
-.wh{left:0;right:0;top:0;bottom:0;max-width:none;margin:0;border-radius:0;padding-top:max(28px,env(safe-area-inset-top,0px));
-  background:var(--bg);color:var(--text);box-shadow:inset 0 0 0 4px var(--rim),inset 0 0 0 5px #000;font-family:var(--read)}
+/* ---------- One app (mockups omashu/remote/82 to 85, approved 2026-12-12; omahome-one-app-2026-12-12.md). The whole WoW
+   home: the campfire or the night woods on top, carved wood planks under a brass edge, framed pictures, parchment for what
+   matters most. What you press is a key, what you read is carved wood. Pixelify Sans only for labels. ---------- */
+@property --top{syntax:'<length>';inherits:true;initial-value:126px}
+:root{--bg:#140d08;--panel:#24170c;--raise:#3a2512;--line:#6a4516;--text:#f7ead0;--dim:#b79b72;--ember:#f0b04a;--ink:#2a1606;--brass:#c8962e;--brassd:#6a4516;
+  --read:-apple-system,system-ui,"Segoe UI",sans-serif;--sa:max(48px,calc(env(safe-area-inset-top,0px) + 1px));
+  --wood:linear-gradient(#452d18,#33200f);--woodsh:inset 0 2px 0 #74502a,inset 0 -3px 0 #1b1007,0 0 0 2px #0a0604;
+  --key:linear-gradient(#5a3d20,#3a2512);--keysh:inset 0 2px 0 #8a6234,inset 0 -3px 0 #1e1208,0 0 0 2px #0a0604;
+  --on:linear-gradient(#ffcb6a,#e09a30);--onsh:inset 0 2px 0 #ffe7a8,inset 0 -3px 0 #8f5a14,0 0 0 2px #0a0604;
+  --groove:#0f0905;--groovesh:inset 0 3px 0 #0009,0 0 0 2px #6a4516;
+  --slotsh:0 0 0 2px #0a0604,0 0 0 4px #c8962e,0 0 0 5px #3a230c,0 4px 0 4px #0006;
+  --parch:radial-gradient(120% 140% at 50% 40%,#f0dfb6 40%,#d3b581 100%);--parchsh:inset 0 0 0 2px #a67f45,inset 0 0 0 4px #f3e6c4,0 0 0 2px #0a0604,0 4px 0 2px #0007}
+/* the frame: the scene, the brass edge at --top, the planks under it, the page, the four keys */
+.wh{left:0;right:0;top:0;bottom:0;max-width:none;margin:0;border-radius:0;padding:0;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:none;font:17px/1.3 var(--read);
+  --top:calc(var(--sa) + 78px);transition:--top .3s var(--arrive)}
+.wh.low{--top:calc(var(--sa) + 78px)}.wh.fire{--top:var(--firetop,470px)}
 .kbup .wh{bottom:var(--kb,0px)}
-.wh>.grip{width:44px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 10px}
-.wh .head{height:60px;min-height:60px;padding:0 16px;gap:12px}
-.wh .head img{width:52px;height:52px;border-radius:12px;box-shadow:0 0 0 1.5px var(--line)}
-.wh .head .nm{font:600 19px/1.2 var(--read);color:var(--text)}
-.wh .head .nm small{font:500 14px var(--read);color:#f58cba;margin-left:6px}
-.wh .head .sub{font:14px/1.3 var(--read);color:var(--dim)}
-.wh .head .xp{height:6px;margin-top:6px;border-radius:3px;background:var(--raise)}.wh .head .xp i{border-radius:3px;background:#8a5ae0}
-.wh .rl{width:48px;height:48px;padding:0;border-radius:12px;color:var(--dim);
-  background:linear-gradient(0deg,var(--ember) calc(var(--p)*100%),var(--raise) 0);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .rl .face,.wh .rl.down .face,.wh .rl.fired .face{background:none;box-shadow:none;border-radius:12px;transform:none}
+.wh canvas.sky,.wh canvas.camp,.wh canvas.grain{position:absolute;left:0;image-rendering:pixelated;pointer-events:none}
+.wh canvas.sky{top:calc(var(--top) - 250px)}.wh canvas.camp{top:calc(var(--top) - 469px);opacity:0;transition:opacity .22s var(--arrive);pointer-events:auto}
+.wh.fire{background:#030605}.wh.fire canvas.sky{visibility:hidden}.wh.fire canvas.camp{opacity:1}.wh:not(.fire) canvas.camp{pointer-events:none}
+.wh canvas.grain{top:var(--top)}
+.wh .fade{position:absolute;left:0;right:0;top:0;height:calc(var(--sa) + 76px);background:linear-gradient(#070a0ce0,#070a0c90 70%,transparent);pointer-events:none}
+.wh .edge{position:absolute;left:0;right:0;top:calc(var(--top) - 4px);height:8px;z-index:2;pointer-events:none;background:linear-gradient(#f0c766 0 2px,#c8962e 2px 5px,#6a4516 5px 7px,#1a0f07 7px)}
+.wh .head{position:absolute;left:14px;right:14px;top:var(--sa);height:62px;min-height:62px;padding:0;gap:12px;z-index:2}
+.wh .head .slot img{width:100%;height:100%;box-shadow:none;border-radius:7px}
+.wh .head .nm{font:600 19px/1.25 var(--read);color:var(--text)}.wh .head .nm small{font:500 14px var(--read);color:#f58cba;margin-left:6px}
+.wh .head .sub{font:14px/1.3 var(--read);color:#cbb58e}
+.wh .head .xp{height:8px;margin-top:5px;border-radius:4px;background:#0a0705;box-shadow:0 0 0 1.5px var(--brassd);overflow:hidden}.wh .head .xp i{border-radius:0;background:linear-gradient(#b48af5 0 3px,#7a48d0 3px);transition:width .3s var(--arrive)}
+.wh .rl{width:48px;height:48px;padding:0;border-radius:10px;overflow:hidden;color:var(--dim);background:var(--key);box-shadow:var(--keysh)}
+.wh .rl::before{content:"";position:absolute;inset:0;background:var(--ember);transform-origin:bottom;transform:scaleY(var(--p))}
+.wh .rl .face,.wh .rl.down .face,.wh .rl.fired .face{position:relative;background:none;box-shadow:none;border-radius:10px;transform:none}
 .wh .rl svg{width:24px;height:24px;shape-rendering:auto}
-.wh .rl.fired{background:var(--ember);color:var(--ink);box-shadow:none}
-.wh .rl.wait .face{animation:none;box-shadow:none}
-.wh .well{margin:12px 10px 10px;padding:12px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
-.wh .well.flush,.wh .well.flush:has(.cwrap){padding:0;background:var(--panel)}
-.typing .wh .well,.kbup .wh .well{margin-top:10px;margin-bottom:10px}
-.wh .hbar{height:70px;padding:0;margin:0 10px max(16px,env(safe-area-inset-bottom,0px));gap:6px}
-.wh .bk{height:auto;border-radius:12px;gap:4px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);font:600 13px "Pixelify Sans";color:var(--dim);
-  transition:background .18s var(--arrive),color .18s var(--arrive)}
+.wh .rl.fired{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}.wh .rl.wait .face{animation:none;box-shadow:none}
+.wh .well{position:relative;margin:calc(var(--top) + 4px) 0 0;padding:12px 12px 14px;border-radius:0;background:none;box-shadow:none;color:var(--text);display:flex;flex-direction:column;gap:9px}
+.wh .well>*{flex:none}
+.wh .well.flush,.wh .well.flush:has(.cwrap){padding:0;background:none;gap:0}.wh .well.flush>*{flex:1}
+.typing .wh .well,.kbup .wh .well{margin-top:var(--sa);margin-bottom:0}
+.typing .wh .edge,.kbup .wh .edge,.typing .wh canvas.sky,.kbup .wh canvas.sky{visibility:hidden}.typing .wh canvas.grain,.kbup .wh canvas.grain{top:0}
+/* Mouse keeps its header with the keyboard up (sheet 84) */
+.typing .wh.p-pad .head,.kbup .wh.p-pad .head{display:flex}.typing .wh.p-pad .well,.kbup .wh.p-pad .well{margin-top:calc(var(--top) + 4px)}
+.typing .wh.p-pad .edge,.kbup .wh.p-pad .edge,.typing .wh.p-pad canvas.sky,.kbup .wh.p-pad canvas.sky{visibility:visible}.typing .wh.p-pad canvas.grain,.kbup .wh.p-pad canvas.grain{top:var(--top)}
+.wh .hbar{position:relative;height:70px;padding:0;margin:0 10px max(14px,env(safe-area-inset-bottom,0px));gap:8px}
+.wh .bk{height:auto;border-radius:10px;gap:4px;background:var(--key);box-shadow:var(--keysh);font:600 13px "Pixelify Sans";color:var(--dim)}
 .wh .bk svg{width:26px;height:26px}
-.wh .bk:active{transform:none;filter:brightness(.9)}
-.wh .bk.on{background:var(--ember);color:var(--ink);box-shadow:none}
-.wh .bk .n{top:6px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:block;text-align:center;
-  background:var(--ember);color:var(--ink);font:600 12px/20px var(--read)}
-.wh .bk.on .n{background:var(--ink);color:var(--ember)}
-.wh .bk .dot{top:8px;right:calc(50% - 22px);width:8px;height:8px;background:var(--ember);box-shadow:none}
-.wh .bk.on .dot{background:var(--ink)}
+.wh .bk:active{transform:translateY(2px)}
+.wh .bk.on{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
+.wh .bk.glow{color:#ffe0a0;box-shadow:inset 0 0 0 2px #ffcb6a,0 0 0 2px #0a0604,0 0 20px 4px #ffa83a90}
+.wh .bk .n{top:6px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:block;text-align:center;background:var(--ember);color:var(--ink);font:600 12px/20px var(--read)}
+.wh .bk .n[hidden]{display:none}.wh .bk.on .n{background:var(--ink);color:var(--ember)}
+/* the parts every page is made of */
+.wh .slot{position:relative;flex:none;width:46px;height:46px;border-radius:8px;box-shadow:var(--slotsh);margin:5px;background:#100a06;display:grid;place-items:center}
+.wh .slot img{display:block;width:100%;height:100%;border-radius:7px}
+.wh .key{border-radius:10px;display:grid;place-items:center;background:var(--key);box-shadow:var(--keysh);color:var(--text);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.wh .key.on{background:var(--on);box-shadow:var(--onsh);color:var(--ink)}.wh .key.down,.wh .key:active{filter:brightness(1.15);transform:translateY(1px)}
+.wh .mini{flex:none;width:42px;height:42px;font:24px/1 system-ui}.wh .mini.on{font-size:19px}
+.wh .parch{position:relative;padding:13px 16px 14px;border-radius:8px;color:#3a220c;background:var(--parch);box-shadow:var(--parchsh)}
+.wh .parch h3{margin:0 0 8px;font:600 20px/1.25 "Pixelify Sans"}
+.wh .need{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;margin-top:6px}
+.wh .need .t{flex:1;height:12px;border-radius:6px;background:#8a6a3c;box-shadow:inset 0 2px 0 #5d4322,0 0 0 1.5px #5d4322;overflow:hidden}.wh .need .t i{display:block;height:100%;background:linear-gradient(#ffd877 0 4px,#d98a22 4px)}
+.wh .row{display:flex;align-items:center;gap:10px;min-height:66px;padding:6px 14px 6px 8px;border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);cursor:pointer;touch-action:manipulation}
+.wh .row .rn{flex:1;min-width:0;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.wh .row .rn small{display:block;margin-top:1px;font-weight:400;font-size:14px;color:#d3b98e}
+.wh .row.lit{box-shadow:inset 0 0 0 2px var(--ember),0 0 0 2px #0a0604,0 0 18px #ffa83a50}
+.wh .row.sm{min-height:62px}.wh .row.sm .slot{width:38px;height:38px}.wh .row.ln{min-height:54px;padding-left:16px}
+.wh .row.done .rn{color:#d3b98e}
+.wh .chev{color:var(--dim);font-size:22px}
+.wh .lab{font:600 16px "Pixelify Sans";color:#e9cf9c;margin:3px 4px -2px;text-shadow:0 2px 0 #0008}
+.wh .lab.l{display:flex;align-items:center;justify-content:space-between;margin:0 2px 0 4px}.wh .lab .key{width:38px;height:32px;font:24px/1 system-ui}.wh .lab .key::after{content:"";position:absolute}
+.wh .back{display:flex;align-items:center;gap:12px;font:600 19px "Pixelify Sans"}.wh .back .key{width:44px;height:42px;font:24px/1 system-ui}
+.wh .key.go{display:grid;width:auto;height:54px;font:600 18px "Pixelify Sans"}
+.g1{color:#ffd24a}.s1{color:#d6d6de}.c1{color:#e8986a}.parch .g1,.parch .s1,.parch .c1{color:inherit}
+/* Now: the list sits at the bottom, the fire gives way as it grows */
+.wh.fire .well::before{content:"";margin-top:auto}
+.wh .lvl{text-align:center;padding:20px 18px 18px}.wh .lvl .slot{width:72px;height:72px;margin:2px auto 14px}.wh .lvl h3{font-size:26px;margin:0 0 4px}.wh .lvl p{margin:0 0 16px;font-size:16px}.wh .lvl .go{height:52px}
+.wh .parch h3.money{font:700 21px/1.25 var(--read)}   /* the pixel font's 5 reads as an 8 */
+/* Gold: one thing to make money with */
+.wh .big{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wh .big .slot{width:60px;height:60px}.wh .big h3{margin:0}
+.wh .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid #c9a96f;font-size:16px}.wh .kv b{font-weight:600;text-align:right}
+.wh .step{display:flex;align-items:center;justify-content:space-between;font-weight:600;margin:4px 2px 0}.wh .step div{display:flex;align-items:center;gap:14px;font-size:20px}.wh .step b{min-width:26px;text-align:center}
+/* bags */
+.wh .bags{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 0;justify-items:center;padding:12px 4px;border-radius:10px;background:var(--groove);box-shadow:inset 0 4px 0 #0009,0 0 0 2px var(--brassd)}
+.wh .bags .slot{width:52px;height:52px;cursor:pointer}.wh .bags .slot b{position:absolute;right:3px;bottom:1px;font:600 15px system-ui;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,1px 1px 0 #000}
+.wh .bags .none{background:#1a110a;box-shadow:inset 0 2px 0 #0008,0 0 0 2px #3a2512}.wh .bags .busy{filter:brightness(.7)}
+.wh .bags .ok{box-shadow:0 0 0 2px #0a0604,0 0 0 4px #ffe08a,0 0 18px 4px #ffa83a90}.wh .bags .no{box-shadow:0 0 0 2px #0a0604,0 0 0 4px #d0503a}
+/* the talent tree */
+.wh .seg{display:flex;gap:8px}.wh .seg .key{flex:1;height:42px;font:600 15px "Pixelify Sans";color:var(--dim)}.wh .seg .on{color:var(--ink)}
+.wh .tree{position:relative;display:grid;grid-template-columns:repeat(4,50px);justify-content:center;gap:15px 30px;padding:16px 0 18px;border-radius:10px;background:radial-gradient(ellipse at 50% 10%,#5b4520,#22170c 75%);box-shadow:inset 0 0 0 2px #74502a,0 0 0 2px #0a0604}
+.wh .nd{position:relative;width:50px;height:50px;cursor:pointer}.wh .nd img{width:50px;height:50px;border-radius:8px;display:block;filter:grayscale(.85) brightness(.5);box-shadow:0 0 0 2px #000,0 0 0 3px #555}
+.wh .nd b{position:absolute;right:-8px;bottom:-7px;padding:0 5px;border-radius:5px;background:#000;font:700 12px/17px var(--read);color:#a9a097}
+.wh .nd.plan img{filter:brightness(.72);box-shadow:0 0 0 2px #000,0 0 0 3.5px #8a6234}.wh .nd.plan b{color:#d3b98e}
+.wh .nd.max img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 4px #e0aa3c}.wh .nd.max b{color:#ffd36b}
+.wh .nd.next img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 4px #fff0b8,0 0 24px 6px #ffb03a}.wh .nd.next b{color:#2a1606;background:#ffd36b}
+.wh .nd.sel::after{content:"";position:absolute;inset:-7px;border-radius:12px;box-shadow:0 0 0 2px #f7ead0}
+/* a whisper drops down over any page; a tap opens it */
+.wh .drop{position:absolute;left:12px;right:12px;top:calc(var(--sa) - 2px);z-index:9;display:flex;align-items:center;gap:10px;min-height:72px;padding:8px 14px 8px 8px;border-radius:10px;cursor:pointer;touch-action:none;
+  background:linear-gradient(#4d3320,#382312);box-shadow:inset 0 2px 0 #8a6234,inset 0 -3px 0 #1b1007,0 0 0 2px var(--cc,#ff80ff),0 0 0 4px #0a0604,0 14px 30px #000;animation:dropin .3s var(--arrive)}
+@keyframes dropin{from{transform:translateY(-120%)}}.wh .drop.out{transform:translateY(-160%);transition:transform .2s var(--leave)}
+.wh .drop .cav,.wh .drop .slot{border-radius:50%}.wh .drop .rn{flex:1;min-width:0;font-weight:600}.wh .drop .rn small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:400;font-size:16px;color:color-mix(in srgb,var(--cc,#ff80ff) 60%,#fff)}
+@media (prefers-reduced-motion:reduce){.wh,.wh canvas.camp{transition:none}.wh .drop{animation:none}}
 /* Now: raised cards with a line, words in the phone's font, ember for what's on or waiting */
 .wh .k{font:600 13px var(--read);letter-spacing:0;text-transform:none;color:var(--text);margin:4px 2px 8px}
 .wh .k b{font-weight:400;color:var(--dim)}
 .wh .ti{font:600 15px/1.2 var(--read);color:var(--text)}
 .wh .de{font:13px/1.35 var(--read);color:var(--dim)}
-.wh .danger,.wh .er,.wh .dtc,.wh .upc,.wh .swl,.wh .upl,.wh .add,.wh .say,.wh .asg{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .danger .ti{color:var(--text)}.wh .danger .de{font:13px var(--read);color:var(--dim)}
-.wh .danger .ago{font:600 12px var(--read);color:var(--ember)}
-.wh .danger img,.wh .er .top img.sw,.wh .it img,.wh .noimg,.wh .asg img,.wh .asg .noimg,.wh .asg .nt,.wh .gd .asg .pin{border-radius:9px;box-shadow:0 0 0 1px #000;background:var(--bg)}
-.wh .er .cost{font:600 14px var(--read);color:var(--text)}
-.wh .spells img{border-radius:9px;box-shadow:0 0 0 1px #000}
-.wh .it{border-top:1px solid var(--line)}
-.wh .it .q{font:600 13px var(--read);color:var(--dim)}
-.wh .it .wh2{font:12px var(--read);color:var(--dim)}
-.wh .tick{border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
-.wh .it.done .tick,.wh .er.done .tick{background:var(--ember);box-shadow:none}
-.wh .it.done .ti,.wh .it.done .tw .ti,.wh .er.done .ti{color:var(--dim);text-decoration-color:var(--dim)}
-.wh .add{font:600 14px var(--read);color:var(--dim)}
-.wh .er>.add{background:none;box-shadow:none;margin-top:2px}
-.wh .dtc img.rw{border-radius:9px;box-shadow:0 0 0 1px #000}
-.wh .dtc .gain,.wh .er.nu .cost.gain{font:600 15px var(--read);color:var(--ember)}
-.wh .dtc .gain small{font:12px var(--read);color:var(--dim)}
-.wh .dtc .rwn,.wh .dtc .lf{font:600 13px var(--read)}
-.wh .dtc.old,.wh .er.nu.hot{box-shadow:inset 0 0 0 1px var(--ember)}
-.wh .dtc.old img.rw{box-shadow:0 0 0 1px #000}
-.wh .er.nu .chev,.wh .upl span{font:600 18px var(--read);color:var(--dim)}
-.wh .upl{font:600 15px var(--read);color:var(--text)}
-.wh .pgo{border-radius:12px;background:var(--ember);color:var(--ink);box-shadow:none;font:600 15px "Pixelify Sans"}
+.wh .pgo{border-radius:10px;background:var(--on);color:var(--ink);box-shadow:var(--onsh);font:600 15px "Pixelify Sans"}
 .wh .pgo:active{transform:none;filter:brightness(.9)}
-.wh .pgo.sent{background:var(--raise);color:var(--ember);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .pgo.no{background:var(--raise);color:#ff9a7a;box-shadow:inset 0 0 0 1px var(--line)}
-.wh .pgo.keep,.wh .upc .pgo.pa{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .upc .ic{border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .pgo.sent{background:var(--key);color:var(--ember);box-shadow:var(--keysh)}
+.wh .pgo.no{background:var(--key);color:#ff9a7a;box-shadow:var(--keysh)}
+.wh .pgo.keep,.wh .upc .pgo.pa{background:var(--wood);color:var(--text);box-shadow:var(--woodsh)}
+.wh .upc .ic{border-radius:9px;background:var(--groove);box-shadow:var(--groovesh)}
 .wh .upc .ti{font:600 16px var(--read)}.wh .upc .vv{font:600 13px var(--read);color:var(--ember)}
 .wh .upc .tx{font:italic 13px/1.4 var(--read);color:var(--text)}.wh .upc .tx.ex{font-style:normal}.wh .upc .src{font:12px var(--read);color:var(--dim)}
 .wh .swr{border-top:1px solid var(--line);font:600 15px var(--read);color:var(--text)}
-.wh .swr i{border-radius:15px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .swr i{border-radius:15px;background:var(--groove);box-shadow:var(--groovesh)}
 .wh .swr i::after{background:var(--dim);box-shadow:none}
-.wh .swr.on i{background:var(--ember);box-shadow:none}.wh .swr.on i::after{background:var(--ink)}
+.wh .swr.on i{background:var(--on);box-shadow:var(--onsh)}.wh .swr.on i::after{background:var(--ink)}
 /* the add-errand sheet and a guide */
 .wh .askdim{border-radius:0}
-.wh .ask{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 -10px 30px #000a;color:var(--text)}
-.wh .aslot{border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--ember)}
+.wh .ask{border-radius:10px;background:var(--panel);box-shadow:inset 0 2px 0 #74502a,0 0 0 2px #0a0604,0 -10px 30px #000a;color:var(--text)}
+.wh .aslot{border-radius:10px;background:var(--groove);box-shadow:inset 0 3px 0 #0009,0 0 0 2px var(--ember)}
 .wh .aslot input{font:17px var(--read);color:var(--text);caret-color:var(--ember)}
 .wh .asg.on,.wh .asg.best,.wh .gd .asg.on{box-shadow:inset 0 0 0 1.5px var(--ember)}
 .wh .asg .ti{font:600 15px var(--read)}.wh .asg .ti small,.wh .gd .asg .ti small{font:13px var(--read);color:var(--dim)}
 .wh .asg .p{font:600 14px var(--read);color:var(--text)}.wh .asg .p small{font:12px var(--read);color:var(--dim)}
-.wh .asg .sb{border-radius:12px;background:var(--ember);color:var(--ink);box-shadow:none}
-.wh .asg .sb.pa{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .asg .sb{border-radius:10px;background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
+.wh .asg .sb.pa{background:var(--key);color:var(--text);box-shadow:var(--keysh)}
 .wh .asg .sb:active,.wh .stepper span:active{transform:none;filter:brightness(.9)}
-.wh .stepper span{border-radius:9px;background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .stepper span{border-radius:9px;background:var(--key);color:var(--text);box-shadow:var(--keysh)}
 .wh .stepper b{color:var(--ember)}
 .wh .ahdr{font:600 13px var(--read);letter-spacing:0;color:var(--dim)}
 .wh .say{font:600 15px var(--read);color:var(--text)}.wh .say svg{width:22px;height:22px}
 .wh .say.hold{box-shadow:inset 0 0 0 1.5px var(--ember);color:var(--ember)}.wh .say.arm{box-shadow:inset 0 0 0 1.5px #d0503a;color:#ff9a7a}
 .wh .gd h4{font:600 18px var(--read);color:var(--text);letter-spacing:0}
 .wh .gd .lead{font:14px/1.4 var(--read);color:var(--text)}
-.wh .gd .nd{font:600 13px var(--read);color:var(--dim)}.wh .gd .nd i{border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .gd .nd{font:600 13px var(--read);color:var(--dim)}.wh .gd .nd i{border-radius:6px;background:var(--groove);box-shadow:var(--groovesh)}
 .wh .gd .asg .xy{font:600 14px var(--read);color:var(--ember)}.wh .gd .asg .xy small{font:12px var(--read);color:var(--dim)}
 .wh .gd .note{font:13px/1.4 var(--read);color:var(--dim)}
-.wh .gd .chart,.wh .tpad .chart{border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .bs{border-radius:9px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .gd .chart,.wh .tpad .chart{border-radius:9px;background:var(--groove);box-shadow:var(--groovesh)}
+.wh .bs{border-radius:9px;background:var(--groove);box-shadow:var(--groovesh)}
 .wh .bs:active{transform:none;filter:brightness(.9)}
 .wh .bs.ok{box-shadow:inset 0 0 0 1.5px var(--ember)}.wh .bs.no{box-shadow:inset 0 0 0 1.5px #d0503a}
 .wh .bs b{font:600 12px var(--read)}
 .wh .bnm{font:13px var(--read);color:var(--dim)}
 /* Chat: the strip, the feed over the faint night forest, the talk area */
-.wh .cwrap{border-radius:12px;background:var(--panel);color:var(--text);font:17px/1.32 var(--read)}
+.wh .cwrap{border-radius:10px;background:var(--panel);color:var(--text);font:17px/1.32 var(--read)}
 .cwrap canvas.world{opacity:.32}
 .cwrap .wash{display:none}
 .cwrap .ctabs{height:58px;gap:6px;padding:0 8px;background:var(--panel);box-shadow:none;border-bottom:1px solid var(--line)}
-.cwrap .ctab{height:40px;gap:7px;padding:0 12px 0 10px;border-radius:12px;font:600 15px "Pixelify Sans";color:var(--dim)}
-.cwrap .ctab.on{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
-.cwrap .ctab .dot{top:6px;right:4px;width:8px;height:8px;background:var(--ember);box-shadow:none}
+.cwrap .ctab{height:40px;gap:7px;padding:0 12px 0 10px;border-radius:10px;font:600 15px "Pixelify Sans";color:var(--dim)}
+.cwrap .ctab.on{background:var(--key);color:var(--text);box-shadow:var(--keysh)}
+.cwrap .ctab .dot{top:6px;right:4px;width:8px;height:8px;background:var(--on);box-shadow:var(--onsh)}
 .cwrap .cwho{font:600 14px var(--read);margin:10px 0 2px 46px;text-shadow:none}
 .cwrap .cwho .tag{font:600 12px var(--read)}
 .cwrap .cwho time{font:13px var(--read);color:var(--dim)}
 .cwrap .cav{width:38px;height:38px;background-color:var(--raise);box-shadow:0 0 0 1.5px var(--line);font:600 16px var(--read)}
 .cwrap .cav.none{width:38px;box-shadow:none;background:none}
-.cwrap .bb{max-width:260px;padding:0;border-radius:12px;background:none}
-.cwrap .bb>div{padding:9px 13px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
-.cwrap .bb.tail-l,.cwrap .bb.tail-l>div,.cwrap .bb.tail-r,.cwrap .bb.tail-r>div{border-radius:12px}
-.cwrap .me .bb{background:none}.cwrap .me .bb>div{background:var(--ember);color:var(--ink);box-shadow:none}
+.cwrap .bb{max-width:260px;padding:0;border-radius:10px;background:none}
+.cwrap .bb>div{padding:9px 13px;border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);color:var(--text)}
+.cwrap .bb.tail-l,.cwrap .bb.tail-l>div,.cwrap .bb.tail-r,.cwrap .bb.tail-r>div{border-radius:10px}
+.cwrap .me .bb{background:none}.cwrap .me .bb>div{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
 .cwrap .stt{margin:6px 0 -3px 10px;gap:4px;font:12px var(--read);color:var(--dim)}.cwrap .me .stt{color:#6a3e10}
 .cwrap .bb .ichip img{width:16px;height:16px;vertical-align:-2px;border-radius:3px;box-shadow:none}
 .cwrap .bb .q2{text-shadow:none}
 .cwrap .newl{margin:8px 0 0;font:600 12px "Pixelify Sans";letter-spacing:0;color:var(--ember);text-shadow:none}
 .cwrap .newl::before,.cwrap .newl::after{height:1px;background:var(--ember);opacity:.5}
 .cwrap .sysl{color:var(--dim)}
-.cwrap .none2{font:15px var(--read);color:var(--dim)}
+.cwrap .none2{font:15px var(--read);color:var(--dim)}.cwrap .wlist .none2{padding:26px 16px;text-align:center}
 .cwrap .echo{font:13px var(--read);color:var(--dim)}
 .cwrap .br.me.failed .bb{background:none}.cwrap .br.me.failed .bb>div{background:#6c6864;color:#f4f1ec;box-shadow:none}.cwrap .br.me.failed .stt{color:#e4ded6}
 .cwrap .liveb .bb{border:0;background:none}
 .cwrap .liveb .bb>div{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--ember)}
 .cwrap .liveb .caret{background:var(--ember)}
 .cwrap .liveb.struck .bb>div{text-decoration-color:var(--text)}
-.wh .cwrap .page>.roster{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--read)}
+.wh .cwrap .page>.roster{border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);font-family:var(--read)}
 .wh .cwrap .roster .hd span,.wh .cwrap .mem .zn{color:var(--dim)}
 .wh .cwrap .mem{border-top:1px solid var(--line)}
 .wh .cwrap .mem .lv{color:var(--text)}
 /* the banner: solid, a line, never over the header of the thread on screen */
-.cwrap .cbanner{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);padding:10px 12px 14px}
-.cwrap .pager.thread .cbanner{top:70px}
-.cwrap .cbanner .h{font:600 15px var(--read)}.cwrap .cbanner .h span:last-child{font:12px var(--read);color:var(--dim)}
-.cwrap .cbanner p{color:var(--text)}
-.cwrap .cbanner .grip{background:var(--line)}
 /* the ↓ key and "Next unread" */
-.cwrap .cjump{right:12px;bottom:12px;width:44px;height:44px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.cwrap .gem{min-width:20px;height:20px;padding:0 6px;border-radius:10px;font:600 12px/20px var(--read);color:var(--ink);background:var(--ember);box-shadow:none}
+.cwrap .cjump{right:12px;bottom:12px;width:44px;height:44px;border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
+.cwrap .gem{min-width:20px;height:20px;padding:0 6px;border-radius:10px;font:600 12px/20px var(--read);color:var(--ink);background:var(--on);box-shadow:var(--onsh)}
 .cwrap .cjump .gem{top:-6px;right:-6px}
-.cwrap .cnext{bottom:10px;height:36px;gap:8px;padding:0 14px 0 10px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);
+.cwrap .cnext{bottom:10px;height:36px;gap:8px;padding:0 14px 0 10px;border-radius:10px;background:var(--key);box-shadow:var(--keysh);
   font:600 14px "Pixelify Sans";color:var(--text)}
 .cwrap .cnext span.rd{font:600 14px var(--read)}
 .cwrap .cnext b{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ember);color:var(--ink);font:600 12px/20px var(--read);text-align:center}
@@ -1032,81 +1005,81 @@ svg.px{shape-rendering:crispEdges}
 .cwrap .crow .l3{color:var(--text)}.cwrap .crow.read .l3{color:var(--dim)}
 .cwrap .on-dot{box-shadow:none}
 .cwrap .chead{background:var(--panel);box-shadow:none;border-bottom:1px solid var(--line)}
-.cwrap .chead .back{width:44px;height:44px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
+.cwrap .chead .back{width:44px;height:44px;border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
 .cwrap .chead .nm2{font:600 18px var(--read)}.cwrap .chead .sb{color:var(--dim)}
 /* talk: the keyboard key and the mic; listening keeps the same flat keys */
 .cwrap .tidle{background:var(--panel);box-shadow:none;border-top:1px solid var(--line)}
-.cwrap .plainmic{background:var(--ember);box-shadow:none}
-.cwrap .plainkb{left:14px;top:26px;margin-top:0;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
+.cwrap .plainmic{background:var(--on);box-shadow:var(--onsh)}
+.cwrap .plainkb{left:14px;top:26px;margin-top:0;border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
 .cwrap .listen{background:var(--panel);box-shadow:none;border-top:1px solid var(--line)}
-.cwrap .listen .x,.cwrap .listen .ok{border-radius:12px}
-.cwrap .listen .x{background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}.cwrap .listen .ok{background:var(--ember);box-shadow:none}
+.cwrap .listen .x,.cwrap .listen .ok{border-radius:10px}
+.cwrap .listen .x{background:var(--key);box-shadow:var(--keysh)}.cwrap .listen .ok{background:var(--on);box-shadow:var(--onsh)}
 .cwrap .listen .lbl{color:var(--dim)}.cwrap .listen.arm .lbl{font:600 15px var(--read);color:#ff9a7a}
 .cwrap .listen .who2{color:var(--dim)}
 /* typing: the field, the emote key, the ember send key */
 .wh .cwrap .send{height:72px;background:var(--panel);box-shadow:none;border-top:1px solid var(--line)}
-.wh .cwrap .send .box{height:44px;border-radius:12px;padding:0 14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:17px var(--read)}
+.wh .cwrap .send .box{height:44px;border-radius:10px;padding:0 14px;background:var(--groove);box-shadow:var(--groovesh);color:var(--text);font:17px var(--read)}
 .wh .cwrap .send .box:focus{box-shadow:inset 0 0 0 1px var(--ember)}
 .wh .cwrap .send .box::placeholder{color:var(--dim)}
-.wh .cwrap .send .emo{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .cwrap .send .go,.wh .cwrap .send.cmd .go{width:44px;height:44px;border-radius:12px;background:var(--ember);box-shadow:none}
-.wh .cwrap .emo.on{background:var(--ember);box-shadow:none}
-.wh .cwrap .send.cmd .box{background:var(--bg);box-shadow:inset 0 0 0 1px var(--ember);color:var(--text)}
+.wh .cwrap .send .emo{border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
+.wh .cwrap .send .go,.wh .cwrap .send.cmd .go{width:44px;height:44px;border-radius:10px;background:var(--on);box-shadow:var(--onsh)}
+.wh .cwrap .emo.on{background:var(--on);box-shadow:var(--onsh)}
+.wh .cwrap .send.cmd .box{background:var(--groove);box-shadow:inset 0 3px 0 #0009,0 0 0 2px var(--ember);color:var(--text)}
 .wh .cwrap .send.bad .box{box-shadow:inset 0 0 0 1px #d0503a}
-.wh .cwrap .send.bad .go{background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .cwrap .send.bad .go{background:var(--key);box-shadow:var(--keysh)}
 .wh .cwrap .send .hint{font:13px var(--read);color:#ff9a7a;text-shadow:none}
 /* the emote tray, the More sheet, /command suggestions, menus and the review card */
-.tray{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
-.etabs b{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.etabs b.on{background:var(--ember);box-shadow:none}
+.tray{border-radius:10px;background:var(--panel);box-shadow:inset 0 2px 0 #74502a,0 0 0 2px #0a0604}
+.etabs b{border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
+.etabs b.on{background:var(--on);box-shadow:var(--onsh)}
 .pname{font:600 12px var(--read);letter-spacing:0;text-transform:none;color:var(--dim);opacity:1}
-.tray .tile,.menu .tile,.emsheet .tile{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
-.tray .tile.down,.menu .tile.down,.emsheet .tile.down{transform:none;background:var(--ember);color:var(--ink);box-shadow:none}
+.tray .tile,.menu .tile,.emsheet .tile{border-radius:10px;background:var(--key);box-shadow:var(--keysh);color:var(--text)}
+.tray .tile.down,.menu .tile.down,.emsheet .tile.down{transform:none;background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
 .tile.down svg.ic{filter:none}
 .tray .tile.fav,.emsheet .tile.fav{box-shadow:inset 0 0 0 1px var(--ember)}
-.tray .tile.more,.menu .tile.more{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
-.emsheet{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.tray .tile.more,.menu .tile.more{background:var(--key);color:var(--text);box-shadow:var(--keysh)}
+.emsheet{border-radius:10px;background:var(--panel);box-shadow:inset 0 2px 0 #74502a,0 0 0 2px #0a0604}
 .emsheet .head{font:600 17px var(--read);color:var(--text)}.emsheet .gh{font:600 13px var(--read);color:var(--dim)}
-.esearch{border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
+.esearch{border-radius:10px;background:var(--groove);box-shadow:var(--groovesh);color:var(--text)}
 .esearch::placeholder{color:var(--dim)}
-.chip{border-radius:12px;background:none;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
-.chip.on{background:var(--ember);color:var(--ink);box-shadow:none}
+.chip{border-radius:10px;background:none;color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
+.chip.on{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
 .enote,.swaphint{font-family:var(--read);color:var(--dim)}
-.csug{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--read)}
+.csug{border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);font-family:var(--read)}
 .csug div{color:var(--text)}.csug div+div{border-top:1px solid var(--line)}.csug div:first-child{background:none}
 .csug b{color:var(--ember)}
 .l.echo{font:13px var(--read);color:var(--dim)}
-.menu{border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 -10px 30px #000a}
+.menu{border-radius:10px;background:var(--panel);box-shadow:inset 0 2px 0 #74502a,0 0 0 2px #0a0604,0 -10px 30px #000a}
 .menu h4{font:600 18px var(--read);color:var(--text)}.menu h4 span{color:var(--dim)}
-.mi{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font-family:var(--read)}
+.mi{border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);color:var(--text);font-family:var(--read)}
 .mi small{color:var(--dim)}
-.menu .yes{border-radius:12px;background:var(--ember);color:var(--ink);box-shadow:none;font:600 20px "Pixelify Sans"}
+.menu .yes{border-radius:10px;background:var(--on);color:var(--ink);box-shadow:var(--onsh);font:600 20px "Pixelify Sans"}
 .menu .yes:active{transform:none;box-shadow:none;filter:brightness(.9)}
 .menu .no{color:var(--dim);font-family:var(--read)}
 .at{color:var(--dim);font-family:var(--read)}
-.review{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
+.review{border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);color:var(--text)}
 .review .to{color:var(--dim)}
-.rb div{border-radius:12px}.rb .no{background:var(--raise);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}.rb .yes{background:var(--ember);color:var(--ink);box-shadow:none}
+.rb div{border-radius:10px}.rb .no{background:var(--key);color:var(--text);box-shadow:var(--keysh)}.rb .yes{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}
 /* Mouse: the pad, two click keys with no words, the scroll groove. At the auction house the pad stays and the rail sits
    on top: the search field with the mic, and the window lever. Suggestions show while the field has the keyboard (or
    while the mic hears an item), in place of the pad. */
-.wh .tpad.inwell{padding:0;gap:0;border-radius:12px}
-.wh .tpad.inwell .surf{margin:10px 10px 0;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .tpad.inwell{padding:0;gap:0;border-radius:10px}
+.wh .tpad.inwell .surf{margin:10px 10px 0;border-radius:10px;background:var(--groove);box-shadow:var(--groovesh)}
 .wh .tpad .surf::after{display:none}
-.wh .tpad .touch{background:#e8a94022;box-shadow:0 0 0 1.5px #e8a94088}
+.wh .tpad .touch{background:#f0b04a22;box-shadow:0 0 0 1.5px #f0b04a88}
 .wh .tpad .tpno{font:13px var(--read);color:#ff9a7a}
 .wh .tpad .groove{position:absolute;right:14px;top:24px;bottom:24px;width:8px;border-radius:4px;background:var(--raise);z-index:2;touch-action:none;cursor:ns-resize}
 .wh .tpad .groove::before{content:"";position:absolute;left:-18px;right:-12px;top:-14px;bottom:-14px}
 .wh .tpad .groove i{position:absolute;left:0;right:0;top:40%;height:44px;border-radius:4px;background:var(--ember);transition:transform .2s var(--arrive)}
 .wh .tpad .groove.drag i{transition:none}
 .wh .tpad.inwell .bars{height:80px;margin:10px;gap:6px;border-radius:0;overflow:visible;box-shadow:none}
-.wh .tpad .bar{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
+.wh .tpad .bar{border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
 .wh .tpad .bar+.bar{border-left:0}
-.wh .tpad .bar.down{background:var(--ember);box-shadow:none}
+.wh .tpad .bar.down{background:var(--on);box-shadow:var(--onsh)}
 .wh .tpad .srch{display:none;flex:none;height:66px;gap:8px;align-items:center;padding:0 10px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:3}
 .wh .tpad.at-ah .srch{display:flex}
 .wh .tpad.typing .srch{display:none}
-.wh .tpad .sf{flex:1;min-width:0;height:44px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;gap:8px;padding:0 5px 0 14px;transition:box-shadow .2s ease-out}
+.wh .tpad .sf{flex:1;min-width:0;height:44px;border-radius:10px;background:var(--groove);box-shadow:var(--groovesh);display:flex;align-items:center;gap:8px;padding:0 5px 0 14px;transition:box-shadow .2s ease-out}
 .wh .tpad .sf input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:17px var(--read);color:var(--text);caret-color:var(--ember);-webkit-user-select:text;user-select:text}
 .wh .tpad .sf input::placeholder{color:var(--dim)}
 .wh .tpad .sf:focus-within{box-shadow:inset 0 0 0 1px var(--ember)}
@@ -1119,7 +1092,7 @@ svg.px{shape-rendering:crispEdges}
 .wh .tpad.at-ah.heard:not(.kb) .sugg{flex:none;max-height:46%;padding-bottom:0}
 .wh .tpad.at-ah.typing .sugg{display:none}
 .wh .tpad .hdr{flex:none;font:12px "Pixelify Sans";color:var(--dim);margin:4px 2px 0}
-.wh .tpad .sg{flex:none;padding:8px 12px 8px 8px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);font:600 16px var(--read)}
+.wh .tpad .sg{flex:none;padding:8px 12px 8px 8px;border-radius:10px;background:var(--wood);box-shadow:var(--woodsh);font:600 16px var(--read)}
 .wh .tpad .sg .top{gap:10px;min-height:40px}
 .wh .tpad .sg img{width:40px;height:40px;border-radius:9px;box-shadow:none}
 .wh .tpad .sg .nm{font:600 16px var(--read)}
@@ -1131,11 +1104,40 @@ svg.px{shape-rendering:crispEdges}
 .wh .tpad .cc{color:#e09060}.wh .tpad .cs{color:#c8c8d2}
 .wh .tpad .chart .ax{font:10px var(--read);color:var(--dim)}
 .wh .tpad.inwell .trail{margin:10px 10px 0}
-.wh .tpad .tslot{height:52px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--ember);animation:none}
+.wh .tpad .tslot{height:52px;border-radius:10px;background:var(--groove);box-shadow:inset 0 3px 0 #0009,0 0 0 2px var(--ember);animation:none}
 .wh .tpad .tslot input{font:17px var(--read);color:var(--text);caret-color:var(--ember)}
 .wh .tpad .tslot.no{box-shadow:inset 0 0 0 1px #d0503a}
-.wh .tpad .key{width:60px;height:52px;border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.wh .tpad .key.down{background:var(--ember);box-shadow:none}
+.wh .tpad .key{width:60px;height:52px;border-radius:10px;background:var(--key);box-shadow:var(--keysh)}
+.wh .tpad .key.down{background:var(--on);box-shadow:var(--onsh)}
+
+/* Chat on the planks (sheet 83): keys for tabs, wood for theirs, parchment for yours, framed faces */
+.cwrap canvas.world{display:none}.wh .cwrap{background:none}
+.cwrap .ctabs{height:62px;padding:2px 12px;gap:8px;background:none;border:0}
+.cwrap .ctab{height:42px;padding:0 13px;border-radius:10px;background:var(--key);box-shadow:var(--keysh);color:var(--dim)}
+.cwrap .ctab.on{background:var(--on);color:var(--ink);box-shadow:var(--onsh)}.cwrap .ctab.on svg path{fill:currentColor}
+.cwrap .cwho{margin:10px 0 4px 54px}
+.cwrap .cav{width:36px;height:36px;margin:5px;border-radius:50%;box-shadow:var(--slotsh)}.cwrap .cav.none{width:36px}
+.cwrap .br.me .bb>div{color:#3a220c;background:radial-gradient(120% 140% at 50% 40%,#f0dfb6 40%,#dcc08d 100%);box-shadow:inset 0 0 0 2px #a67f45,0 0 0 2px #0a0604}
+.cwrap .tidle,.cwrap .listen,.wh .cwrap .send,.cwrap .chead{background:none;border:0}
+.cwrap .plainmic{border-radius:50%;width:72px;height:72px}.cwrap .plainkb{width:50px;height:50px;left:14px}
+.cwrap .br.me.failed .bb>div{background:#6c6864;color:#f4f1ec;box-shadow:0 0 0 2px #0a0604}
+/* Mouse (sheet 84): the whole page is the pad */
+.wh .tpad.inwell{padding:13px 12px 14px;gap:9px;background:none}
+.wh .tpad .srch,.wh .tpad.typing .trail{gap:10px;height:50px;padding:0;border:0;background:none;margin:0}.wh .tpad.typing .trail{gap:8px}
+.wh .tpad .sf,.wh .tpad .tslot{height:50px;border-radius:10px;background:var(--groove);box-shadow:var(--groovesh);padding:0 6px 0 14px}
+.wh .tpad .sf:focus-within,.wh .tpad .tslot:focus-within,.wh .tpad .sf.sent{box-shadow:var(--groovesh)}.wh .tpad .sf.no,.wh .tpad .tslot.no{box-shadow:inset 0 3px 0 #0009,0 0 0 2px #d0503a}
+.wh .tpad .amic{width:38px;height:38px;background:var(--on);box-shadow:var(--onsh)}
+.wh .tpad .trail .key{flex:none;width:56px;height:46px;font:600 14px "Pixelify Sans";color:var(--dim)}
+.wh .tpad .sw{flex:none;display:flex;gap:4px;height:50px;padding:4px;border-radius:10px;background:var(--groove);box-shadow:0 0 0 2px var(--brassd);transition:box-shadow .2s}.wh .tpad .sw.no{box-shadow:0 0 0 2px #d0503a}
+.wh .tpad .sw .key{width:48px;height:42px;color:var(--dim)}.wh .tpad .sw .key:not(.on){background:none;box-shadow:none}.wh .tpad .sw .key.on{background:var(--on);box-shadow:var(--onsh);color:var(--ink)}.wh .tpad .sw .key.wait{filter:brightness(.7)}
+.wh .tpad.inwell .surf{margin:0;border-radius:10px;background:#100a06;box-shadow:inset 0 4px 0 #0009,0 0 0 2px var(--brassd)}
+.wh .tpad .groove{right:14px;top:22px;bottom:22px;background:#2c1c0e}
+.wh .tpad.inwell .bars{height:72px;margin:0;gap:8px}.wh .tpad .bar{border-radius:10px}
+.wh .tpad.at-ah.heard .sugg,.wh .tpad.at-ah.kb .sugg{gap:9px;padding:2px 2px 10px;margin:-2px}
+.typing .wh .tpad .bars,.kbup .wh .tpad .bars{display:none}.kbup .wh .tpad.kb.at-ah:not(.typing) .surf{display:none}
+/* the add sheet stands on the same planks */
+.wh .ask{top:calc(var(--sa) + 92px);border-radius:10px 10px 0 0;box-shadow:0 -4px 0 var(--brass),0 -6px 0 #3a230c,0 -20px 40px #000c}
+.kbup .wh .ask{top:var(--sa)}
 </style>
 </head>
 <body>
@@ -1169,6 +1171,7 @@ svg.px{shape-rendering:crispEdges}
 <script src="/flamering.js"></script>
 <script src="/omasay.js"></script>
 <script src="/gameicons.js"></script>
+<script src="/omamoment.js"></script>
 <script>
 // The phone grid, every pixel 3 CSS pixels (sheet 02 is 130 x 281 on a 390 x 844 iPhone). Wider or taller phones get
 // more grid, not a blurrier scale: the Couch Mode scene (320 x 180) is cropped to the middle and sits 43 above the bottom.
@@ -1337,10 +1340,10 @@ const upKey={el:null,coinTop:0,p:0,raf:0,t0:0,holding:false,busy:false,note:null
     clearTimeout(this.noteT);this.noteT=setTimeout(()=>this.hide(),done&&done.length?9000:5000)},
   hide(){const n=this.note;if(!n)return;this.note=null;n.classList.add('out');setTimeout(()=>n.remove(),170)}};
 upKey.init();
-function place(){const r=cv.getBoundingClientRect(),k=r.width/PW;wowCoin.style.left=(r.left+QX*k-33)+'px';wowCoin.style.top=(r.top+QY*k-33)+'px';
+function place(){const r=cv.getBoundingClientRect(),k=r.width/PW;wowCoin.style.left=(r.left+QX*k-33-(chat.on?0:86))+'px';wowCoin.style.top=(r.top+QY*k-33)+'px';
   upKey.el.style.left=(r.left+QX*k+47)+'px';upKey.el.style.top=(r.top+QY*k-20)+'px';upKey.coinTop=r.top+QY*k-33}
 function fit(){const k=3;cv.style.width=PW*k+'px';cv.style.height=PH*k+'px';cv.style.left=Math.round((innerWidth-PW*k)/2)+'px';cv.style.top=Math.round((innerHeight-PH*k)/2)+'px';place()}
-fit();addEventListener('resize',fit);
+addEventListener('resize',fit);
 
 // every ask gives up after 6 s (the book 8 s), so a hung one never leaves polling or a busy flag stuck (2026-11-26)
 const wait=ms=>window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined;
@@ -1410,7 +1413,8 @@ const CLASS_NAME=c=>c?c.charAt(0)+c.slice(1).toLowerCase().replace('knight',' Kn
 const KIND={guild:'g',officer:'o',party:'p',raid:'r',whisper:'w','whisper-out':'w',channel:'gen',system:'sys',yell:'yl',say:''};
 const W=window.WowChat;
 const chat={ah:false,ahWin:null,typing:false,on:false,session:null,lines:[],seen:{},whispers:0,to:{to:'say'},chans:{},guild:null,guildFolded:true,drafts:{},rendered:0,below:0,lastView:null,typeMode:false,
-  linkColor:{},view:null,order:[],danger:[],zone:null,emo:null};
+  linkColor:{},view:null,order:[],zone:null,town:null,money:null,openAt:null,emo:null};
+fit();
 const short=W.short;
 const BACK_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M7 2h2v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h-2v-1h-1v-1h-1v-1h-1v-2h1v-1h1v-1h1z" fill="#ffd36b"/></svg>';
 const SEND_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M1 5h7v-2h1v1h1v1h1v2h-1v1h-1v1h-1v-2h-7z" fill="#fff"/></svg>';
@@ -1435,21 +1439,21 @@ function unreadWhispers(){if(chat.inbox)return Object.entries(chat.inbox).reduce
 // Icons: game-icons.net (Lorc, Delapouite), CC BY 3.0, one silhouette in one flat colour (sheet 78, "one look"):
 // WoW's colours only on the channel icons; dim on a key, ink on an ember key, or the key's own text colour ('cur').
 const MAT={cream:'#f2e4c4',whisper:'#ff80ff',guild:'#40ff40',party:'#aaaaff',trade:'#ffc0c0',gen:'#ffc0c0',def:'#ffff60',
- dim:'#9c8460',ink:'#2a1606',ember:'#e8a940',cur:'currentColor'};
+ dim:'#b79b72',ink:'#2a1606',ember:'#f0b04a',cur:'currentColor'};
 function icon(name,size,mat){const d=(window.GI||{})[name];if(!d)return '';
  return `<svg class="i" width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><path d="${d}" fill="${MAT[mat]||MAT.dim}"/></svg>`}
 const CSV={
- jump:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="#9c8460" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- back:'<svg width="12" height="18" viewBox="0 0 12 18"><path d="M9 2L3 9l6 7" fill="none" stroke="#9c8460" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
- next:'<svg width="10" height="14" viewBox="0 0 10 14"><path d="M2 2l5 5-5 5" fill="none" stroke="#9c8460" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ jump:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 7l6 6 6-6" fill="none" stroke="#b79b72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ back:'<svg width="12" height="18" viewBox="0 0 12 18"><path d="M9 2L3 9l6 7" fill="none" stroke="#b79b72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ next:'<svg width="10" height="14" viewBox="0 0 10 14"><path d="M2 2l5 5-5 5" fill="none" stroke="#b79b72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  tick:pop=>`<svg class="st st-tick${pop?' pop':''}" width="16" height="12" viewBox="0 0 16 12"><path d="M1 6.5l4.5 4L15 1" fill="none" stroke="#6a3e10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
- x:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#9c8460" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ x:'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#b79b72" stroke-width="2.4" stroke-linecap="round"/></svg>',
  ok:'<svg width="20" height="16" viewBox="0 0 20 16"><path d="M2 8.5l5.5 5L18 2" fill="none" stroke="#2a1404" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  mic:icon('microphone',30,'ink'),
  // the keyboard key: a plain keyboard drawn to the 30 px box (game-icons' one was thin at this size, with a cable curl)
- kb:'<svg class="i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill-rule="evenodd" fill="#9c8460" d="M5 8h20a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM5.0 11h2.5v2.5h-2.5zM8.5 11h2.5v2.5h-2.5zM12.0 11h2.5v2.5h-2.5zM15.5 11h2.5v2.5h-2.5zM19.0 11h2.5v2.5h-2.5zM22.5 11h2.5v2.5h-2.5zM6.75 15h2.5v2.5h-2.5zM10.25 15h2.5v2.5h-2.5zM13.75 15h2.5v2.5h-2.5zM17.25 15h2.5v2.5h-2.5zM20.75 15h2.5v2.5h-2.5zM9 19h12v2h-12z"/></svg>'};
+ kb:'<svg class="i" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill-rule="evenodd" fill="#b79b72" d="M5 8h20a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM5.0 11h2.5v2.5h-2.5zM8.5 11h2.5v2.5h-2.5zM12.0 11h2.5v2.5h-2.5zM15.5 11h2.5v2.5h-2.5zM19.0 11h2.5v2.5h-2.5zM22.5 11h2.5v2.5h-2.5zM6.75 15h2.5v2.5h-2.5zM10.25 15h2.5v2.5h-2.5zM13.75 15h2.5v2.5h-2.5zM17.25 15h2.5v2.5h-2.5zM20.75 15h2.5v2.5h-2.5zM9 19h12v2h-12z"/></svg>'};
 const CHAN_COL={guild:'#40ff40',officer:'#40c040',party:'#aaaaff',raid:'#ff7f00',whisper:'#ff80ff','whisper-out':'#ff80ff'};
-let pagerEl=null,stripEl=null,curPg=null,jumpEl=null,nextEl=null,bannerEl=null,talk2=null,worldTimer=0,stripSig='',nextSig='';
+let pagerEl=null,stripEl=null,curPg=null,jumpEl=null,nextEl=null,bannerEl=null,talk2=nullstripSig='',nextSig='';
 const lastSeq=()=>chat.lines.length?chat.lines[chat.lines.length-1].seq:0;
 const viewOf=t=>t==='whispers'?'list':t;
 const tabStrip=()=>W.tabs(chat.lines,chat.seen,myName(),{view:chat.view,guild:chat.guild,inbox:chat.inbox,people:peopleNow()});
@@ -1468,7 +1472,6 @@ function personOf(id){return peopleNow().find(p=>p.id===id)||{id,name:short(id.s
 
 function mountChat(well){
   chatWrap=$('div','cwrap');well.appendChild(chatWrap);chat.emo=null;chat.typeMode=false;
-  const world=$('canvas','world');chatWrap.append(world,$('div','wash'));
   stripEl=$('div','ctabs');pagerEl=$('div','pager');stripSig=nextSig='';
   jumpEl=$('div','cjump');jumpEl.innerHTML=CSV.jump+'<span class="gem" hidden></span>';jumpEl.hidden=true;jumpEl.addEventListener('click',jumpTap);
   nextEl=$('div','cnext');nextEl.hidden=true;nextEl.addEventListener('click',()=>{const n=nextEl._n;if(n){knock();go(n.id,'tap')}});
@@ -1476,21 +1479,13 @@ function mountChat(well){
   buildSend();talk2=talkUI();
   chatWrap.append(stripEl,pagerEl,sendEl,talk2);
   chat.rendered=lastSeq();
-  go(unreadWhispers()>0?'list':chat.lastView||'all','none');
-  layoutEmo();
-  requestAnimationFrame(()=>worldOn(world))}
+  const at=chat.openAt;chat.openAt=null;go(at||(unreadWhispers()>0?'list':chat.lastView||lastChat()),'none');
+  layoutEmo();}
+// the chat he read last, also after the app was closed
+const LAST_KEY='omashu.lastChat',lastChat=()=>{try{return localStorage.getItem(LAST_KEY)||'all'}catch(e){return 'all'}};
 function unmountChat(){
-  saveDraft();if(talk)endTalk();talk=null;clearInterval(worldTimer);worldTimer=0;if(logRO)logRO.disconnect();closeMenus();hideBanner(true);app.classList.remove('typing');
+  saveDraft();if(talk)endTalk();talk=null;if(logRO)logRO.disconnect();closeMenus();hideBanner(true);app.classList.remove('typing');
   chatWrap=logEl=sendEl=box=trayEl=moreEl=emoEl=rosterEl=pagerEl=stripEl=curPg=jumpEl=nextEl=talk2=null;chat.view=null;chat.emo=null}
-// Couch Mode's night forest behind the chat, whole art pixels (3 CSS px each), as on the sheets
-function worldOn(w){
-  if(!chatWrap||!w.isConnected)return;const W3=Math.ceil(chatWrap.clientWidth/3),H3=Math.ceil(chatWrap.clientHeight/3);if(!W3||!H3)return;
-  w.width=W3;w.height=H3;w.style.width=W3*3+'px';w.style.height=H3*3+'px';
-  const off=document.createElement('canvas');off.width=320;off.height=180;const og=off.getContext('2d'),g=w.getContext('2d');let t=0;
-  const draw=()=>{if(!w.isConnected){clearInterval(worldTimer);return}drawForest(og,t,.6,{});g.imageSmoothingEnabled=false;
-    const sk=g.createLinearGradient(0,0,0,Math.max(1,H3-180));sk.addColorStop(0,'#03050b');sk.addColorStop(1,'#142230');g.fillStyle=sk;g.fillRect(0,0,W3,H3);
-    g.drawImage(off,(320-W3)>>1,0,W3,180,0,H3-180,W3,180)};
-  draw();clearInterval(worldTimer);if(!reduced())worldTimer=setInterval(()=>{t++;draw()},166)}
 // the typing bar (sheet 74): the emote key, the parchment field, a brass orb that sends
 function buildSend(){
   trayEl=tray(null);moreEl=$('div','emsheet');
@@ -1537,7 +1532,7 @@ function drawPeople(pg){
   for(const p of P){
     const r=$('div','crow'+(p.u?'':' read')),tx=$('div','tx'),l1=$('div','l1'),nm=$('span',null,p.name);nm.style.color=p.cls&&NAME_COLOR[p.cls]||'#ff80ff';
     l1.append(nm,$('time',null,p.last&&p.last.t||''));
-    const l2=$('div','l2');if(p.online)l2.appendChild($('i','on-dot'));l2.append(personSub(p));
+    const l2=$('div','l2');if(p.online&&chat.on)l2.appendChild($('i','on-dot'));l2.append(personSub(p));
     const l=p.last,l3=$('div','l3',l?(l.kind==='whisper-out'?'You: ':'')+W.plain(l):'');
     tx.append(l1,l2,l3);r.append(avatarEl(p.cls,p.full),tx);if(p.u)r.appendChild($('span','gem',p.u>99?'99+':String(p.u)));
     r.addEventListener('click',()=>{knock();go(p.id,'tap')});wl.appendChild(r)}
@@ -1555,7 +1550,7 @@ function go(id,how,pre){
   saveDraft();if(talk)endTalk();closeMenus();
   if(bannerEl&&bannerEl._id===id)hideBanner();
   const old=curPg,oldId=chat.view;
-  chat.view=id;chat.lastView=id;chat.to=W.replyTo(id,chat.lines,chat.chans);chat.below=0;chat.jumped=false;
+  chat.view=id;chat.lastView=id;try{localStorage.setItem(LAST_KEY,id)}catch(e){}chat.to=W.replyTo(id,chat.lines,chat.chans);chat.below=0;chat.jumped=false;
   const pg=pre||pageFor(id);
   if(pg.parentNode!==pagerEl)pagerEl.insertBefore(pg,jumpEl);
   pg.style.transform='';
@@ -1600,16 +1595,18 @@ function drawNext(){
   const t=W.TABS.find(x=>x.id===n.tab)||W.TABS[0];
   nextEl.setAttribute('aria-label',`${n.name}, ${n.n} new`);
   nextEl.innerHTML=`${icon(t.icon,18,t.mat)}<span${n.tab==='whispers'?' class="rd"':''}>${esc(n.name)}</span><b>${n.n>99?'99+':n.n}</b>`}
-// the in-app banner: another chat speaks (whispers, guild, party); tap = go there, swipe up = away, gone after 4 s
+// the banner drops down over any page (sheet 84): a whisper, and on Chat also the guild and the party; a tap opens that chat
+// and stays in Chat, a swipe up puts it away, it leaves after 4 s
 function showBanner(l){
-  if(!pagerEl)return;hideBanner(true);const id=W.chanOf(l);if(!id)return;
-  const b=$('div','cbanner');b._id=id;
-  const cls=l.cls||clsOf(l.who),tx=$('div','tx'),h=$('div','h'),nm=$('span',null,short(l.who));nm.style.color=cls&&NAME_COLOR[cls]||CHAN_COL[l.kind]||'#ff80ff';
-  h.append(nm,$('span',null,'now'));tx.append(h,$('p',null,(l.kind==='whisper'?'':W.tagOf(l)+': ')+W.plain(l)));
-  b.append(avatarEl(cls,l.who),tx,$('div','grip'));
+  if(!home.el)return;hideBanner(true);const id=W.chanOf(l);if(!id)return;
+  const cls=l.cls||clsOf(l.who),b=$('div','drop'),t=$('div','rn',short(l.who));b._id=id;b.style.setProperty('--cc',CHAN_COL[l.kind]||'#ff80ff');t.style.color=cls&&NAME_COLOR[cls]||'#ff80ff';
+  t.appendChild($('small',null,(l.kind==='whisper'?'':W.tagOf(l)+': ')+W.plain(l)));
+  if(cls&&CLASS_ICON.has(cls)){const x=$('div');x.innerHTML=slotOf(BI('classicon_'+cls.toLowerCase()));b.append(x.firstChild)}else b.append($('div','slot',(short(l.who)[0]||'?').toUpperCase()));
+  b.append(t);
   let y0=null;b.addEventListener('pointerdown',e=>{y0=e.clientY});
-  b.addEventListener('pointerup',e=>{const dy=y0==null?0:e.clientY-y0;y0=null;if(dy<-18){hideBanner();return}knock();hideBanner();go(id,'tap')});
-  pagerEl.appendChild(b);bannerEl=b;b._t=setTimeout(()=>hideBanner(),4000)}
+  b.addEventListener('pointerup',e=>{const dy=y0==null?0:e.clientY-y0;y0=null;if(dy<-18){hideBanner();return}knock();hideBanner();
+    if(home.page==='chat')go(id,'tap');else{chat.openAt=id;showPage('chat')}});
+  home.el.appendChild(b);bannerEl=b;b._t=setTimeout(()=>hideBanner(),4000)}
 function hideBanner(now){const b=bannerEl;if(!b)return;bannerEl=null;clearTimeout(b._t);if(now||reduced()){b.remove();return}b.classList.add('out');setTimeout(()=>b.remove(),220)}
 // one sideways gesture: the page follows the finger, past half width or a flick goes to the next tab, the ends stretch
 function pagerOn(el){
@@ -1642,7 +1639,7 @@ function dragEnd(g,dx,cancel){
 // new lines: only new ones are added, so a tap never lands on a line that was just replaced
 function render(full){
   const fresh=full?[]:chat.lines.filter(l=>l.seq>(chat.rendered||0));chat.rendered=lastSeq();
-  if(!chatWrap){updateBadges();return}
+  if(!chatWrap){const b=[...fresh].reverse().find(l=>l.kind==='whisper'&&l.who&&!mineL(l));if(b)showBanner(b);updateBadges();return}
   const pg=curPg,id=chat.view;
   if(full&&pg&&id){const np=pageFor(id);pagerEl.insertBefore(np,pg);pg.remove();curPg=np;bindPage(np);if(np._feed)np._feed.scrollTop=np._feed.scrollHeight;markSeen()}
   else if(pg&&pg._feed){
@@ -1691,7 +1688,9 @@ function suggest(q,n,ranked){
 }
 // a soft wood click (made here, no sound file): a short knock of filtered noise
 let actx=null;
-function knock(){if(NATIVE)NB.buzz('tap');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.createBuffer(1,Math.floor(actx.sampleRate*.035),actx.sampleRate),d=n.getChannelData(0);
+// a mouse click feels firmer than a key on the phone (Joshua 2026-12-12)
+const click=()=>knock('click');
+function knock(kind){if(NATIVE)NB.buzz(kind==='click'?'click':'tap');try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.createBuffer(1,Math.floor(actx.sampleRate*.035),actx.sampleRate),d=n.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);
   const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();src.buffer=n;f.type='bandpass';f.frequency.value=1100;f.Q.value=2.5;g.gain.value=.35;
   src.connect(f).connect(g).connect(actx.destination);src.start()}catch(e){}}
@@ -2118,237 +2117,75 @@ function hint(msg){
   h.textContent=msg;clearTimeout(h._t);h._t=setTimeout(()=>h.remove(),4000);
 }
 
-// ---------- the Paladin Book (sheets 18 v5, 25 v2; sheet 27: Fight and Talents inside the WoW home) ----------
-// Drawn in its own shadow root so its styles (lifted from the approved mockups) never touch the chat's.
-const BOOK_CSS=`:host{--hot:#ffd36b;--pal:#f48cba;--green:#2fdc3a;--blue:#4a90ff;--parch:#f1e4c3;--parch2:#e7d8b4;--wood:#b8662c;--woodd:#6a3412}
-*{box-sizing:border-box}
-.k{font:12px "Pixelify Sans";color:#9a8f78;letter-spacing:.6px;margin:2px 2px 7px;text-transform:uppercase;display:flex;justify-content:space-between}
-.k b{color:#c8b890;font-weight:400}
-.note{font:12px Figtree,system-ui;color:#8a7a5a;margin:6px 2px 0;line-height:1.35}
-.trees{display:flex;gap:5px;margin-bottom:8px}
-.trees span{flex:1;text-align:center;font:600 12px "Pixelify Sans";padding:6px 0;border-radius:8px;background:#1a120b;color:#a8987a;box-shadow:inset 0 0 0 2px #2a1a0e;cursor:pointer}
-.trees span.on{color:var(--pal);box-shadow:inset 0 0 0 2px #f48cba88;background:#24141c}
-.trees span i{font-style:normal;color:#c8b890;margin-left:4px}
-.tree{display:grid;grid-template-columns:repeat(4,46px);justify-content:center;gap:9px 16px;padding:12px 10px;border-radius:12px;background:radial-gradient(ellipse at 50% 0,#3a1626 0%,#120a0f 70%);box-shadow:inset 0 0 0 2px #3a1a2a}
-.nd{position:relative;aspect-ratio:1;border-radius:7px;cursor:pointer}
-.nd img{width:100%;height:100%;border-radius:7px;display:block;box-shadow:0 0 0 2px #000,0 0 0 3px #555;filter:grayscale(1) brightness(.4)}
-.nd.part img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #2fdc3a}
-.nd.max img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #ffd36b}
-.nd.next img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #ffd36b,0 0 14px #ffd36b;animation:nx 2.6s ease-in-out infinite}
-@keyframes nx{50%{box-shadow:0 0 0 2px #000,0 0 0 3px #fff3c0,0 0 22px #ffd36b}}
-.nd.later img{filter:grayscale(.6) brightness(.7);box-shadow:0 0 0 2px #000,0 0 0 3px #7a5a3a}
-.nd.sel{outline:2px solid #fff;outline-offset:3px}
-.nd b{position:absolute;right:-5px;bottom:-6px;font:600 10px "Pixelify Sans";background:#000;color:#9a9a9a;border-radius:5px;padding:0 3px;box-shadow:0 0 0 1px #333}
-.nd.part b{color:var(--green)}.nd.max b,.nd.next b{color:var(--hot)}
-.tt{margin-top:9px;background:#100c18;border:1px solid #5a4a7a;border-radius:9px;padding:9px 11px;font:13px/1.4 Figtree,system-ui;color:#e8dcff}
-.tt h5{margin:0;font:700 15px Figtree,system-ui;color:#fff;display:flex;gap:8px;align-items:baseline}
-.tt .rk{font:12px "Pixelify Sans";color:#c8a8ff}
-.tt .when{font:12px "Pixelify Sans";color:var(--hot);margin-top:5px}
-.pips{display:inline-flex;gap:3px;margin-left:auto}
-.pips i{width:8px;height:8px;border-radius:50%;background:#3a2a4a;box-shadow:0 0 0 1px #000}
-.pips i.f{background:var(--hot)}
-.mini{display:flex;gap:10px;align-items:center;justify-content:center;background:#1a120b;border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:inset 0 0 0 2px #2a1a0e}
-.trig{display:flex;flex-direction:column;gap:4px}
-.trig span{font:600 11px "Pixelify Sans";padding:3px 7px;border-radius:6px;background:#2a1a0e;color:#6a5a40;box-shadow:inset 0 -2px 0 #000}
-.trig span.on{background:var(--hot);color:#2a1405}
-.dpad,.face{position:relative;width:76px;height:76px}
-.dpad span,.face span{position:absolute;width:24px;height:24px;display:grid;place-items:center;font:600 11px "Pixelify Sans";color:#6a5a40;background:#2a1a0e;box-shadow:inset 0 -2px 0 #000}
-.dpad span{border-radius:4px}.face span{border-radius:50%}
-.dpad .U,.face .Y{left:26px;top:0}.dpad .D,.face .A{left:26px;bottom:0}.dpad .L,.face .X{left:0;top:26px}.dpad .R,.face .B{right:0;top:26px}
-.face .on.A{background:#2f9e3c;color:#fff}.face .on.B{background:#c0402e;color:#fff}.face .on.X{background:#2f6fd8;color:#fff}.face .on.Y{background:#d8a020;color:#2a1405}
-.dpad .on{background:var(--hot);color:#2a1405}
-.mini .on{box-shadow:0 0 12px #ffd36b,inset 0 -2px 0 #0004!important}
-.step{display:flex;align-items:center;gap:9px;background:#1a120b;border-radius:12px;padding:7px 9px;box-shadow:inset 0 0 0 2px #2a1a0e;margin-bottom:6px;cursor:pointer}
-.step.on{box-shadow:inset 0 0 0 2px #ffd36baa;background:#2a1c0e}
-.n{font:600 12px "Pixelify Sans";color:#2a1405;background:var(--hot);border-radius:5px;width:20px;height:20px;display:grid;place-items:center;flex:0 0 auto}
-.step img{width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 2px #000}
-.step .t{font:600 14px Figtree,system-ui;color:#fff3d8}
-.step .d{font:12px Figtree,system-ui;color:#a8987a}
-.step .key{margin-left:auto;font:600 11px "Pixelify Sans";color:#c8b890;flex:0 0 auto}
-.seg{display:flex;gap:5px;margin:2px 0 8px}
-.seg span{flex:1;text-align:center;font:600 12px "Pixelify Sans";padding:6px 0;border-radius:8px;background:#1a120b;color:#a8987a;box-shadow:inset 0 0 0 2px #2a1a0e;cursor:pointer}
-.seg span.on{background:#2a1c0e;color:var(--hot);box-shadow:inset 0 0 0 2px #ffd36b99}
-.set{text-align:center;padding:18px 8px;background:#1a120b;border-radius:14px;box-shadow:inset 0 0 0 2px #2a1a0e}.set img{width:46px;height:46px;border-radius:8px;box-shadow:0 0 0 2px #000,0 0 0 4px #c8962e}.set .t{font:700 17px Cinzel,serif;color:var(--hot);margin-top:8px}.set .d{font:13px Figtree,system-ui;color:#a8987a;margin-top:4px}
-.mg{color:#ffd100}.ms{color:#c7c7cf}.mc{color:#d58a4a}
-.step.glow{box-shadow:inset 0 0 0 2px #f48cba,0 0 14px #f48cba66;background:linear-gradient(90deg,#2a1420,#1a120b);animation:gl 2.8s ease-in-out infinite}
-@keyframes gl{50%{box-shadow:inset 0 0 0 2px #ffc0dc,0 0 22px #f48cba99}}
-.step .nb{font:600 10px "Pixelify Sans";color:#2a0d18;background:#f48cba;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
-@media (prefers-reduced-motion:reduce){.step.glow{animation:none}}
-.tnext{display:flex;gap:11px;align-items:center;background:#1a120b;border-radius:14px;padding:10px 11px;box-shadow:inset 0 0 0 2px #2a1a0e}
-.tnext.now{background:linear-gradient(90deg,#2e1f0f,#1f150c);box-shadow:inset 0 0 0 2px #ffd36baa}
-.tnext .ic{position:relative;width:52px;height:52px;flex:none;border-radius:9px;box-shadow:0 0 0 2px #000,0 0 0 4px #c8962e}
-.tnext.now .ic{animation:nxr 2.8s ease-in-out infinite}
-@keyframes nxr{50%{box-shadow:0 0 0 2px #000,0 0 0 4px #ffd36b,0 0 18px #ffd36b88}}
-.tnext .ic img{width:100%;height:100%;border-radius:9px;display:block}
-.tnext .lv{font:600 12px "Pixelify Sans";color:var(--hot);letter-spacing:.4px}
-.tnext .t{font:700 17px Figtree,system-ui;color:#fff3d8;display:flex;align-items:center;gap:8px;line-height:1.15;margin-top:2px}
-.pips i.p{background:#6a4a1a;box-shadow:0 0 0 1px #ffd36b88}
-.twhy{font:14px/1.4 Figtree,system-ui;color:#e8dab8;margin:8px 3px 0}
-.tpadl{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:600 12px "Pixelify Sans";color:#c8b890}
-.tpadl .pb{color:#2a1405;background:var(--hot);border-radius:6px;padding:3px 7px;box-shadow:inset 0 -2px 0 #0004}
-.lvbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.sk{width:52px;height:46px;flex:none;border-radius:10px;display:grid;place-items:center;font:600 26px "Pixelify Sans";color:#f0e2bf;background:linear-gradient(#4a2c16,#331d0e);box-shadow:inset 0 -5px 0 #1e1008,inset 0 2px 0 #6a4424,0 0 0 2px #0a0503;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .06s}
-.sk.down{transform:translateY(3px);background:linear-gradient(#24140a,#2e1a0c);box-shadow:inset 0 4px 0 #0a0503,inset 0 0 14px #ffd36b33,0 0 0 2px #0a0503}
-.sk.off{opacity:.35}
-.lvn{flex:1;text-align:center;line-height:1.1}
-.lvn b{display:block;font:700 20px Cinzel,serif;color:var(--hot);letter-spacing:.5px}
-.lvn span{font:12px "Pixelify Sans";color:#9a8f78}
-.tnext .ic.star::after,.lt.star::after{content:"";position:absolute;top:-4px;right:-4px;width:13px;height:13px;background:var(--hot);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);filter:drop-shadow(0 0 3px #ffd36b)}
-.lvs{display:flex;gap:5px;overflow-x:auto;padding:6px 2px;margin-top:8px;scrollbar-width:none;scroll-behavior:smooth}
-.lvs::-webkit-scrollbar{display:none}
-.lt{position:relative;flex:0 0 40px;text-align:center;cursor:pointer}
-.lt img{width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 2px #000,0 0 0 3px #3a2a1a;filter:grayscale(.5) brightness(.65);transition:filter .18s ease-out,box-shadow .18s ease-out}
-.lt span{display:block;font:600 11px "Pixelify Sans";color:#8a7b63;margin-top:2px}
-.lt.got img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #8a6a2a}
-.lt.sel img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #ffd36b,0 0 10px #ffd36b88}.lt.sel span{color:var(--hot)}
-.nd.look img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #fff3c0,0 0 12px #ffd36b88}
-.nd.ghost img{filter:none;box-shadow:0 0 0 2px #000,0 0 0 3px #c8962e88;opacity:.8}.nd.ghost b{color:#c8962e}
-.bend{display:flex;gap:10px;align-items:center;background:#22180c;border-radius:12px;padding:8px 10px;margin-bottom:8px;box-shadow:inset 0 0 0 2px #c8962e66}
-.bend img{width:34px;height:34px;border-radius:6px;box-shadow:0 0 0 2px #000;flex:none}
-.bend .t{font:600 14px Figtree,system-ui;color:#fff3d8}.bend .d{font:12.5px/1.35 Figtree,system-ui;color:#c8b890;margin-top:2px}
-.fork{display:flex;gap:8px;margin-top:8px}
-.fk{flex:1;text-align:center;background:#1a120b;border-radius:12px;padding:10px 6px;box-shadow:inset 0 0 0 2px #2a1a0e;cursor:pointer;transition:box-shadow .18s ease-out}
-.fk img{width:40px;height:40px;border-radius:8px;box-shadow:0 0 0 2px #000,0 0 0 3px #4a3a20}
-.fk .t{font:600 14px Figtree,system-ui;color:#fff3d8;margin-top:6px}.fk .d{font:12px Figtree,system-ui;color:#a8987a}
-.fk.on{background:#2a1c0e;box-shadow:inset 0 0 0 2px #ffd36baa}.fk.on img{box-shadow:0 0 0 2px #000,0 0 0 3px #ffd36b}
-@media (prefers-reduced-motion:reduce){.tnext.now .ic{animation:none;box-shadow:0 0 0 2px #000,0 0 0 4px #ffd36b}.lvs{scroll-behavior:auto}}
-.btabs{display:flex;gap:5px;margin-bottom:9px}
-.btabs span{flex:1;text-align:center;font:600 13px "Pixelify Sans";padding:0;min-height:40px;display:grid;place-items:center;border-radius:10px;background:#1a120b;color:#a8987a;box-shadow:inset 0 0 0 2px #2a1a0e;cursor:pointer;transition:background .15s ease-out}
-.btabs span.on{background:#2a1c0e;color:var(--hot);box-shadow:inset 0 0 0 2px #ffd36b99}
-.btabs span:active,.step:active,.seg span:active,.trees span:active,.nd:active{filter:brightness(.85)}
-.bw{color:#f0e2bf;font-family:"Pixelify Sans",system-ui,sans-serif}
-@media (prefers-reduced-motion:reduce){.nd.next img{animation:none}}
-/* one look (sheet 78): the home's walnut and ember inside the Book too; words in the phone's font, flat keys */
-:host{--hot:#e8a940;--raise:#241a11;--line:#3a2a18;--text:#f2e4c4;--dim:#9c8460;--ink:#2a1606;--read:-apple-system,system-ui,"Segoe UI",sans-serif}
-.k{font:600 13px var(--read);letter-spacing:0;text-transform:none;color:var(--text)}.k b{color:var(--dim)}
-.note{font:13px/1.35 var(--read);color:var(--dim)}
-.btabs span,.trees span,.seg span{border-radius:12px;background:var(--raise);color:var(--dim);box-shadow:inset 0 0 0 1px var(--line)}
-.btabs span.on,.trees span.on,.seg span.on{background:var(--hot);color:var(--ink);box-shadow:none}
-.trees span.on i{color:var(--ink)}
-.tree{border-radius:12px;background:#120d09;box-shadow:inset 0 0 0 1px var(--line)}
-.nd.next img{box-shadow:0 0 0 2px #000,0 0 0 3px var(--hot);animation:none}
-.nd.look img{box-shadow:0 0 0 2px #000,0 0 0 3px var(--text)}
-.step,.mini,.tnext,.set,.bend{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line)}
-.step.on,.tnext.now,.step.glow{background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--hot);animation:none}
-.step .nb{background:var(--hot);color:var(--ink)}
-.step img,.tnext .ic,.tnext .ic img,.bend img{border-radius:9px}
-.tnext .ic{box-shadow:0 0 0 1px #000;animation:none}
-.step .t,.tnext .t,.set .t,.tt h5{font-family:var(--read)}
-.step .t,.tnext .t{color:var(--text)}.step .d,.twhy{font-family:var(--read)}.step .d{color:var(--dim)}.twhy{color:var(--text)}
-.step .key,.tnext .lv,.tpadl{color:var(--dim)}
-.tpadl .pb,.trig span.on,.dpad .on{background:var(--hot);color:var(--ink);box-shadow:none}
-.trig span,.dpad span,.face span{background:#120d09;box-shadow:inset 0 0 0 1px var(--line)}
-.mini .on{box-shadow:none!important}
-.sk{border-radius:12px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);color:var(--text)}
-.sk.down{transform:none;background:var(--hot);color:var(--ink);box-shadow:none}
-.lvn b{font:700 20px var(--read);color:var(--text);letter-spacing:0}.lvn span{color:var(--dim)}
-.lt img{box-shadow:0 0 0 1px #000}.lt.got img{box-shadow:0 0 0 1px #000,0 0 0 2px var(--line)}.lt.sel img{box-shadow:0 0 0 2px #000,0 0 0 3px var(--hot)}
-.set img{border-radius:9px;box-shadow:0 0 0 1px #000}`;
-var book={on:false,level:0,at:0,train:0,data:null,loading:false,again:false,fail:false,tab:'fight',ui:{}};
+// ---------- the paladin's book: his level, training and talents, from Aang (/api/book) ----------
+var book={on:false,level:0,rev:-1,xp:null,point:null,train:0,data:null,loading:false,again:false};
 const BI=n=>`/book/icons/${encodeURIComponent(n)}.jpg`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-function bookFight(w,B){const NEW=new Set(B.fresh||[]);const S=B.steps||[],P=B.prep||[];let sel=book.ui.sel<S.length?book.ui.sel:0;
-  const key=x=>x[1]==='none'?x[0]:(x[1]==='LTRT'?'LT + RT':x[1])+' + '+(['U','D','L','R'].includes(x[2])?'D-'+{U:'up',D:'down',L:'left',R:'right'}[x[2]]:x[2]);
-  const row=(x,i,pre)=>`<div class="step${!pre&&i===sel?' on':''}${NEW.has(x[4])?' glow':''}" data-i="${pre?'':i}"><span class="n">${pre?'•':i+1}</span><img src="${BI(x[3])}" alt=""><div><div class="t">${esc(x[4])}${NEW.has(x[4])?'<span class="nb">NEW</span>':''}</div><div class="d">${esc(x[5])}</div></div><span class="key">${key(x)}</span></div>`;
-  const draw=()=>{const s=S[sel]||S[0];const lay=s?s[1]:'',btn=s?s[2]:'';const d=['U','D','L','R'].includes(btn);
-   w.innerHTML=`<div class="k">Your rotation <b>level ${B.level}</b></div>
-   ${s?`<div class="mini"><div class="trig"><span class="${lay==='LT'||lay==='LTRT'?'on':''}">LT</span><span class="${lay==='RT'||lay==='LTRT'?'on':''}">RT</span></div>
-   <div class="dpad">${['U','D','L','R'].map(k=>`<span class="${k} ${(d&&btn===k)?'on':''}">${{U:'▲',D:'▼',L:'◀',R:'▶'}[k]}</span>`).join('')}</div>
-   <div class="face">${['Y','X','B','A'].map(k=>`<span class="${k} ${(!d&&btn===k)?'on':''}">${k}</span>`).join('')}</div></div>`:''}
-   ${S.map((x,i)=>row(x,i)).join('')}
-   ${P.length?`<div class="k" style="margin-top:10px">Before a fight</div>${P.map(x=>row(x,0,true)).join('')}`:''}
-   <p class="note">Top of the list first, whatever's ready. It changes as you learn new spells: new ones glow until your next reload.${B.crusader?' Seal of the Crusader: skip it solo, Righteousness hits harder.':''}</p>`;
-   w.querySelectorAll('.step[data-i]').forEach(e=>{if(e.dataset.i!=='')e.onclick=()=>{sel=book.ui.sel=+e.dataset.i;draw()}})};
-  draw()}
-// The talents tab (sheet 25 v2, Joshua 2026-11-27: "one level at a time or multiple levels"): − and + step through the
-// road (tap one level, hold to run), a strip of every level to jump to, the tree as it will be at that level. The road
-// comes from Aang's book (his real ranks; off-path points move it, never break it). The 59-60 pick is kept on this phone.
-const FORK_KEY='omashu.talentFork',STARS={'Seal of Command':1,'Repentance':1,'Unsealed Wrath':1,'Precision':1};
-const tHold={t:0,d:0,end:null};addEventListener('pointerup',()=>tHold.end&&tHold.end());addEventListener('pointercancel',()=>tHold.end&&tHold.end());
-function bookTalents(w,B){
-  const T=Object.fromEntries(B.tree.map(x=>[x.name,x])),pad=B.pad||{},desc=B.desc||{},have=n=>B.ranks[n]||0;
-  const fork=(()=>{try{return localStorage.getItem(FORK_KEY)==='Holy Conduit'?'Holy Conduit':"Guardian's Favor"}catch(e){return "Guardian's Favor"}})();
-  const P=(B.road||[]).filter(p=>T[p.name]).map(p=>p.name==="Guardian's Favor"&&fork!=="Guardian's Favor"?{...p,name:fork}:p);
-  const plan={};B.path.forEach(([n,,r])=>plan[n]=(plan[n]||0)+r);
-  const first=P.length?P[0].lvl:B.level,last=P.length?P[P.length-1].lvl:B.level;
-  const at=lv=>P.find(p=>p.lvl===lv);
-  const rankAt=(n,lv)=>Math.max(have(n),P.filter(p=>p.name===n&&p.lvl<=lv).reduce((m,p)=>Math.max(m,p.rank),0));
-  let tree=book.ui.tree||'Retribution',pick=null;book.ui.at=Math.min(last,Math.max(first,book.ui.at||first));
-  const step=d=>{const v=Math.min(last,Math.max(first,book.ui.at+d));if(v===book.ui.at)return;book.ui.at=v;const p=at(v);if(p)tree=book.ui.tree=T[p.name].tree;pick=null;draw()};
-  tHold.end=()=>{if(!tHold.d)return;clearTimeout(tHold.t);tHold.d=0;if(w.isConnected)draw()};
-  const draw=()=>{const lv=book.ui.at,p=at(lv),totals=t=>B.tree.filter(n=>n.tree===t).reduce((a,n)=>a+(p?rankAt(n.name,lv):have(n.name)),0);
-    let top=(B.off||[]).map(o=>`<div class="bend">${T[o.name]?`<img src="${BI(T[o.name].icon)}" alt="">`:''}<div><div class="t">You took ${esc(o.name)}</div><div class="d">${esc(o.note)}</div></div></div>`).join('');
-    if(p){const x=T[p.name],now=lv<=B.level,ahead=lv-B.level,pd=pad[x.name];
-      top+=`<div class="lvbar"><div class="sk${lv<=first?' off':''}${tHold.d<0?' down':''}" data-d="-1">−</div><div class="lvn"><b>Level ${lv}</b><span>${now?'now · spend it':ahead===1?'next level':ahead+' levels ahead'}</span></div><div class="sk${lv>=last?' off':''}${tHold.d>0?' down':''}" data-d="1">+</div></div>
-      <div class="tnext${now?' now':''}"><div class="ic${STARS[x.name]?' star':''}"><img src="${BI(x.icon)}" alt=""></div><div style="flex:1;min-width:0">
-      <div class="lv">${x.tree==='Retribution'?'Ret':x.tree==='Protection'?'Prot':'Holy'} · rank ${p.rank} of ${x.max}</div>
-      <div class="t">${esc(x.name)}<span class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<have(x.name)?'f':i<p.rank?'p':''}"></i>`).join('')}</span></div></div></div>
-      <div class="twhy">${esc(desc[x.name]||'')}</div>${pd?`<div class="tpadl"><span class="pb">${esc(pd.split(': ')[1]||'')}</span>${esc(pd.split(': ')[0])}</div>`:''}
-      ${x.name==="Guardian's Favor"||x.name==='Holy Conduit'?`<div class="fork">${["Guardian's Favor",'Holy Conduit'].filter(n=>T[n]).map(n=>`<div class="fk${n===fork?' on':''}" data-f="${esc(n)}"><img src="${BI(T[n].icon)}" alt=""><div class="t">${esc(n)}</div><div class="d">${n==='Holy Conduit'?'Questing in packs':'World PvP'}</div></div>`).join('')}</div>`:''}
-      <div class="lvs">${P.map(q=>`<div class="lt${q.lvl===lv?' sel':''}${q.lvl<lv?' got':''}${STARS[q.name]?' star':''}" data-l="${q.lvl}"><img src="${BI(T[q.name].icon)}" alt=""><span>${q.lvl}</span></div>`).join('')}</div>`}
-    else top+=`<div class="set"><img src="${BI('classicon_paladin')}" alt=""><div class="t">Every point is spent.</div><div class="d">Nothing left on the road.</div></div>`;
-    const nodes=B.tree.filter(x=>x.tree===tree);let cells='';
-    for(let tier=1;tier<=7;tier++)for(let c=0;c<4;c++){const n=nodes.find(q=>q.tier===tier&&q.col===c);if(!n){cells+='<div></div>';continue}
-      const h=have(n.name),r=p?rankAt(n.name,lv):h,cls=p&&n.name===p.name?(lv<=B.level?'next':'look'):r>h?'ghost':h>=n.max?'max':h>0?'part':plan[n.name]?'later':'';
-      cells+=`<div class="nd ${cls}${n.name===pick?' sel':''}" data-n="${esc(n.name)}"><img src="${BI(n.icon)}" alt="${esc(n.name)}"><b>${r}/${n.max}</b></div>`}
-    const x=pick&&T[pick];
-    w.innerHTML=`${top}<div class="trees" style="margin-top:10px">${['Holy','Protection','Retribution'].map(t=>`<span class="${t===tree?'on':''}" data-t="${t}">${t==='Protection'?'Prot':t==='Retribution'?'Ret':t}<i>${totals(t)}</i></span>`).join('')}</div>
-      <div class="tree">${cells}</div>${x?`<div class="tt"><h5>${esc(x.name)}<span class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<have(x.name)?'f':''}"></i>`).join('')}</span></h5><span class="rk">${have(x.name)}/${x.max} now · not on your road</span><div style="margin-top:4px">${esc(desc[x.name]||'')}</div></div>`:''}`;
-    // − and +: tap for one level, hold to run (the page redraws on each step, so the hold lives outside the buttons)
-    w.querySelectorAll('.sk').forEach(k=>{const d=+k.dataset.d;k.onpointerdown=e=>{e.preventDefault();knock();clearTimeout(tHold.t);tHold.d=d;step(d);let gap=380;const go=()=>{tHold.t=setTimeout(()=>{step(d);gap=Math.max(90,gap*0.75);go()},gap)};go();draw()}});
-    w.querySelectorAll('.lt').forEach(e=>e.onclick=()=>{book.ui.at=+e.dataset.l;tree=book.ui.tree=T[at(book.ui.at).name].tree;pick=null;draw()});
-    w.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tree=book.ui.tree=e.dataset.t;draw()});
-    w.querySelectorAll('.nd').forEach(e=>e.onclick=()=>{const q=P.find(q=>q.name===e.dataset.n);if(q){book.ui.at=q.lvl;pick=null}else pick=pick===e.dataset.n?null:e.dataset.n;draw()});
-    w.querySelectorAll('.fk').forEach(e=>e.onclick=()=>{knock();try{localStorage.setItem(FORK_KEY,e.dataset.f)}catch(_){}bookTalents(w,B)});
-    const sel=w.querySelector('.lt.sel'),rd=w.querySelector('.lvs');if(sel&&rd)rd.scrollLeft=Math.max(0,sel.offsetLeft-rd.offsetLeft-rd.clientWidth/2+24)};
-  if(P.length&&at(book.ui.at))tree=book.ui.tree=T[at(book.ui.at).name].tree;
-  draw()}
 
 const money=c=>{c=Math.round(c||0);const g=Math.floor(c/10000),s=Math.floor(c/100)%100;return g?`${g}g${s?` ${s}s`:''}`:s?`${s}s`:`${c%100}c`};
-// the game's coin colours on the letters: gold g, silver s, copper c
-const moneyHtml=c=>esc(money(c)).replace(/(\d+)([gsc])/g,(_,n,u)=>`${n}<span class="m${u}">${u}</span>`);
+// the game's coin colours on the letters; gold and silver, copper only under a gold
+const moneyHtml=c=>{c=Math.round(c||0);const g=Math.floor(c/1e4),s=Math.floor(c/100)%100,k=c%100;return [g&&g+'<span class="g1">g</span>',s&&s+'<span class="s1">s</span>',!g&&(k||!s)&&k+'<span class="c1">c</span>'].filter(Boolean).join(' ')};
 
-// ---------- the WoW home (sheet omashu/remote/27, approved 2026-11-27): one coin, one home, Now · Chat · Pad · Book ----------
-// The coin (class icon and level; pink = unread whispers, gold dot = danger in his zone or training waiting) takes the
-// place of the "?" while WoW is on. The home opens on Chat when a whisper is waiting, else on the page used last.
-const HOME_KEY='omashu.homePage';
-const BAR_ICON={now:'campfire',chat:'conversation',pad:'arrow-cursor',book:'open-book'};
-const TICK='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M2 6h2v1h1v1h1v-1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1z" fill="currentColor"/></svg>';
-const PLUS='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 2h2v3h3v2h-3v3h-2v-3h-3v-2h3z" fill="#9c8460"/></svg>';
+// ---------- the WoW home (one app, mockups 82 to 85, approved 2026-12-12): Now · Chat · Gold · Mouse ----------
+// Opening the app shows what fits the game (omamoment.js): the auction house or a text box = Mouse, a whisper = that chat,
+// a new level = the talent to take, a town = the list, else the last chat; WoW closed = Now. Once on a page it stays, and
+// the key that fits glows. The campfire on Now is the way back to the big fire.
+const BAR=[['now','Now','campfire'],['chat','Chat','conversation'],['gold','Gold','two-coins'],['pad','Mouse','arrow-cursor']];
 const LENS='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M3 1h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1zM3 3v3h1v1h3v-1h1v-3h-1v-1h-3v1z" fill="#c8962e"/><path d="M8 8h1v1h1v1h1v1h-1v-1h-1v-1h-1z" fill="#c8962e"/></svg>';
-const STAR='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M5 1h2v3h3v2h-2v2h1v3h-2v-1h-2v1h-2v-3h1v-2h-2v-2h3z" fill="currentColor"/></svg>';
-const home={el:null,well:null,page:null,ask:null,sent:{},dropped:{},nowSig:''};
+const home={el:null,well:null,page:null,sub:null,ask:null,nowSig:'',mine:false,opened:false,m:OmaMoment.create(),gold:null,goldAt:-1e9,sel:null};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const homePages=()=>book.on?['now','chat','pad','book']:['now','chat','pad'];
-function openHome(){
-  if(home.el||!chat.on)return;closeSheet();
-  const dim=$('div','whdim');dim.addEventListener('click',closeHome);app.appendChild(dim);
-  const el=$('div','wh');el.innerHTML='<div class="grip"></div><div class="head"></div><div class="well"></div><div class="hbar"></div>';
-  app.appendChild(el);home.el=panel=el;home.at=performance.now();home.well=el.querySelector('.well');
-  el.querySelector('.grip').addEventListener('click',closeHome);
+const LVL_KEY='omashu.lvlSeen',lvlSeen=()=>{try{return +localStorage.getItem(LVL_KEY)||0}catch(e){return 0}},sawLevel=()=>{if(book.point)try{localStorage.setItem(LVL_KEY,book.level)}catch(e){}};
+const moment=()=>({chat:chat.on,ah:chat.ah,typing:chat.typing,unread:chat.on?unreadWhispers():0,point:book.point,level:book.level,town:chat.town});
+function openHome(page){
+  if(home.el||!(chat.on||home.mine))return;closeSheet();
+  const el=$('div','wh');el.innerHTML='<canvas class="sky"></canvas><canvas class="camp"></canvas><canvas class="grain"></canvas><div class="fade"></div><div class="edge"></div><div class="head"></div><div class="well"></div><div class="hbar"></div>';
+  app.appendChild(el);home.el=panel=el;home.at=performance.now();home.well=el.querySelector('.well');scene(el);
+  el.querySelector('.camp').addEventListener('click',()=>{if(home.page==='now'&&!home.sub)closeHome()});
   home.autoHide=new Set(ER.autoDone);dropTicked();loadErrands();drawHead();
-  let start=unreadWhispers()>0?'chat':(()=>{try{return localStorage.getItem(HOME_KEY)}catch(e){return null}})()||'now';
-  if(!homePages().includes(start))start='now';
-  showPage(start,true);
-  if(book.on)loadBook();
-}
+  if(page)showPage(page,true);else showFirst();
+  loadBook()}
+// the page that fits what he is doing
+function showFirst(){
+  const f=OmaMoment.first(moment(),lvlSeen());home.sub=null;
+  if(f==='whisper')chat.openAt=lastUnread();
+  if(f==='whisper'&&home.page==='chat'){if(chat.openAt)go(chat.openAt,'none');chat.openAt=null;return}
+  showPage(f==='mouse'?'pad':f==='whisper'||f==='chat'?'chat':'now',!home.page||home.page==='now')}
+function lastUnread(){for(let i=chat.lines.length-1;i>=0;i--){const l=chat.lines[i];if(l.kind==='whisper'&&l.who&&(!chat.inbox||chat.inbox[short(l.who)]>0))return 'w:'+l.who}return null}
 function closeHome(){
-  if(!home.el)return;leavePage();closeAsk(true);home.sub=null;
-  const el=home.el,dim=app.querySelector('.whdim');home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());fireWake();
-  el.classList.add('out');if(dim)dim.classList.add('out');setTimeout(()=>{el.remove();if(dim)dim.remove()},reduced()?0:160);
-}
-function leavePage(){if(home.page==='pad')closePad();else if(home.page==='chat')unmountChat()}
+  if(!home.el)return;leavePage();closeAsk(true);hideBanner(true);home.sub=null;clearInterval(campT);
+  const el=home.el;home.el=home.well=home.page=null;panel=null;FireGate.homeClosed(FG,performance.now());fireWake();
+  el.classList.add('out');setTimeout(()=>el.remove(),reduced()?0:160)}
+function leavePage(){if(home.page==='pad')closePad();else if(home.page==='chat')unmountChat();else if(home.page==='now')sawLevel()}
 function showPage(p,first){
   if(!home.el||p===home.page&&!first)return;
   leavePage();closeAsk(true);
-  home.page=p;home.sub=null;try{localStorage.setItem(HOME_KEY,p)}catch(e){}
-  const w=home.well;w.className='well';w.textContent='';w.scrollTop=0;void w.offsetWidth;w.className='well pagefade'+(p==='chat'||p==='pad'?' flush':'');
-  drawBar();
+  home.page=p;home.sub=null;home.sel=null;
+  const w=home.well;home.el.classList.remove('p-now','p-chat','p-gold','p-pad','fire');home.el.classList.add('p-'+p);
+  w.className='well';w.textContent='';w.scrollTop=0;void w.offsetWidth;w.className='well pagefade'+(p==='chat'||p==='pad'?' flush':'');
+  OmaMoment.step(home.m,moment(),p,true);drawBar();
   if(p==='now'){home.nowSig='';drawNow()}
   else if(p==='chat')mountChat(w);
   else if(p==='pad')openPad(w);
-  else drawBookPage();
+  else{drawGold();loadGold()}
 }
+// a page behind a row of Now or Gold (bags, updates, the talent tree, one item): opens at its top
+function openSub(sub,sel){home.sub=sub;home.sel=sel||null;home.nowSig='';const w=home.well;w.scrollTop=0;w.classList.remove('pagefade');void w.offsetWidth;w.classList.add('pagefade');home.page==='gold'?drawGold():drawNow()}
+const backRow=t=>`<div class="back"><div class="key" role="button" aria-label="Back">‹</div>${t}</div>`;
+const onBack=()=>{const b=home.well.querySelector('.back');if(b)b.addEventListener('click',()=>{knock();openSub(null)})};
+// the scene: the night woods behind the head, the campfire on Now (6 steps a second; still with reduced motion), the planks
+let campT=0;
+function scene(el){
+  const W1=el.clientWidth,H1=el.clientHeight,off=document.createElement('canvas');off.width=320;off.height=180;const og=off.getContext('2d');
+  const put=(cv,w,h,k)=>{cv.width=w;cv.height=h;cv.style.width=w*k+'px';cv.style.height=h*k+'px';const g=cv.getContext('2d');g.imageSmoothingEnabled=false;return g};
+  const sw=Math.min(320,Math.ceil(W1/2)),cw=Math.min(320,Math.ceil(W1/3)),sky=put(el.querySelector('.sky'),sw,180,2),camp=put(el.querySelector('.camp'),cw,157,3);
+  if(sw*2<W1)el.querySelector('.sky').style.width=W1+'px';
+  let t=3;const draw=()=>{drawForest(og,t,chat.on?1:.28,{});camp.drawImage(off,Math.round(160-cw/2),23,cw,157,0,0,cw,157)};
+  drawForest(og,t,1,{});sky.drawImage(off,Math.round(159.5-sw/2),0,sw,180,0,0,sw,180);draw();
+  clearInterval(campT);let lit=chat.on;campT=setInterval(()=>{if(!el.classList.contains('fire')||document.hidden)return;if(reduced()&&lit===chat.on)return;lit=chat.on;t+=1/6;draw()},167);
+  // planks: 2 px pixels, the same seeded grain every time
+  const gw=Math.ceil(W1/2),gh=Math.ceil(H1/2),g=put(el.querySelector('.grain'),gw,gh,2);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let y=0;y<gh;y+=26){g.fillStyle=['#24170c','#271a0e','#22150b'][Math.floor(r()*3)];g.fillRect(0,y,gw,26);g.fillStyle='#120b06';g.fillRect(0,y,gw,1);g.fillStyle='#34220f';g.fillRect(0,y+1,gw,1);
+    for(let k=0;k<26;k++){g.fillStyle=r()<.5?'#1c1209':'#2e1e10';g.fillRect(Math.floor(r()*gw),y+3+Math.floor(r()*21),8+Math.floor(r()*34),1)}}}
 // sheet 29: hold the reload key 500 ms to reload WoW (it fills with ember from the bottom; sheet 78: flat, the game-icons cycle)
 const reloadKey={node:null,holding:false,busy:false,p:0,raf:0,t0:0,
   el(){if(this.node)return this.node;
@@ -2367,127 +2204,131 @@ const reloadKey={node:null,holding:false,busy:false,p:0,raf:0,t0:0,
     for(const n of['pointerup','pointercancel','lostpointercapture'])k.addEventListener(n,()=>{if(this.holding&&this.p<1)drain()});
     k.addEventListener('contextmenu',e=>e.preventDefault());
     return this.node=k}};
+const slotOf=src=>`<div class="slot">${src?src[0]==='<'?src.replace('<svg','<svg width="26" height="26"'):`<img src="${src}" alt="">`:''}</div>`;
+const rowOf=(src,n,sub,r,cls,data)=>`<div class="row ${cls||''}" ${data||''}>${slotOf(src)}<div class="rn">${n}${sub?`<small>${sub}</small>`:''}</div>${r||''}</div>`;
+const CHEV='<span class="chev">›</span>',tickKey=on=>`<div class="key mini${on?' on':''}">${on?'✓':''}</div>`;
+const noImg=w=>w.querySelectorAll('.slot img').forEach(im=>im.addEventListener('error',()=>im.remove(),{once:true}));
 function drawHead(){
-  if(!home.el)return;const h=home.el.querySelector('.head'),B=book.data,zone=chat.zone||(B&&B.zone)||'';
-  const html=B?`<img src="${BI('classicon_paladin')}" alt=""><div class="hw"><div class="nm">${esc(B.name)}<small>Paladin</small></div><div class="sub">Level ${B.level}${B.spec?' '+esc(B.spec):''}${zone?' · '+esc(zone):''}</div><div class="xp"><i style="width:${Math.max(0,Math.min(100,B.xpPct||0))}%"></i></div></div>`
-    :`<div class="hw"><div class="nm">World of Warcraft</div><div class="sub">${book.level?'Level '+book.level+(zone?' · ':''):''}${esc(zone)}</div></div>`;
-  if(html===h.dataset.html&&h.querySelector(".rl"))return;if(reloadKey.holding&&h.contains(reloadKey.node))return;
-  h.dataset.html=html;h.innerHTML=html;h.appendChild(reloadKey.el())}
+  if(!home.el)return;const h=home.el.querySelector('.head'),B=book.data,zone=chat.on?chat.town||chat.zone||(B&&B.zone)||'':'not playing',lv=book.level||B&&B.level;
+  const xp=Math.max(0,Math.min(100,book.xp??(B&&B.xpPct)??0));
+  const html=B?`${slotOf(BI('classicon_paladin'))}<div class="hw"><div class="nm">${esc(B.name)}<small>Paladin</small></div><div class="sub">Level ${lv}${zone?' · '+esc(zone):''}</div><div class="xp"><i></i></div></div>`
+    :`<div class="hw"><div class="nm">World of Warcraft</div><div class="sub">${esc(zone)}</div></div>`;
+  if(!(html===h.dataset.html&&h.querySelector('.rl'))){if(reloadKey.holding&&h.contains(reloadKey.node))return;h.dataset.html=html;h.innerHTML=html;h.appendChild(reloadKey.el())}
+  const i=h.querySelector('.xp i');if(i)i.style.width=xp+'%'}
 function drawBar(){
-  if(!home.el)return;const bar=home.el.querySelector('.hbar'),pages=homePages();
-  if(bar.dataset.p!==pages.join()){bar.dataset.p=pages.join();
-    bar.innerHTML=pages.map(p=>`<div class="bk" data-p="${p}">${icon(BAR_ICON[p],26,'cur')}${p==='pad'?'Mouse':p[0].toUpperCase()+p.slice(1)}${p==='chat'?'<span class="n" hidden></span>':p==='now'?'<span class="dot" hidden></span>':''}</div>`).join('');
-    bar.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{knock();if(b.dataset.p==='now'&&home.page==='now'&&home.sub){home.sub=null;home.nowSig='';home.well.scrollTop=0;drawNow();return}showPage(b.dataset.p)}))}
-  bar.querySelectorAll('.bk').forEach(b=>b.classList.toggle('on',b.dataset.p===home.page));
+  if(!home.el)return;const bar=home.el.querySelector('.hbar');
+  if(!bar.firstChild){
+    bar.innerHTML=BAR.map(([p,n,i])=>`<div class="bk" data-p="${p}" role="button">${icon(i,26,'cur')}${n}${p==='chat'?'<span class="n" hidden></span>':''}</div>`).join('');
+    bar.querySelectorAll('.bk').forEach(b=>b.addEventListener('click',()=>{knock();const p=b.dataset.p;if(p===home.page&&home.sub){openSub(null);return}showPage(p)}))}
+  bar.querySelectorAll('.bk').forEach(b=>{b.classList.toggle('on',b.dataset.p===home.page);b.classList.toggle('glow',!!home.m.glow[b.dataset.p])});
   updateBadges()}
-// the coin and the bar keys: unread whispers (pink number), danger or training waiting (gold dot)
+// the coin and the Chat key: unread whispers
 function updateBadges(){
-  const n=chat.on?unreadWhispers():0,dot=chat.on&&(chat.danger.length>0||book.on&&book.train>0),txt=n>99?'99+':String(n);
-  const num=e=>{if(e){e.hidden=!n;e.textContent=txt}},spot=e=>{if(e)e.hidden=!dot};
-  num(wowCoin.querySelector('.n'));spot(wowCoin.querySelector('.dot'));
-  if(home.el){num(home.el.querySelector('.bk[data-p="chat"] .n'));spot(home.el.querySelector('.bk[data-p="now"] .dot'))}}
+  const n=chat.on?unreadWhispers():0,num=e=>{if(e){e.hidden=!n;e.textContent=n>99?'99+':String(n)}};
+  num(wowCoin.querySelector('.n'));if(home.el)num(home.el.querySelector('.bk[data-p="chat"] .n'))}
 function setCoin(){
-  wowCoin.classList.toggle('on',chat.on);upKey.el.classList.toggle('on',chat.on);if(!chat.on)upKey.hide();
+  wowCoin.classList.toggle('on',chat.on||home.mine);upKey.el.classList.toggle('on',chat.on);if(!chat.on)upKey.hide();
   const ic=wowCoin.querySelector('.ic');
   if(!ic.dataset.k){ic.dataset.k='horde';ic.innerHTML=`<img src="${BI('inv_bannerpvp_01')}" alt="">`}   // sheet 34 B: the Horde banner
   const lv=wowCoin.querySelector('.lv');lv.hidden=!book.on||!book.level;lv.textContent=book.level||'';
   updateBadges()}
 
-// ---------- Now: danger (only when any), errands for the next town trip, then what's worth a detour ----------
-const agoHtml=at=>{const m=Math.max(0,Math.round((Date.now()-at)/60000));return m<1?'just<br>now':m<60?`${m} min<br>ago`:`${Math.round(m/60)} h<br>ago`};
-const ERR_KEY=()=>'omashu.errands.'+(myName()||'wow');   // the old phone list's key: folded into Aang's once (loadErrands)
+// ---------- Now: the campfire and his list (sheet 85); a new level first (sheet 83) ----------
 function errands(){return ER.list}
-function saveErrands(a){ER.list=a.slice(0,40);api('/api/errands',{list:ER.list})}
-// ticked errands are done: they leave the list the next time the home opens
+async function saveErrands(a){ER.list=a.slice(0,40);const n=ER.saves=(ER.saves||0)+1;const {ok,j}=await api('/api/errands',{list:ER.list});
+  if(ok&&j&&Array.isArray(j.list)&&n===ER.saves){ER.list=j.list;ER.rev=j.rev;drawNow();if(home.page==='gold')drawGold()}}
+// ticked lines are done: they leave the list the next time the app opens
 function dropTicked(){if(!ER.loaded)return;const a=errands();if(a.some(x=>x.done))saveErrands(a.filter(x=>!x.done))}
-function qty(m){if(m.kind&&m.kind!=='item')return '';const B=book.data,have=B&&B.bags?B.bags[m.id]||0:null;return have==null||!m.id?'×'+m.c:`${have}/${m.c}`}
-function detourWhere(d,B){
-  const parts=[d.here?`${d.giver} · in your zone now`:`${d.zone}, ${d.giver}`,d.note.replace(/\.$/,'')];
-  // 2026-11-28 (Joshua: "is it showing me these quests before I'm ready?"): a quest more than 2 levels above him says
-  // when he's ready for it first (he may pick it up from d.min, but it's built for its own level)
-  if(B&&B.level<d.lvl-2)parts.unshift('Ready at '+(d.lvl-2));
-  return parts.join(' · ')}
-// what the Now page shows, so a poll redraws it only when something on it changed (a redraw under a finger loses taps)
-function nowSig(){const B=book.data;return JSON.stringify([home.sub,chat.upd,!!chat.bagsAt,ER.autoDone,chat.danger.slice(0,2).map(d=>[d.seq,d.text,Math.round((Date.now()-d.at)/60000)]),B&&[B.at,B.level,B.name,(B.nudges||[]).map(n=>n.t+n.d)],errands(),home.sent])}
+// what a line says: it turns from getting to selling by itself (Aang counts the bags, omagold.ts)
+function lineOf(m){
+  const c=m.c||1,X=esc(m.n),icon=m.id?`/api/item/${m.id}.jpg`:m.kind==='note'?QUILL:m.kind==='train'||m.kind==='quest'?PIN:'';
+  if(m.kind&&m.kind!=='item')return {icon,n:X,sub:esc(m.where||'')};
+  if(!m.act)return {icon,n:`Buy ${c} ${X}`,sub:m.done?c>1?`Got all ${c}`:'Got it':'Auction house',ah:true};
+  if(m.got===undefined&&!m.done)return m.act==='gather'?{icon,n:`${m.verb||'Pick'} ${c} ${X}`,sub:esc(m.where||'')}:{icon,n:`Buy ${c} ${X}`,sub:`${moneyHtml(m.buy)} each or less`,ah:true};
+  return {icon,n:`Sell ${c} ${X}`,sub:m.done?`Sold all ${c}`:m.act==='flip'&&m.sell?`${moneyHtml(m.sell)} each`:'Auction house',ah:true}}
+const trainKey=T=>T&&(T.fresh.length||T.ups.length)?`train:${book.data.level}:${T.fresh.length+T.ups.length}`:'';
+const pointRow=()=>chat.on&&book.point&&book.data?book.data.tree.find(x=>x.name===book.point)||null:null;
+// what Now shows, so a poll redraws it only when something on it changed (a redraw under a finger loses taps)
+function nowSig(){const B=book.data;return JSON.stringify([home.sub,home.sel,chat.on,chat.town,chat.upd,!!chat.bagsAt,ER.autoDone,B&&[book.rev,B.name],book.point,book.level,lvlSeen(),errands()])}
 function drawNow(){
-  if(!home.el||home.page!=='now')return;const B=book.data,w=home.well,D=chat.danger.slice(0,2),mine=errands();
-  const sig=nowSig();if(sig===home.nowSig)return;home.nowSig=sig;const top=w.scrollTop;
-  if(home.sub==='updates')return drawUpdates();if(home.sub==='bags')return drawBags();
-  let h='';
-  for(const d of D)h+=`<div class="danger"><img src="${BI('achievement_pvp_h_01')}" alt=""><div><div class="ti">${esc(d.kind==='attack'?d.text:'Alliance seen nearby')}</div><div class="de">${d.kind==='attack'?'Your zone'+(d.zone?' · '+esc(d.zone):''):esc((d.who?d.who+': ':'')+d.text)}</div></div><div class="ago">${agoHtml(d.at)}</div></div>`;
-  // detour quests he took that his weapon has outgrown: drop or keep (Joshua 2026-11-28: "be prompted to be able to drop that quest")
-  const kept=keptDrops(),gone=(B&&B.drops||[]).filter(d=>!kept.includes(d.id));
-  if(gone.length){h+='<div class="k">Not worth it now <b>you found better</b></div>';
-    for(const d of gone)h+=`<div class="dtc old"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)} · ${d.dps.toFixed(1)} DPS</div><div class="de">Your ${esc(B.weapon.word)} does ${d.mine.toFixed(1)} DPS. Not worth the trip anymore.</div></div></div>
-      <div class="two"><div class="pgo${home.dropped[d.id]?' sent':''}" data-drop="${d.id}">${home.dropped[d.id]?TICK+'Dropped':'Drop quest'}</div><div class="pgo keep" data-keep="${d.id}">Keep</div></div></div>`}
-  // OmaHome: one line for today's updates, and the bags (when OmaChat has sent a snapshot)
-  h+=updLine();if(chat.bagsAt)h+='<div class="upl" data-go="bags">Your bags<span>›</span></div>';
-  h+='<div class="k">Errands <b>next time in town</b></div>';
-  const AH=home.autoHide||new Set(),AD=new Set(ER.autoDone);
-  const T=B&&B.train;
-  const tKey=T?`train:${B.level}:${T.fresh.length+T.ups.length}`:'';
-  if(T&&(T.fresh.length||T.ups.length)&&!AH.has(tKey)){const n=T.fresh.length,u=T.ups.length;
-    h+=`<div class="er${AD.has(tKey)?' done':''}" data-auto="${tKey}"><div class="top"><div><div class="ti">Train at your paladin trainer</div><div class="de">${[n?n+' new':'',u?u+(u>1?' ranks up':' rank up'):''].filter(Boolean).join(' · ')}</div></div><div class="cost">${moneyHtml(T.cost)}</div><span class="tick">${TICK}</span></div>
-    <div class="spells">${[...T.fresh,...T.ups].slice(0,8).map(s=>`<img src="${BI(s.icon)}" alt="">`).join('')}</div></div>`}
-  // weapon skills and plate to learn (2026-11-28, reports/Undead Ret paladin leveling gear.md): the same row as the swaps
-  for(const l of (B&&B.learn)||[]){const k='learn:'+l.skill;if(AH.has(k))continue;h+=`<div class="er${AD.has(k)?' done':''}" data-auto="${esc(k)}"><div class="top"><img class="sw" src="${BI(l.icon)}" alt=""><div><div class="ti">Learn ${esc(l.skill)}</div><div class="de">${esc(l.where)} · ${esc(l.why)}</div></div>${l.cost?`<div class="cost">${moneyHtml(l.cost)}</div>`:''}<span class="tick">${TICK}</span></div></div>`}
-  for(const s of (B&&B.swaps)||[])h+=`<div class="er"><div class="top"><img class="sw" src="${BI(s.icon)}" alt=""><div><div class="ti">Unlearn ${esc(s.from)}, learn ${esc(s.to)}</div><div class="de">You've reached ${s.lvl}</div></div></div></div>`;
-  // your own words as a note (a quill), trainers and quests with where; a quantity only on things you buy
-  h+=`<div class="er">${mine.map((m,i)=>`<div class="it${m.done?' done':''}" data-i="${i}">${m.id?`<img src="/api/item/${m.id}.jpg" alt="">`:m.kind==='note'?`<span class="noimg" style="display:grid;place-items:center">${QUILL.replace('<svg','<svg width="20" height="20"')}</span>`:m.kind==='train'||m.kind==='quest'?`<span class="noimg" style="display:grid;place-items:center">${PIN.replace('<svg','<svg width="20" height="20"')}</span>`:'<span class="noimg"></span>'}<div class="tw"><div class="ti">${esc(m.n)}</div>${m.where?`<span class="wh2">${esc(m.where)}</span>`:''}</div>${qty(m)?`<span class="q">${qty(m)}</span>`:''}<span class="tick">${TICK}</span></div>`).join('')}<div class="add">${PLUS}Add to my list</div></div>`;
-  // professions and gold (2026-11-28): at most 3, a tap opens its guide (nothing happens in game)
-  const NU=(B&&B.nudges)||[];
-  if(NU.length){h+=`<div class="k" style="margin-top:14px">Professions and gold <b>next time out</b></div>`;
-    NU.forEach((n,i)=>{const hot=n.kind==='wall';
-      h+=`<div class="er nu${hot?' hot':''}" data-nu="${i}"><div class="top"><img class="sw" src="${n.icon?BI(n.icon):'/api/item/'+n.item+'.jpg'}" alt=""><div><div class="ti">${esc(n.t)}</div><div class="de">${esc(n.d)}</div></div><div class="cost${n.kind==='sell'?' gain':''}">${n.cost?`<span>${n.kind==='sell'?'+':''}${moneyHtml(n.cost)}</span>`:''}<span class="chev">›</span></div></div></div>`})}
-  const dets=(B&&B.detours)||[];
-  if(dets.length){h+=`<div class="k" style="margin-top:14px">Worth a detour <b>${dets.every(d=>d.dps)?'for your weapon':'near your level'}</b></div>`;
-    for(const d of dets)h+=`<div class="dtc"><div class="top"><img class="rw" src="${BI(d.icon)}" alt=""><div><div class="ti">${esc(d.name)}</div><div class="rwn">${esc(d.reward)}${d.dps?' · '+d.dps.toFixed(1)+' DPS':d.stats?' · '+esc(d.stats):''}</div>${d.learn?`<div class="lf">${esc(d.learn)}</div>`:''}<div class="de">${esc(detourWhere(d,B))}</div></div>${d.gain?`<div class="gain">×${d.gain.toFixed(1)}<small>vs your ${esc(B.weapon.word)}</small></div>`:''}</div>
-      <div class="pgo${home.sent[d.id]?' sent':''}" data-q="${d.id}">${home.sent[d.id]?TICK+'Sent to Polestar':STAR+'Add to Polestar'}</div></div>`}
-  w.innerHTML=h;w.scrollTop=top;
-  w.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{const s=$('span','noimg');s.className=im.className+' noimg';im.replaceWith(s)},{once:true}));
-  w.querySelectorAll('.it').forEach(e=>sayOn(e,()=>{const m=errands()[+e.dataset.i];return m?m.n:null}));
-  w.querySelectorAll('.it').forEach(e=>e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;saveErrands(a);e.classList.toggle('done',m.done);home.nowSig=nowSig()}));
+  if(!home.el||home.page!=='now')return;const w=home.well,B=book.data;
+  const sig=nowSig();if(sig===home.nowSig)return;home.nowSig=sig;
+  home.el.classList.toggle('fire',!home.sub);
+  if(home.sub==='updates')return drawUpdates();if(home.sub==='bags')return drawBags();if(home.sub==='tree')return drawTree();
+  const top=w.scrollTop,P=pointRow();
+  if(P&&lvlSeen()!==book.level){
+    w.innerHTML=`<div class="parch lvl">${slotOf(BI(P.icon))}<h3>Level ${book.level}</h3><p>Put your point in ${esc(P.name)}.</p><div class="key on go">Show me the tree</div></div>`;
+    w.querySelector('.go').addEventListener('click',()=>{knock();sawLevel();openSub('tree')});noImg(w);fitFire();return}
+  const T=B&&B.train,tk=trainKey(T),AH=home.autoHide||new Set(),mine=errands().map((m,i)=>({m,i,l:lineOf(m)}));
+  if(chat.town)mine.sort((a,b)=>(a.m.act==='gather'&&!a.l.ah?1:0)-(b.m.act==='gather'&&!b.l.ah?1:0)||a.i-b.i);   // picking waits until he leaves town
+  let h=`<div class="lab l">${chat.town?'While you’re in '+esc(chat.town):'Your list'}<div class="key add" role="button" aria-label="Add to my list">+</div></div>`;
+  if(P)h+=rowOf(BI(P.icon),'Spend your talent point',esc(P.name),CHEV,'lit','data-go="tree"');
+  if(tk&&!AH.has(tk)){const on=ER.autoDone.includes(tk);h+=rowOf(BI('inv_hammer_01'),'Train',T.fresh.length?'New paladin spells':'New ranks for your spells',tickKey(on),on?'done':'',`data-auto="${tk}"`)}
+  for(const {m,i,l} of mine)h+=rowOf(l.icon,l.n,l.sub,tickKey(m.done),m.done?'done':'',`data-i="${i}"`);
+  if(chat.bagsAt)h+=`<div class="row ln" data-go="bags"><div class="rn">Your bags</div>${CHEV}</div>`;
+  h+=updLine();
+  w.innerHTML=h;w.scrollTop=top;noImg(w);fitFire();
   w.querySelector('.add').addEventListener('click',openAsk);
-  w.querySelectorAll('.er[data-auto]').forEach(e=>e.addEventListener('click',()=>{knock();toggleAuto(e.dataset.auto)}));
-  w.querySelectorAll('.upl').forEach(e=>e.addEventListener('click',()=>{knock();w.scrollTop=0;e.dataset.go==='bags'?openBags():openUpdates()}));
-  w.querySelectorAll('.er.nu').forEach(e=>e.addEventListener('click',()=>openGuide(NU[+e.dataset.nu])));
-  w.querySelectorAll('.pgo[data-q]').forEach(g=>g.addEventListener('click',()=>addPolestar(+g.dataset.q,g)));
-  w.querySelectorAll('.pgo[data-drop]').forEach(g=>g.addEventListener('click',()=>dropQuest(+g.dataset.drop,g)));
-  w.querySelectorAll('.pgo[data-keep]').forEach(g=>g.addEventListener('click',()=>{knock();keepDrop(+g.dataset.keep);home.nowSig='';drawNow()}));
-}
-// Drop: the laptop types /omq drop <quest id>; OmaRoute abandons it in WoW (never /run). Keep: this card stays away.
-const KEEP_KEY=()=>'omashu.keepquests.'+(myName()||'wow');
-function keptDrops(){try{const a=JSON.parse(localStorage.getItem(KEEP_KEY())||'[]');return Array.isArray(a)?a.filter(Number.isInteger):[]}catch(e){return []}}
-function keepDrop(id){try{localStorage.setItem(KEEP_KEY(),JSON.stringify([...new Set([...keptDrops(),id])].slice(-50)))}catch(e){}}
-async function dropQuest(id,el){
-  if(home.dropped[id]||el.classList.contains('busy')||el.classList.contains('no'))return;knock();el.classList.add('busy');
-  const {ok,j}=await api('/api/send',{omqdrop:id});el.classList.remove('busy');
-  if(ok){home.dropped[id]=true;el.classList.add('sent');el.innerHTML=TICK+'Dropped';home.nowSig=nowSig();return}
-  el.classList.add('no');el.textContent=j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';
-  setTimeout(()=>{if(!el.isConnected)return;el.classList.remove('no');el.textContent='Drop quest'},2500)}
-// Add to Polestar: the laptop types /omq <quest id>; Polestar builds its own guide to that quest in a new tab
-async function addPolestar(id,el){
-  if(home.sent[id]||el.classList.contains('busy')||el.classList.contains('no'))return;knock();el.classList.add('busy');
-  const {ok,j}=await api('/api/send',{omq:id});el.classList.remove('busy');
-  if(ok){home.sent[id]=true;el.classList.add('sent');el.innerHTML=TICK+'Sent to Polestar';home.nowSig=nowSig();return}
-  el.classList.add('no');el.textContent=j&&j.why==='refused'?'WoW won’t take that yet':j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';
-  setTimeout(()=>{if(!el.isConnected)return;el.classList.remove('no');el.innerHTML=STAR+'Add to Polestar'},2500)}
-// a profession or gold nudge's guide (2026-11-28): where to go, what it needs, what to buy and for how much. Read only.
+  w.querySelectorAll('[data-i]').forEach(e=>{sayOn(e,()=>{const m=errands()[+e.dataset.i];return m?m.n:null});
+    e.addEventListener('click',()=>{const a=errands(),m=a[+e.dataset.i];if(!m)return;knock();m.done=!m.done;if(m.kind==='item')m.held=true;drawNow();saveErrands(a)})});
+  w.querySelectorAll('[data-auto]').forEach(e=>e.addEventListener('click',()=>{knock();toggleAuto(e.dataset.auto)}));
+  w.querySelectorAll('[data-go]').forEach(e=>e.addEventListener('click',()=>{knock();const g=e.dataset.go;g==='bags'?openBags():g==='tree'?openSub('tree'):openUpdates()}))}
+// the fire gives way as the list grows (never under 270 px); in town the bags and updates wait below the list
+function fitFire(){
+  const el=home.el,w=home.well,bar=el.querySelector('.hbar'),H=el.clientHeight,foot=H-bar.offsetTop;
+  const rows=[...w.children].filter(e=>!(chat.town&&e.classList.contains('ln')&&e.dataset.go)),need=rows.reduce((a,e)=>a+e.offsetHeight,0)+9*rows.length+30;
+  el.style.setProperty('--firetop',Math.round(Math.max(270,Math.min(470,H-foot-need)))+'px')}
+// the whole talent tree (sheet 82): what's taken, the road to 60 outlined, the next point lit; a tap says what one does
+function drawTree(){
+  const w=home.well,B=book.data;if(!B||!B.tree){w.innerHTML='';return}
+  const T=B.tree,next=B.next,pick=home.sel&&home.sel.name||next,x=T.find(n=>n.name===pick)||T[0],tree=home.sel&&home.sel.tree||x.tree,have=n=>B.ranks[n]||0;
+  const plan={};B.path.forEach(([n,,r])=>plan[n]=(plan[n]||0)+r);
+  let cells='';for(let t=1;t<=7;t++)for(let c=0;c<4;c++){const n=T.find(q=>q.tree===tree&&q.tier===t&&q.col===c);if(!n){cells+='<div></div>';continue}
+    const h=have(n.name),cl=n.name===next?'next':h>=n.max||h&&h>=(plan[n.name]||0)?'max':plan[n.name]?'plan':'';
+    cells+=`<div class="nd ${cl}${n.name===pick&&pick!==next?' sel':''}" data-n="${esc(n.name)}"><img src="${BI(n.icon)}" alt="${esc(n.name)}"><b>${h}/${n.max}</b></div>`}
+  w.innerHTML=rowOf(BI(x.icon),esc(x.name),esc((B.desc||{})[x.name]||''),'',x.name===next?'lit':'')+`<div class="seg">${[['Holy','Holy'],['Protection','Prot'],['Retribution','Ret']].map(([t,n])=>`<div class="key${t===tree?' on':''}" data-t="${t}">${n}</div>`).join('')}</div><div class="tree">${cells}</div>`;
+  noImg(w);
+  const to=sel=>{knock();home.sel=sel;home.nowSig='';drawNow()};
+  w.querySelectorAll('[data-t]').forEach(e=>e.addEventListener('click',()=>to({name:pick,tree:e.dataset.t})));
+  w.querySelectorAll('.nd').forEach(e=>e.addEventListener('click',()=>to({name:e.dataset.n,tree})))}
+
+// ---------- Gold (sheet 85): what to pick, skin and flip today; + puts it on the list, a tap shows the numbers ----------
+async function loadGold(){
+  if(performance.now()-home.goldAt<30000&&home.gold)return;home.goldAt=performance.now();
+  const {ok,j}=await api('/api/gold');if(ok&&j)home.gold=j;else{home.goldAt=-1e9;if(!home.gold)home.gold={at:null,money:null,goal:null,pick:[],skin:[],flip:[]}}
+  if(home.page==='gold'&&!home.sub)drawGold()}
+const goldLine=(r,k,c)=>k==='flip'?{n:r.n,kind:'item',id:r.id,c,act:'flip',buy:r.buy,sell:r.sell}:{n:r.n,kind:'item',id:r.id,c,act:'gather',verb:k==='skin'?'Skin':'Pick',where:r.where};
+const onList=id=>errands().some(m=>m.id===id&&m.act&&!m.done);
+function drawGold(){
+  if(!home.el||home.page!=='gold')return;const w=home.well,G=home.gold;if(!G){w.innerHTML='';return}
+  if(home.sub==='item'&&home.sel)return drawGoldItem();
+  const top=w.scrollTop,money=chat.on&&chat.money!=null?chat.money:G.money;let h='';
+  if(money!=null)h+=`<div class="parch"><h3 class="money">${moneyHtml(money)}</h3>${G.goal?`<div class="need"><span>${esc(G.goal.n)}</span><div class="t"><i style="width:${Math.min(100,money/G.goal.need*100).toFixed(1)}%"></i></div><span>${moneyHtml(G.goal.need)}</span></div>`:''}</div>`;
+  if(!G.at)h+='<div class="lab">Can’t get today’s prices right now</div>';
+  for(const [k,t] of [['pick','Pick'],['skin','Skin'],['flip','Flip']]){if(!G[k].length)continue;h+=`<div class="lab">${t}</div>`;
+    G[k].forEach((r,i)=>{const on=onList(r.id);h+=rowOf(`/api/item/${r.id}.jpg`,esc(r.n),`${moneyHtml(r.today)} · usually ${moneyHtml(r.usual)}`,`<div class="key mini${on?' on':''}" role="button" aria-label="Add to my list">${on?'✓':'+'}</div>`,'sm',`data-k="${k}" data-i="${i}"`)})}
+  w.innerHTML=h;w.scrollTop=top;noImg(w);
+  w.querySelectorAll('.row').forEach(e=>{const k=e.dataset.k,r=G[k][+e.dataset.i];
+    e.addEventListener('click',()=>{knock();openSub('item',{k,r,c:r.c})});
+    e.querySelector('.mini').addEventListener('click',ev=>{ev.stopPropagation();knock();if(onList(r.id))saveErrands(errands().filter(m=>!(m.id===r.id&&m.act)));else addErrand(goldLine(r,k,r.c));drawGold()})})}
+// his gold moves while he plays: only the top card changes
+function drawGoldMoney(){const G=home.gold,c=home.well.querySelector('.parch');if(!G||!c||chat.money==null||c._m===chat.money)return;c._m=chat.money;c.querySelector('h3').innerHTML=moneyHtml(chat.money);const t=c.querySelector('.t i');if(t)t.style.width=Math.min(100,chat.money/G.goal.need*100)+'%'}
+function drawGoldItem(){
+  const w=home.well,{k,r}=home.sel,kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`,c=home.sel.c;
+  const gain=Math.round(c*(r.sell*.95-r.buy));
+  w.innerHTML=backRow('Gold')+`<div class="parch"><div class="big">${slotOf(`/api/item/${r.id}.jpg`)}<h3>${esc(r.n)}</h3></div>${k==='flip'
+    ?kv('Buy at',moneyHtml(r.buy)+' or less')+kv('Sell at',moneyHtml(r.sell))+kv(`If all ${c} sell`,'+'+moneyHtml(gain))+kv('Not sold in 3 days','Drop the price')
+    :kv('Today',moneyHtml(r.today))+kv('Usually',moneyHtml(r.usual))+kv('Where',esc(r.where))+kv(`${c} of them, after the cut`,moneyHtml(r.today*c*.95))}</div>
+    <div class="step">How many<div><span class="key mini" data-d="-1">−</span><b>${c}</b><span class="key mini" data-d="1">+</span></div></div><div class="key on go">Add to my list</div>`;
+  noImg(w);onBack();const by=k==='flip'?1:5;
+  w.querySelectorAll('[data-d]').forEach(e=>e.addEventListener('click',()=>{knock();home.sel.c=Math.max(k==='flip'?1:5,Math.min(k==='flip'?r.c:200,c+by*+e.dataset.d));drawGoldItem()}));
+  w.querySelector('.go').addEventListener('click',()=>{knock();saveErrands(errands().filter(m=>!(m.id===r.id&&m.act)).concat({...goldLine(r,k,c),done:false}));openSub(null)})}
 const PIN='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path d="M4 1h4v1h1v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-4h1v-1h1zM5 4v2h2v-2z" fill="#e6b850"/></svg>';
-function openGuide(n){
-  if(!home.el||home.ask||!n)return;knock();const G=n.guide;
-  const dim=$('div','askdim');dim.addEventListener('click',()=>closeAsk());
-  const a=$('div','ask gd');let h=`<h4>${esc(G.title)}</h4><p class="lead">${esc(G.lead)}</p>`;
-  if(G.history){const d=G.history.days;h+=`<div class="ahdr">MARKET PRICE, LAST ${d.length} DAYS</div>`+chart({days:d.map(v=>[0,v]),usual:G.history.usual,tone:''})}
-  if(G.needs&&G.needs.length){h+='<div class="ahdr">YOU NEED</div>';
-    for(const t of G.needs){const m=/(\d+) · you(?: have|'re) (\d+)/.exec(t),ok=!m||+m[2]>=+m[1];h+=`<div class="nd${ok?'':' no'}"><i>${ok?TICK:''}</i>${esc(t)}</div>`}}
-  if(G.places&&G.places.length){h+=`<div class="ahdr">${n.kind==='wall'||n.kind==='recipe'&&!n.cost?'TRAINERS, NEAREST FIRST':'WHERE'}</div>`;
-    for(const p of G.places)h+=`<div class="asg"><span class="pin">${PIN}</span><div class="ti">${esc(p.who)}<small>${esc(p.town===p.zone?p.town:p.town+', '+p.zone)}</small></div>${p.x!=null?`<div class="xy">${p.x.toFixed(1)}, ${p.y.toFixed(1)}</div>`:''}</div>`}
-  if(G.items&&G.items.length){h+=`<div class="ahdr">${n.kind==='sell'?'IN YOUR BAGS':n.kind==='eat'?'BY LEVEL':n.kind==='buy'?'BUY':n.kind==='quest'?'BRING':'MATERIALS'}</div>`;
-    for(const it of G.items){const need=it.n&&n.kind!=='sell'&&n.kind!=='eat';
-      h+=`<div class="asg${it.on?' on':''}">${it.icon?`<img src="${BI(it.icon)}" alt="">`:it.id?`<img src="/api/item/${it.id}.jpg" alt="">`:'<span class="noimg"></span>'}<div class="ti">${need?it.n+' × ':''}${esc(it.name)}${it.does?`<small>${esc(it.does)}</small>`:''}</div><div class="xy">${it.price?moneyHtml(it.price):''}<small>${need?`you have ${it.have||0}`:it.have?`you have ${it.have}`:''}</small></div></div>`}}
-  for(const t of G.notes||[])h+=`<p class="note">${esc(t)}</p>`;
-  a.innerHTML=h;a.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
+// who teaches it and where, nearest first
+function trainGuide(f){
+  closeAsk(true);if(!home.el)return;const dim=$('div','askdim');dim.addEventListener('click',()=>closeAsk());
+  const a=$('div','ask gd');a.innerHTML=`<h4>${esc(f.n)}</h4>${f.cost?`<p class="lead">Costs ${moneyHtml(f.cost)}.</p>`:''}`+((f.places||[]).length?'<div class="ahdr">Trainers, nearest first</div>':'')
+    +(f.places||[]).map(p=>`<div class="asg"><span class="pin">${PIN}</span><div class="ti">${esc(p.who)}<small>${esc(p.town===p.zone?p.town:p.town+', '+p.zone)}</small></div>${p.x!=null?`<div class="xy">${p.x.toFixed(1)}, ${p.y.toFixed(1)}</div>`:''}</div>`).join('');
   home.el.append(dim,a);home.ask={el:a,dim,sel:null,c:1}}
 // adding an errand (70-bumi j-add-new, k-add-typing): the best match first (an item, a trainer or skill, a quest or a
 // place), then your own words as a note, then items; a quantity only for things you buy; or hold the mic and say it
@@ -2553,37 +2394,22 @@ function drawAsk(){
   if(sel){hdr('HOW MANY');const g=askRow(sel.n,sel.id,sel.q,false,true);g.style.cursor='default';
     const st=$('div','stepper'),mi=$('span',null,'−'),b=$('b',null,String(A.c)),pl=$('span',null,'+');st.append(mi,b,pl);g.appendChild(st);
     onTap(mi,()=>{knock();A.c=Math.max(1,A.c-1);b.textContent=A.c});onTap(pl,()=>{knock();A.c=Math.min(99,A.c+1);b.textContent=A.c});rows.appendChild(g);
-    const go=$('div','pgo');go.innerHTML=PLUS.replace('#9a8f78','#2a1405')+'Add to my list';
+    const go=$('div','pgo');go.textContent='Add to my list';
     onTap(go,()=>{knock();addErrand({n:sel.n,kind:'item',id:sel.id||0,q:sel.q??1,c:A.c})});rows.appendChild(go)}
   loadPrices(ids.concat(sel&&sel.id?[sel.id]:[]).filter(Boolean))}
 
-// ---------- Book: Fight and Talents (sheet 27), in its own shadow root so its styles (from sheet 18) stay its own ----------
-function drawBookPage(){
-  if(!home.el||home.page!=='book')return;const w=home.well;
-  if(!book.data){w.innerHTML=book.fail?'<p class="de" style="margin:6px 2px">Can\'t reach the laptop right now</p>':'';return}
-  let host=w.querySelector('.bhost');
-  if(!host){w.textContent='';host=$('div','bhost');w.appendChild(host);const sh=host.attachShadow({mode:'open'});
-    sh.innerHTML=`<style>${BOOK_CSS}</style><div class="btabs">${['fight','talents'].map(t=>`<span data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</span>`).join('')}</div><div class="bw"></div>`;
-    sh.querySelectorAll('.btabs span').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.t===book.tab)return;knock();w.scrollTop=0;bookTab(s.dataset.t)}))}
-  bookTab(book.tab||'fight',true)}
-function bookTab(t,keep){book.tab=t;if(!keep||!book.ui.tree)book.ui={sel:0,tree:'Retribution',pick:null,at:0};
-  const root=home.well.querySelector('.bhost').shadowRoot;root.querySelectorAll('.btabs span').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
-  ({fight:bookFight,talents:bookTalents})[t](root.querySelector('.bw'),book.data)}
 // one load at a time; a blip keeps the page you are reading (2026-11-26)
 async function loadBook(){if(book.loading){book.again=true;return}book.loading=true;book.again=false;
   const {ok,status,j}=await api('/api/book').finally(()=>{book.loading=false});
-  if(ok){const changed=!book.data||book.data.at!==j.at||book.data.name!==j.name;const before=myName();book.data=j;book.fail=false;
+  if(ok){const before=myName();book.data=j;
     if(j.name){try{localStorage.setItem(NAME_KEY,j.name)}catch(e){}}
-    if(myName()!==before&&chat.view&&chat.view!=='list')render(true);
-    homeRefresh(changed)}
-  else{if(status===404)book.data=null;book.fail=!book.data;homeRefresh(true)}
+    if(myName()!==before&&chat.view&&chat.view!=='list')render(true)}
+  else if(status===404)book.data=null;
+  drawHead();drawNow();
   if(book.again)loadBook()}
-function homeRefresh(changed){if(!home.el)return;drawHead();drawBar();if(home.page==='now'){home.nowSig='';drawNow()}else if(home.page==='book'&&changed)drawBookPage()}
-// what /api/poll says about the book: a paladin's save (level, when, training waiting) or none
-function takeBook(b){const was=book.on;book.on=!!(chat.on&&b);book.level=b?b.level:0;book.train=b?b.train||0:0;
-  if(b&&b.at!==book.at)loadBook();book.at=b?b.at:0;
-  if(!book.on&&was){book.data=null;if(home.page==='book')showPage('now')}
-  if(was!==book.on&&home.el){drawBar();drawHead()}}
+// what /api/poll says about the book: his level, the point to spend, whether the rest changed (then it is read again)
+function takeBook(b){book.on=!!b;book.level=b?b.level:0;book.train=b?b.train||0:0;book.point=b&&b.point||null;book.xp=b?b.xp:null;
+  const rev=b?b.rev:-1;if(b&&rev!==book.rev)loadBook();if(!b)book.data=null;book.rev=rev}
 
 // ---------- the trackpad (sheets omashu/remote/19, 21 v3): the phone moves and clicks the laptop's mouse, inside WoW only ----------
 // Speed: a laptop-trackpad curve. Slow finger = fine control, fast flick = across the TV. Moves are gathered and
@@ -2594,7 +2420,7 @@ const TP={ base:2.0, tapMs:180, tapPt:8, twoMs:200, scrollPt:20 };
 const tp={on:false,el:null,dx:0,dy:0,w:0,ev:[],busy:false,touches:new Map(),last:null,vel:0,two:null};
 function tpGain(v){const u=Math.min(v,3.14);const f=v<0.036?0.33+18.4*v:v<=0.785?1:1+0.587*u*(u-0.785);return TP.base*f}
 // wheel steps add up into one total like the moves; only clicks and park wait in line, and never more than 40 (2026-11-26)
-function tpPush(m){if(m.w)tp.w+=m.w;else{tp.ev.push(m);if(tp.ev.length>40)tp.ev.splice(0,tp.ev.length-40)}tpFlush()}
+function tpPush(m){if(m.w){tp.w+=m.w;if(NATIVE)NB.buzz('scroll')}else{tp.ev.push(m);if(tp.ev.length>40)tp.ev.splice(0,tp.ev.length-40)}tpFlush()}
 async function tpFlush(){
   if(tp.busy)return;
   const m={};const ddx=Math.round(tp.dx*100)/100,ddy=Math.round(tp.dy*100)/100,w=Math.max(-20,Math.min(20,tp.w));
@@ -2606,17 +2432,9 @@ async function tpFlush(){
   const no=tp.el&&tp.el.querySelector('.tpno');if(no)no.textContent=r.ok?'':(r.j.why==='not-in-wow'?'WoW isn’t in front':'Not reaching the laptop');
   if(tp.dx||tp.dy||tp.w||tp.ev.length)tpFlush();
 }
-// the mouse pad's pixel art (sheet 21 v3): 12x12 grids, '#' ink, 'o' a hole. Gamepad = ImprovedForever's window,
-// pointer = the game's own; the chevron on the brass tab puts the pad away; the lens marks the search slot.
-function pxArt(rows,ink,hole){return `<svg class="px" viewBox="0 0 12 12">${rows.flatMap((r,y)=>[...r].map((c,x)=>c==='#'?`<rect x="${x}" y="${y}" width="1" height="1" fill="${ink}"/>`:c==='o'&&hole?`<rect x="${x}" y="${y}" width="1" height="1" fill="${hole}"/>`:'')).join('')}</svg>`}
-const PX_PEN=pxArt(['.........##.','........####','.......####.','......####..','.....####...','....####....','...####.....','..####......','.###........','.##.........','#...........','............'],'#ffd36b');
-const PX_TAB=pxArt(['............','............','#.......#...','#........#..','#.#########.','#........#..','#.......#...','............','............','............','............','............'],'#f0e2bf');
-const PX_ENT=pxArt(['............','..........#.','..........#.','..........#.','...#......#.','..##......#.','.##########.','..##........','...#........','............','............','............'],'#f0e2bf');
 const QCOLOR=['#9d9d9d','#ffffff','#1eff00','#0070dd','#a335ee','#ff8000'];
-// the lever: the arm swings the moment it's tapped (Joshua 2026-11-27: waiting upright for WoW felt stuck); the icon
-// lights only once WoW says that window is up. If the laptop refuses, the arm swings back with a red flash; if WoW
-// hasn't confirmed within 4 s, the arm goes back to whatever WoW last said. (Sheet 78 draws it flat: the arm is the
-// ember thumb, lit = filled with the dark glyph.)
+// the switch beside Search: coins = aux, the shield = Blizzard's window, where Cheap Upgrades lives. It moves the moment it
+// is tapped; if the laptop refuses, or WoW hasn't confirmed within 4 s, it goes back to what WoW last said.
 const lev={sending:false,want:null,until:0};
 // the mic heard an item: its suggestions take the pad's place until a search goes out or the pad is touched
 let ahHeard=false;
@@ -2635,16 +2453,11 @@ function drawRail(){
   const typing=chat.typing||performance.now()<ty.until;   // a key just pressed: hold the slot while WoW moves the cursor
   if(!typing&&el.classList.contains('typing')){const i=el.querySelector('.tslot input');ty.sent='';i.value='';if(document.activeElement===i)i.blur()}
   el.classList.toggle('typing',typing);
-  const L=el.querySelector('.lev'),now=performance.now();
+  const now=performance.now();
   if(lev.want&&(now>lev.until||chat.ahWin===lev.want&&!lev.sending))lev.want=null;
   const side=lev.want||chat.ahWin;
-  L.classList.toggle('a',side==='improved');L.classList.toggle('b',side==='game');
-  const wait=!!side&&side!==chat.ahWin;L.querySelector('.th').classList.toggle('wait',wait);
-  L.querySelector('.ic.a').classList.toggle('lit',side==='improved'&&chat.ahWin==='improved');
-  L.querySelector('.ic.b').classList.toggle('lit',side==='game'&&chat.ahWin==='game');
-  L.querySelector('.ic.a').classList.toggle('wait',wait&&side==='improved');
-  L.querySelector('.ic.b').classList.toggle('wait',wait&&side==='game');
-  if(!chat.ah){ahHeard=false;const i=el.querySelector('.slot input');if(document.activeElement===i)i.blur()}
+  el.querySelectorAll('.sw .key').forEach(k=>{const on=k.dataset.w===side;k.classList.toggle('on',on);k.classList.toggle('wait',on&&side!==chat.ahWin)});
+  if(!chat.ah){ahHeard=false;const i=el.querySelector('.sf input');if(document.activeElement===i)i.blur()}
   el.classList.toggle('heard',chat.ah&&ahHeard);
 }
 async function throwLever(L){
@@ -2655,13 +2468,13 @@ async function throwLever(L){
   if(!ok){lev.want=null;L.classList.add('no');setTimeout(()=>L.classList.remove('no'),1200)}
   drawRail();setTimeout(drawRail,4100);
 }
-// Recent searches (this phone only) and every row's prices (sheet 22, 2026-11-27). The prices are Improved's, as of
-// the last reload or logout: today's lowest, and "usually" = the middle of its daily market prices (Improved's own rule).
+// Recent searches (this phone only): shown on a tap on Search when his list has nothing for the auction house
 const RECENT_KEY='omashu.ahRecent2',RECENT_N=8;
 function ahRecent(){try{const a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.n==='string').slice(0,RECENT_N):[]}catch(e){return []}}
 function rememberSearch(n){const it=ITEM_BY&&ITEM_BY.get(n.toLowerCase());
   const l=[{n,id:it?it.id:0,q:it?it.q:1},...ahRecent().filter(x=>x.n.toLowerCase()!==n.toLowerCase())].slice(0,RECENT_N);
   try{localStorage.setItem(RECENT_KEY,JSON.stringify(l))}catch(e){}}
+// prices for the add sheet: today's lowest and the middle of its daily prices
 const PR={at:0,days:{},asked:new Set(),open:null};
 async function loadPrices(ids){
   if(performance.now()-PR.at>120000){PR.days={};PR.asked.clear();PR.at=performance.now()}
@@ -2678,41 +2491,29 @@ function priceOf(id){const d=PR.days[id];if(!d||!d.length)return null;
 function chart(p){const v=p.days.map(x=>x[1]),all=[...v,p.usual].filter(x=>x>0),lo=Math.min(...all),hi=Math.max(...all),span=hi-lo||1;
   const y=c=>(36-(c-lo)/span*32).toFixed(1),x=k=>v.length<2?70:(k/(v.length-1)*140).toFixed(1);
   const pts=v.map((c,k)=>`${x(k)},${y(c)}`).join(' ');
-  return `<div class="chart"><svg viewBox="0 0 140 40" preserveAspectRatio="none">${p.usual?`<line x1="0" y1="${y(p.usual)}" x2="140" y2="${y(p.usual)}" stroke="#9c8460" stroke-width="1" stroke-dasharray="4 3"/>`:''}<polyline fill="none" stroke="#e8a940" stroke-width="2" points="${pts}"/><circle cx="${x(v.length-1)}" cy="${y(v[v.length-1])}" r="3" fill="${p.tone==='dear'?'#ff9a7a':'#e8a940'}"/></svg><div class="ax"><span>${v.length<2?'one day so far':v.length+' days'}</span><span>today</span></div></div>`}
-function sugRow(n,id,q){
-  const g=$('div','sg'),top=$('div','top');g.style.color=QCOLOR[q]||'#fff';
-  let im=null;if(id){im=$('img');im.alt='';im.src='/api/item/'+id+'.jpg';im.onerror=()=>im.remove();top.appendChild(im)}   // its picture (sheet 21), when Wowhead has one
-  top.appendChild($('span','nm',n));
-  const p=id?priceOf(id):null;
-  if(p){const pr=$('span','pr');pr.innerHTML=prMoney(p.low)+(p.tone?`<span class="tag">${p.tone==='cheap'?'▼':'▲'}</span>`:'')+(p.usual?`<span class="u">usually ${prMoney(p.usual).replace(/<[^>]+>/g,'')}</span>`:'');top.appendChild(pr);if(p.tone)g.classList.add(p.tone)}
-  g.appendChild(top);
-  if(p&&PR.open===id){g.classList.add('open');g.insertAdjacentHTML('beforeend',chart(p))}
-  // 2026-11-27 (Joshua: "tapping what's suggested and nothing is happening"): on the iPhone a tap takes the focus off
-  // the slot first, which cleared this list before the tap's click came. Now it acts when the finger lifts on the row,
-  // and the list waits a moment after the slot loses focus. The picture opens the price line; the rest searches.
-  g.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});   // keeps the keyboard and the list up
-  g.addEventListener('pointerdown',e=>{e.preventDefault();g.classList.add('down');g._pic=!!(im&&e.target===im)});
-  g.addEventListener('pointerup',()=>{if(!g.classList.contains('down'))return;g.classList.remove('down');
-    if(g._pic&&p){PR.open=PR.open===id?null:id;drawSugg()}else ahSearch(n)});
-  g.addEventListener('pointercancel',()=>g.classList.remove('down'));
-  return g}
+  return `<div class="chart"><svg viewBox="0 0 140 40" preserveAspectRatio="none">${p.usual?`<line x1="0" y1="${y(p.usual)}" x2="140" y2="${y(p.usual)}" stroke="#b79b72" stroke-width="1" stroke-dasharray="4 3"/>`:''}<polyline fill="none" stroke="#f0b04a" stroke-width="2" points="${pts}"/><circle cx="${x(v.length-1)}" cy="${y(v[v.length-1])}" r="3" fill="${p.tone==='dear'?'#ff9a7a':'#f0b04a'}"/></svg><div class="ax"><span>${v.length<2?'one day so far':v.length+' days'}</span><span>today</span></div></div>`}
+// one line under Search: a tap searches it, and keeps the keyboard up until the finger lifts (2026-11-27: a blur used to
+// clear the list before the tap landed)
+function sugRow(n,id,q,title,sub){
+  const t=$('div');t.innerHTML=rowOf(id?`/api/item/${id}.jpg`:'',title||esc(n),sub||'','','sm');const g=t.firstChild;noImg(t);
+  if(!title)g.querySelector('.rn').style.color=QCOLOR[q]||'#fff';
+  onTap(g,()=>ahSearch(n));return g}
 function drawSugg(){
-  const el=tp.el;if(!el)return;const box=el.querySelector('.sugg'),i=el.querySelector('.slot input');
-  const show=chat.ah&&(document.activeElement===i||ahHeard);
-  const typed=i.value.trim().length>=2;
-  const rows=!show?[]:typed?suggest(i.value,12).map(it=>[it.n,it.id,it.q]):ahRecent().map(x=>[x.n,x.id,x.q]);
-  const sig=JSON.stringify([rows,typed,rows.map(r=>!!PR.days[r[1]]),PR.open,!!ITEMS]);if(box._sig===sig)return;box._sig=sig;   // a poll redraws only on a change (a redraw under a finger loses the tap)
+  const el=tp.el;if(!el)return;const box=el.querySelector('.sugg'),i=el.querySelector('.sf input');
+  const show=chat.ah&&(document.activeElement===i||ahHeard),typed=i.value.trim().length>=2;
+  const mine=show&&!typed?errands().map(m=>({m,l:lineOf(m)})).filter(x=>x.l.ah&&!x.m.done):[];
+  const rows=!show||mine.length?[]:typed?suggest(i.value,12).map(it=>[it.n,it.id,it.q]):ahRecent().map(x=>[x.n,x.id,x.q]);
+  const sig=JSON.stringify([rows,mine,!!ITEMS]);if(box._sig===sig)return;box._sig=sig;   // a poll redraws only on a change (a redraw under a finger loses the tap)
   box.textContent='';
-  if(!typed&&rows.length)box.appendChild($('div','hdr','RECENT'));
+  for(const {m,l} of mine)box.appendChild(sugRow(m.n,m.id,m.q,l.n,'From your list'));
   for(const [n,id,q] of rows)box.appendChild(sugRow(n,id,q));
-  loadPrices(rows.map(x=>x[1]).filter(Boolean));
 }
 let ahBusy=false;
 async function ahSearch(text){
   const el=tp.el;text=String(text||'').trim();if(!el||!text||ahBusy)return;ahBusy=true;knock();
   const item=ITEM_BY&&ITEM_BY.get(text.toLowerCase());if(item)text=item.n;   // a known item: searched exactly that item
   let ok=false,why='';try{const a=await api('/api/ah',{text:item?item.l+'/exact':text});ok=a.ok;why=a.j&&a.j.why||''}catch(e){}finally{ahBusy=false}
-  const slot=el.querySelector('.slot'),i=slot.querySelector('input');
+  const slot=el.querySelector('.sf'),i=slot.querySelector('input');
   if(!ok){slot.classList.add('no');setTimeout(()=>slot.classList.remove('no'),1200);i.value='';i.placeholder=why==='chat-open'?'WoW’s chat box is open':why==='no-ah'?'The auction house isn’t open':why==='not-in-wow'?'WoW isn’t in front':'Not sent, try again';clearTimeout(i._t);i._t=setTimeout(()=>{i.placeholder='Search'},4000);if(document.activeElement!==i)el.classList.remove('kb');drawSugg();return}   // the slot itself says why (the pad's line is hidden under the keyboard)
   rememberSearch(text);ahHeard=false;el.classList.remove('heard');i.value='';i.blur();el.classList.remove('kb');drawSugg();settle();slot.classList.add('sent');setTimeout(()=>slot.classList.remove('sent'),600);
 }
@@ -2740,15 +2541,15 @@ function laneSend(){
 function openPad(into){if(tp.el||!into)return;tp.on=true;
   lane.s=(Math.random()*4294967295)>>>0;lane.n=0;lane.x=lane.y=lane.sx=lane.sy=0;
   const el=$('div','tpad inwell');
-  el.innerHTML=`<div class="srch"><div class="sf slot"><input type="text" placeholder="Search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60"><div class="amic" role="button" aria-label="Say it">${icon('microphone',18,'ink')}</div></div>
-  <div class="lev" role="button" aria-label="Swap the auction window"><div class="th"></div><div class="ic a">${icon('gamepad',28,'cur')}</div><div class="ic b">${icon('arrow-cursor',24,'cur')}</div></div></div>
-  <div class="trail"><label class="tslot">${PX_PEN}<input type="text" enterkeyhint="enter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="200"></label>
-  <div class="key" data-k="tab">${PX_TAB}</div><div class="key" data-k="enter">${PX_ENT}</div></div>
+  el.innerHTML=`<div class="srch"><div class="sf"><input type="text" placeholder="Search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60"><div class="amic" role="button" aria-label="Say it">${icon('microphone',20,'ink')}</div></div>
+  <div class="sw"><div class="key" data-w="improved" role="button" aria-label="Auction house">${icon('two-coins',24,'cur')}</div><div class="key" data-w="game" role="button" aria-label="Cheap Upgrades">${icon('checked-shield',24,'cur')}</div></div></div>
+  <div class="trail"><label class="tslot"><input type="text" enterkeyhint="enter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="200"></label>
+  <div class="key" data-k="tab">Tab</div><div class="key" data-k="enter">Enter</div></div>
   <div class="sugg"></div><div class="surf"><div class="groove"><i></i></div><div class="tpno"></div></div><div class="bars"><div class="bar" data-b="l"></div><div class="bar" data-b="r"></div></div>`;
   into.appendChild(el);tp.el=el;
-  const L=el.querySelector('.lev');L.addEventListener('click',()=>throwLever(L));
+  const L=el.querySelector('.sw');L.querySelectorAll('.key').forEach(k=>k.addEventListener('click',()=>{if(!k.classList.contains('on'))throwLever(L)}));
   el.querySelector('.surf').addEventListener('pointerdown',()=>{if(ahHeard){ahHeard=false;drawRail()}});
-  const i=el.querySelector('.slot input');
+  const i=el.querySelector('.sf input');
   i.addEventListener('focus',()=>{el.classList.add('kb');ahHeard=false;el.classList.remove('heard');loadItems();drawSugg()});
   i.addEventListener('blur',()=>setTimeout(()=>{if(!tp.el||document.activeElement===i||ahBusy)return;el.classList.remove('kb');drawSugg();settle()},300));
   i.addEventListener('input',drawSugg);
@@ -2760,13 +2561,13 @@ function openPad(into){if(tp.el||!into)return;tp.on=true;
   ti.addEventListener('blur',()=>setTimeout(()=>{if(!tp.el||document.activeElement===ti)return;el.classList.remove('kb');settle()},300));
   ti.addEventListener('input',()=>tyInput(ti));
   ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tyKey('enter')}});
-  el.querySelectorAll('.key').forEach(k=>{   // pressed without taking the keyboard away from the slot
+  el.querySelectorAll('.trail .key').forEach(k=>{   // pressed without taking the keyboard away from the slot
     k.addEventListener('pointerdown',e=>{e.preventDefault();k.classList.add('down')});
     const off=()=>k.classList.remove('down');k.addEventListener('pointercancel',off);
     k.addEventListener('pointerup',e=>{e.preventDefault();off();tyKey(k.dataset.k)})});
   el.querySelectorAll('.bar').forEach(b=>{
     const up=e=>{if(!b.classList.contains('down'))return;b.classList.remove('down');tpPush({b:b.dataset.b,d:false})};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');knock();tpPush({b:b.dataset.b,d:true})});
+    b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('down');click();tpPush({b:b.dataset.b,d:true})});
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
   const surf=el.querySelector('.surf');
   surf.addEventListener('pointerdown',e=>{e.preventDefault();surf.setPointerCapture(e.pointerId);
@@ -2783,8 +2584,8 @@ function openPad(into){if(tp.el||!into)return;tp.on=true;
       const n=Math.trunc(tp.two.acc/TP.scrollPt);if(n){tp.two.acc-=n*TP.scrollPt;tpPush({w:n})}}});
   const lift=e=>{const t=tp.touches.get(e.pointerId);if(!t)return;tp.touches.delete(e.pointerId);t.dot.remove();
     const now=performance.now();
-    if(tp.two){if(tp.touches.size===0){if(now-tp.two.t0<TP.twoMs+150&&tp.two.moved<TP.tapPt*2){knock();tpPush({b:'r',d:true});tpPush({b:'r',d:false})}tp.two=null}return}
-    if(now-t.t0<TP.tapMs&&Math.hypot(t.x-t.x0,t.y-t.y0)<TP.tapPt){knock();tpPush({b:'l',d:true});tpPush({b:'l',d:false})}};
+    if(tp.two){if(tp.touches.size===0){if(now-tp.two.t0<TP.twoMs+150&&tp.two.moved<TP.tapPt*2){click();tpPush({b:'r',d:true});tpPush({b:'r',d:false})}tp.two=null}return}
+    if(now-t.t0<TP.tapMs&&Math.hypot(t.x-t.x0,t.y-t.y0)<TP.tapPt){click();tpPush({b:'l',d:true});tpPush({b:'l',d:false})}};
   surf.addEventListener('pointerup',lift);surf.addEventListener('pointercancel',lift);
   drawRail();
   tpPush({dx:1,dy:0});tpPush({dx:-1,dy:0});   // a small nudge: WoW shows its pointer once the mouse moves
@@ -3026,7 +2827,7 @@ function startTalk(){
       if(e.state==='failed')NB.buzz('error')}});
   drawJump();drawNext();h.down(0);return true}
 // the waveform: ember bars, tallest in the middle; the newest level in the centre, older ones moving out to the edges
-const WC=['#5a4026','#7a5a30','#a07838','#c8923c','#e8a940'];   // one accent: dim up to ember
+const WC=['#5a4026','#7a5a30','#a07838','#c8923c','#f0b04a'];   // one accent: dim up to ember
 function startWave(c){
   stopWave();if(!c)return;const k=Math.min(3,window.devicePixelRatio||1),w=Math.round((c.clientWidth||270)*k),h=Math.round((c.clientHeight||96)*k);c.width=w;c.height=h;
   const g=c.getContext('2d'),n=27,bw=w/n;wave={raf:0,lvl:0,hist:new Array(14).fill(0),env:OmaTalk.envelope(),t:performance.now(),acc:0};
@@ -3043,19 +2844,19 @@ function stopWave(){cancelAnimationFrame(wave.raf);wave.raf=0}
 // the lock card's Talk and Control Center: straight into listening, to the last person who whispered (else the open chat)
 function talkNow(){
   if(!chat.on){OH.pending={talk:true};return}
-  openHome();if(home.page!=='chat')showPage('chat');
+  openHome('chat');if(home.page!=='chat')showPage('chat');
   let id=chat.view&&chat.view!=='list'?chat.view:null;
   for(let i=chat.lines.length-1;i>=0;i--){const l=chat.lines[i];if(l.kind==='whisper'&&l.who){id='w:'+l.who;break}}
   go(id||'all','none');chat.typeMode=false;setTalkMode();startTalk()}
 // an alert's tap (omahome://chat/<kind>/<name>): that chat, already listening
 function openChatPath(c){
   if(!chat.on){OH.pending={chat:c};return}
-  openHome();if(home.page!=='chat')showPage('chat');
+  openHome('chat');if(home.page!=='chat')showPage('chat');
   let id=OmaNative.convoOf(c);
   if(c.kind==='whisper'){const hit=peopleNow().find(p=>p.name.toLowerCase()===short(c.name).toLowerCase());if(hit)id=hit.id}
   go(id,'none');chat.typeMode=false;setTalkMode();startTalk()}
-function runOpen(p){if(!p)return;if(p.talk)talkNow();else if(p.chat)openChatPath(p.chat);else if(p.updates){if(!chat.on){OH.pending=p;return}openHome();showPage('now');openUpdates()}}
-NB.onApp(runOpen,()=>{poll();if(book.on)loadBook()});
+function runOpen(p){if(!p)return;if(p.talk)talkNow();else if(p.chat)openChatPath(p.chat);else if(p.updates){if(!chat.on&&!home.mine){OH.pending=p;return}openHome('now');showPage('now');openUpdates()}}
+NB.onApp(runOpen,()=>{poll();if(home.mine)loadBook()});
 
 // ---------- Updates (70-bumi h-updates, now-page): one line on Now opens them; the five alert switches live at the end ----------
 const SCROLL_PX='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#e8d4a8" d="M2 1h8v1h1v9h-8v-1h-1z"/><path fill="#5a4028" d="M4 3h5v1h-5zM4 5h5v1h-5zM4 7h3v1h-3z"/><path fill="#b89a68" d="M1 1h1v2h-1z"/></svg>';
@@ -3066,11 +2867,11 @@ const dayWord=d=>{const t=new Date(),y=new Date(Date.now()-86400000),f=x=>`${x.g
   if(d===f(t))return 'today';if(d===f(y))return 'yesterday';const [Y,M,D]=d.split('-').map(Number);return new Date(Y,M-1,D).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})};
 const clock=ms=>{const d=new Date(ms);return `${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 const build=v=>{const p=String(v||'').split('.');return p.length>2?p[p.length-1]:String(v||'')};
-async function openUpdates(){home.sub='updates';home.upd=null;home.nowSig='';drawNow();
+async function openUpdates(){home.upd=null;openSub('updates');
   const {ok,j}=await api('/api/updates');home.upd=ok?j:{days:[]};if(home.sub==='updates'){home.nowSig='';drawNow()}}
 function updLine(){const u=chat.upd;if(!u||!u.wow&&!u.addons)return '';
   const t=u.wow&&u.addons?`WoW + ${u.addons} add-on${u.addons>1?'s':''} updated today`:u.wow?'WoW updated today':`${u.addons} add-on${u.addons>1?'s':''} updated today`;
-  return `<div class="upl" data-go="updates">${t}<span>›</span></div>`}
+  return `<div class="row ln" data-go="updates"><div class="rn">${t}</div>${CHEV}</div>`}
 // "Explain this" (PLAN.md): Claude's short plain-English take, asked only on a tap; Aang keeps it, so the next tap is free
 const EXL=[];
 const exText=e=>e.explain?`<div class="tx ex">${esc(e.explain)}</div><div class="src">explained by Claude</div>`:'';
@@ -3080,58 +2881,57 @@ async function explainUpd(e,b){if(!e||b.classList.contains('busy'))return;knock(
   if(ok&&j&&j.text){e.explain=j.text;if(home.sub==='updates'){home.nowSig='';drawNow()}return}
   b.classList.add('no');b.textContent=j&&j.why==='no-claude'?'Claude isn’t here':'Try again';setTimeout(()=>{b.classList.remove('no');b.textContent='Explain'},2500)}
 function drawUpdates(){
-  const w=home.well,U=home.upd;if(!U){w.innerHTML='';return}
+  const w=home.well,U=home.upd;if(!U){w.innerHTML=backRow('Updates');onBack();return}
   EXL.length=0;
   const st=U.wow||{},facts=!st.addonsOutOfDate||!st.luaErrors?'':st.addonsOutOfDate.length||st.luaErrors.length?[st.addonsOutOfDate.length?`Behind: ${st.addonsOutOfDate.join(', ')}.`:'',st.luaErrors.length?`${st.luaErrors.length} Lua error${st.luaErrors.length>1?'s':''} from Oma add-ons.`:''].filter(Boolean).join(' '):'All Oma add-ons still load, no new errors.';
-  let h='';
-  (U.days||[]).forEach((d,k)=>{h+=`<div class="k"${k?' style="margin-top:12px"':''}>${k?esc(dayWord(d.day)):'Updates'}<b>${k?'':'since you last looked'}</b></div>`;
+  let h=backRow('Updates');
+  (U.days||[]).forEach((d,k)=>{h+=`<div class="k"${k?' style="margin-top:12px"':''}>${esc(dayWord(d.day).replace(/^./,c=>c.toUpperCase()))}</div>`;
     for(const e of d.items){const when=`${dayWord(d.day)} ${clock(e.at)}`;
       if(e.kind==='wow')h+=`<div class="upc"><div class="top"><div class="ic">${SCROLL_PX}</div><div><div class="ti">WoW updated</div><div class="vv">Build ${esc(build(e.from))} → ${esc(build(e.to))} · ${esc(when)}</div>${e.text?`<div class="tx">${esc(e.text)}</div>${exText(e)}`:`<div class="de">Blizzard hasn’t posted notes for this build yet.${facts?' '+esc(facts):''}</div>`}</div></div>${exKeys(e,e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">Open Blizzard’s notes</a>`:'')}</div>`;
       else if(e.kind==='addon')h+=`<div class="upc"><div class="top"><div class="ic">${BOX_PX}</div><div><div class="ti">${esc(e.name)}</div><div class="vv">${esc(e.from)} → ${esc(e.to)} · ${esc(when)}</div>${e.text?`<div class="tx">“${esc(e.text)}”</div><div class="src">the author’s changelog</div>${exText(e)}`:'<div class="de">The author didn’t write notes for this version.</div>'}</div></div>${exKeys(e,e.link?`<a class="pgo" href="${esc(e.link)}" target="_blank" rel="noopener">${e.text?'Full changelog':'Find its page'}</a>`:'')}</div>`;
       else h+=`<div class="upc"><div class="top"><div class="ic">${WARN_PX}</div><div><div class="ti">${e.kind==='lua'?'New Lua error':esc(e.name)+' is out of date'}</div><div class="vv">${esc(when)}</div>${e.kind==='lua'?`<div class="tx">${esc(e.text||e.name)}</div>`:'<div class="de">Its .toc doesn’t list this WoW version yet.</div>'}</div></div></div>`}});
   const A=OH.cfg&&OH.cfg.alerts;
   if(A){h+=`<div class="k" style="margin-top:14px">Alerts <b>to this phone</b></div><div class="swl">${[['whisper','Whispers'],['guild','Guild'],['party','Party'],['say','Say'],['updates','Updates']].map(([k,t])=>`<div class="swr${A[k]?' on':''}" data-k="${k}">${t}<i></i></div>`).join('')}</div>`}
-  w.innerHTML=h;
+  w.innerHTML=h;onBack();
   w.querySelectorAll('.pgo[data-ex]').forEach(b=>b.addEventListener('click',()=>explainUpd(EXL[+b.dataset.ex],b)));
   w.querySelectorAll('.swr').forEach(r=>r.addEventListener('click',async()=>{knock();const A=OH.cfg.alerts,k=r.dataset.k,next={...A,[k]:!A[k]};
     r.classList.toggle('on',next[k]);const {ok,j}=await api('/api/omahome/alerts',next);if(ok&&j.alerts)OH.cfg.alerts=j.alerts;else r.classList.toggle('on',A[k])}))}
 
 // ---------- Bags (reached from Now): what OmaChat saw in your bags; one tap = one /use, nothing automatic ----------
-async function openBags(){home.sub='bags';home.bags=null;home.nowSig='';drawNow();
+async function openBags(){home.bags=null;openSub('bags');
   const {ok,j}=await api('/api/bags');home.bags=ok?j:{at:null,bags:[]};if(home.sub==='bags'){home.nowSig='';drawNow()}}
 function drawBags(){
-  const w=home.well,B=home.bags;if(!B){w.innerHTML='';return}
-  const m=B.at?Math.max(0,Math.round((Date.now()-Date.parse(B.at))/60000)):null;
-  w.innerHTML=`<div class="k">Bags <b>${m==null?'':m<1?'just now':m+' min ago'}</b></div><div class="bgrid">${B.bags.map((b,i)=>`<div class="bs" data-i="${i}"><img src="/api/item/${b.id}.jpg" alt="">${b.count>1?`<b>${b.count}</b>`:''}</div>`).join('')}</div><div class="bnm"></div>`;
-  w.querySelectorAll('.bs img').forEach(im=>im.addEventListener('error',()=>im.replaceWith($('span','noimg')),{once:true}));
-  const nm=w.querySelector('.bnm');
-  w.querySelectorAll('.bs').forEach(e=>sayOn(e,()=>{const b=B.bags[+e.dataset.i];return b&&b.name||null}));   // a hold says it, never uses it
-  w.querySelectorAll('.bs').forEach(e=>e.addEventListener('click',async()=>{
-    if(e.classList.contains('busy'))return;const b=B.bags[+e.dataset.i];knock();e.classList.add('busy');nm.textContent=b.name||'';
-    const {ok,j}=await api('/api/use',{bag:b.bag,slot:b.slot});e.classList.remove('busy');
-    e.classList.add(ok?'ok':'no');if(!ok)nm.textContent=j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';setTimeout(()=>e.classList.remove('ok','no'),900)}))}
+  const w=home.well,B=home.bags;if(!B){w.innerHTML=backRow('Your bags');onBack();return}
+  const n=Math.max(30,Math.ceil(B.bags.length/5)*5);
+  w.innerHTML=backRow('Your bags')+`<div class="bags">${Array.from({length:n},(_,i)=>{const b=B.bags[i];return b?`<div class="slot" data-i="${i}"><img src="/api/item/${b.id}.jpg" alt="">${b.count>1?`<b>${b.count}</b>`:''}</div>`:'<div class="slot none"></div>'}).join('')}</div><div class="bnm"></div>`;
+  noImg(w);onBack();const nm=w.querySelector('.bnm');
+  w.querySelectorAll('.slot[data-i]').forEach(e=>{sayOn(e,()=>{const b=B.bags[+e.dataset.i];return b&&b.name||null});   // a hold says it, never uses it
+    e.addEventListener('click',async()=>{
+      if(e.classList.contains('busy'))return;const b=B.bags[+e.dataset.i];knock();nm.textContent=b.name||'';if(!chat.on)return;e.classList.add('busy');
+      const {ok,j}=await api('/api/use',{bag:b.bag,slot:b.slot});e.classList.remove('busy');
+      e.classList.add(ok?'ok':'no');if(!ok)nm.textContent=j&&j.why==='not-in-wow'?'WoW is not up':'Not sent, try again';setTimeout(()=>e.classList.remove('ok','no'),900)})})}
 
 // ---------- errands on Aang (PLAN.md "Errands overhaul"): survive a reinstall; the old phone list folds in once ----------
-const ER={list:[],autoDone:[],loaded:false,loading:false};
+const ER={list:[],autoDone:[],loaded:false,loading:false,rev:0,saves:0};
 async function loadErrands(){if(ER.loading)return;ER.loading=true;
   const {ok,j}=await api('/api/errands');ER.loading=false;if(!ok||!j)return;
-  ER.list=Array.isArray(j.list)?j.list:[];ER.autoDone=Array.isArray(j.autoDone)?j.autoDone:[];const first=!ER.loaded;ER.loaded=true;
+  ER.list=Array.isArray(j.list)?j.list:[];ER.autoDone=Array.isArray(j.autoDone)?j.autoDone:[];ER.rev=j.rev||0;const first=!ER.loaded;ER.loaded=true;
   if(first&&home.autoHide&&!home.autoHide.size)home.autoHide=new Set(ER.autoDone);
   if(!j.migrated){let old=[];const keys=[];
     try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('omashu.errands.')){keys.push(k);const a=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(a))old=old.concat(a)}}}catch(e){}
     const r=await api('/api/errands',{migrate:old});if(r.ok&&r.j){ER.list=r.j.list||ER.list;try{keys.forEach(k=>localStorage.removeItem(k))}catch(e){}}}
-  home.nowSig='';drawNow()}
+  if(first&&home.el)dropTicked();drawNow();if(home.page==='gold')drawGold();if(tp.el)drawSugg()}
 function toggleAuto(key){const s=new Set(ER.autoDone);if(s.has(key))s.delete(key);else s.add(key);ER.autoDone=[...s].slice(-60);api('/api/errands',{autoDone:ER.autoDone});home.nowSig='';drawNow()}
 let findT=0;
 function findSoon(){clearTimeout(findT);findT=setTimeout(async()=>{const A=home.ask;if(!A)return;const q=A.el.querySelector('input').value.trim();
   if(q.length<2){A.found=null;A.fq='';drawAsk();return}if(q===A.fq)return;
   const {ok,j}=await api('/api/errands/find?q='+encodeURIComponent(q));if(home.ask!==A)return;A.found=ok?j:null;A.fq=q;drawAsk()},160)}
 function addErrand(e){const a=errands().slice(),same=a.find(x=>x.n.toLowerCase()===e.n.toLowerCase());
-  if(same){if(e.kind==='item')same.c=Math.min(999,(same.c||0)+(e.c||1));same.done=false}else a.push({...e,done:false});
-  saveErrands(a);closeAsk();home.nowSig='';drawNow()}
+  if(same&&!same.done&&!e.act&&!same.act){if(e.kind==='item')same.c=Math.min(999,(same.c||0)+(e.c||1))}
+  else{const i=same&&(same.done||same.act===e.act)?a.indexOf(same):-1;if(i>=0)a.splice(i,1);a.push({...e,done:false})}
+  saveErrands(a);closeAsk();drawNow()}
 // a quest's Guide me: the laptop types /omq <id> through the normal send path; Polestar builds its guide in game
 function guideQuest(f){knock();if(f&&Number.isInteger(f.quest))api('/api/send',{omq:f.quest});closeAsk()}
-function trainGuide(f){closeAsk(true);openGuide({kind:'wall',guide:{title:f.n,lead:f.cost?`Costs ${money(f.cost)}.`:'',places:f.places||[]}})}
 // Talk to add: the same mic, held on the bar at the bottom of the add sheet ("buy 20 linen")
 function sayBar(A){
   const s=$('div','say');s.innerHTML=`${icon('microphone',22,'cur')}Hold to say it instead`;s.hidden=!NB.speech;
@@ -3149,7 +2949,10 @@ function sayBar(A){
   return s}
 
 // ---------- staying in step with Aang ----------
-let pollT=0,polling=false;
+let pollT=0,polling=false,hidAt=0;
+const otherGame=j=>!!j.game&&j.game!=='wow'&&!j.chat;
+// gone for a minute or more counts as opening the app again
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>60000){home.opened=false;if(home.el){home.autoHide=new Set(ER.autoDone);dropTicked()}}});
 async function poll(){
   if(polling)return;polling=true;clearTimeout(pollT);
   try{
@@ -3158,8 +2961,8 @@ async function poll(){
   if(ok){
     if(performance.now()>S.heldUntil){const want=j.fire==='lit'||j.fire==='waking'?1:0;if(!S.known){S.known=true;S.lv=want}if(want!==S.target){S.target=want;if(want===0)S.touch=null}}
     const was=chat.on,blip=!FireGate.chatOff(FG,!!j.chat,was)&&!j.chat;   // one answer saying WoW's chat is gone is a blip: keep everything as it was
-    if(!blip){chat.on=!!j.chat;if(chat.on&&!was)closeSheet();if(!chat.on&&tp.el)closePad();
-    if(!chat.on){chat.ah=false;chat.ahWin=null;chat.typing=false;chat.danger=[];chat.zone=null;if(was){closeHome();chat.lines=[];chat.session=null;chat.whispers=0;chat.seen={}}}
+    if(!blip){chat.on=!!j.chat;if(chat.on&&!was)closeSheet();const mine=!!j.mine;home.mine=mine;
+    if(!chat.on){chat.ah=false;chat.ahWin=null;chat.typing=false;chat.zone=chat.town=null;chat.money=null;if(was){if(!mine||otherGame(j))closeHome();else if(home.page==='chat'||home.page==='pad')showPage('now');chat.whispers=0;if(!mine){chat.lines=[];chat.session=null;chat.seen={}}}}   // his chats stay readable until the next session
     else{
       const newSession=j.session!==chat.session;if(newSession){chat.session=j.session;chat.lines=[];chat.seen={};chat.chans={}}
       if(j.lines&&j.lines.length){const fresh=!chat.lines.length;
@@ -3171,17 +2974,18 @@ if(chat.lines.length>2000)chat.lines.splice(0,chat.lines.length-2000);
         for(const l of j.lines)if(l.chan)chat.chans[l.chan.num]=l.chan.name}
       chat.whispers=j.whispers||0;
       // OmaHome: Aang's whisper inbox, today's updates and the bag snapshot's time; a buzz for a new whisper or a sale
-      chat.inbox=j.inbox&&typeof j.inbox==='object'?j.inbox:null;chat.upd=j.upd||null;chat.bagsAt=j.bagsAt||0;
+      chat.inbox=j.inbox&&typeof j.inbox==='object'?j.inbox:null;
       if(NATIVE&&j.lines&&j.lines.length&&!newSession&&was){if(j.lines.some(l=>l.kind==='whisper'))NB.buzz('whisper');else if(j.lines.some(l=>l.kind==='system'&&/^A buyer has been found for your auction/.test(W.plain(l))))NB.buzz('sale')}
       // the auction house and which window is up: the mouse pad's search slot and lever (sheet 21)
       const ah=!!j.ah;chat.ahWin=ah&&(j.ahWin==='improved'||j.ahWin==='game')?j.ahWin:null;if(ah!==chat.ah){chat.ah=ah;if(ah)loadItems()}chat.typing=j.typing===true;if(tp.el)drawRail();
       const gChanged=JSON.stringify(j.guild??null)!==JSON.stringify(chat.guild);chat.guild=j.guild??null;if(gChanged&&rosterEl)drawRoster();if(gChanged&&curPg&&curPg._list)drawPeople(curPg);
-      // danger in his zone (sheet 27): Aang keeps the last 15 minutes of LocalDefense trouble for the zone he is in
-      const dMax=Math.max(0,...(Array.isArray(j.danger)?j.danger:[]).map(d=>d.seq||0));if(NATIVE&&chat.dMax!=null&&dMax>chat.dMax)NB.buzz('danger');chat.dMax=dMax;
-      chat.danger=Array.isArray(j.danger)?j.danger:[];chat.zone=j.zone||null;
-      const dz=JSON.stringify([chat.danger,chat.zone]);if(dz!==chat.dz){chat.dz=dz;drawHead();drawNow()}else drawNow();
+      chat.zone=j.zone||null;chat.town=j.town||null;chat.money=j.money??null;
       if(j.lines&&j.lines.length||!was||newSession)render(newSession)}
-    takeBook(chat.on?j.book:null);setCoin();
+    chat.upd=j.upd||null;chat.bagsAt=j.bagsAt||0;takeBook(j.book||null);setCoin();
+    if(j.listRev&&ER.loaded&&j.listRev!==ER.rev)loadErrands();
+    // the app just opened (or came back after a minute): the page that fits. Otherwise the page stays and a key glows
+    if(home.el){const a=document.activeElement,to=OmaMoment.step(home.m,moment(),home.page,!!talk||!!(a&&a.tagName==='INPUT'));if(to)showPage(to);drawHead();drawNow();drawBar();if(home.page==='gold'&&!home.sub){loadGold();drawGoldMoney()}}
+    if(home.mine&&!home.opened&&!otherGame(j)&&!OH.pending){home.opened=true;if(!home.el)openHome();else if(!talk)showFirst()}
     NB.live(chat.on);if(chat.on){loadOmaHome();if(OH.pending){const p=OH.pending;OH.pending=null;runOpen(p)}}}
     place();
   }
