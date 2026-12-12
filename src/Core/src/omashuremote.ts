@@ -55,6 +55,15 @@ export function loadRemoteConfig(file: string): RemoteConfig | null {
 // ------------------------------------------------------------------ the laptop
 
 type Fetch = typeof fetch;
+/** Where the phone sends trackpad moves (UDP). Run on the Mac, that is the laptop in the settings. Run on the laptop
+ *  itself (2026-12-11), the settings say 127.0.0.1, which on the phone is the phone: then it is the address the phone
+ *  reached this server on, the laptop's home Wi-Fi address. */
+export function mouseHost(laptopUrl: string, localAddress: string | undefined): string {
+  let h = ''; try { h = new URL(laptopUrl).hostname.replace(/^\[|\]$/g, ''); } catch { /* no address */ }
+  if (h === 'localhost' || h === '::1' || /^127\./.test(h)) return String(localAddress ?? '').replace(/^::ffff:/i, '') || h;
+  return h;
+}
+
 export interface MouseAsk { dx?: number; dy?: number; w?: number; b?: 'l' | 'r'; d?: boolean; park?: boolean }
 /** A trackpad message from the phone, or null when it isn't one: finite numbers in range, known buttons only. */
 export function cleanMouse(v: unknown): MouseAsk | null {
@@ -854,7 +863,7 @@ export class OmashuRemote {
     }
     if (req.method === 'GET' && p === '/emotes.json') { send(res, 200, readFileSync(CATALOG_FILE), 'application/json'); return; }
     if (req.method === 'GET' && p === '/api/favourites') { json(res, 200, { favourites: phone.favourites ?? CATALOG.favourites }); return; }
-    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js', '/gameicons.js', '/omamoment.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
+    if (req.method === 'GET' && ['/forest.js', '/wowchat.js', '/firegate.js', '/omanative.js', '/omacorrect.js', '/omatalk.js', '/flamering.js', '/omasay.js', '/omamoment.js', '/gameicons.js'].includes(p)) { send(res, 200, readFileSync(path.join(ASSETS, p.slice(1))), 'text/javascript; charset=utf-8'); return; }
 
     if (req.method === 'GET' && p === '/api/poll') {
       // 2026-11-26: before the first look (Aang just restarted) game:null would make the phone wipe chat and close the book
@@ -952,7 +961,7 @@ export class OmashuRemote {
         const n = this.o.cfg.ntfy ??= {};
         if (ensureTopic(n)) this.saveCfg();
         const l = this.o.cfg.laptop, w = loadWords(this.o.wordsFile ?? '');
-        const host = (() => { try { return new URL(l.url).hostname; } catch { return ''; } })();
+        const host = mouseHost(l.url, req.socket.localAddress);
         json(res, 200, { mouse: { host, port: l.movePort ?? 47801, key: l.key }, alerts: alertsOf(n), words: { version: w.version, hints: w.hints, map: w.map, letters: w.letters, say: w.say } });
         return;
       }

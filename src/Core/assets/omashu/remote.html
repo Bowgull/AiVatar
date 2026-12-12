@@ -2875,7 +2875,7 @@ function updLine(){const u=chat.upd;if(!u||!u.wow&&!u.addons)return '';
 // "Explain this" (PLAN.md): Claude's short plain-English take, asked only on a tap; Aang keeps it, so the next tap is free
 const EXL=[];
 const exText=e=>e.explain?`<div class="tx ex">${esc(e.explain)}</div><div class="src">explained by Claude</div>`:'';
-function exKeys(e,link){if(!e.text||e.explain)return link;EXL.push(e);return `<div class="two">${link}<div class="pgo pa" data-ex="${EXL.length-1}">Explain</div></div>`}
+function exKeys(e,link){return link}   // "Explain this" dropped (Joshua 2026-12-11): the real notes and the link are enough
 async function explainUpd(e,b){if(!e||b.classList.contains('busy'))return;knock();b.classList.add('busy');
   const {ok,j}=await api('/api/updates/explain',{at:e.at,kind:e.kind,name:e.name});b.classList.remove('busy');
   if(ok&&j&&j.text){e.explain=j.text;if(home.sub==='updates'){home.nowSig='';drawNow()}return}

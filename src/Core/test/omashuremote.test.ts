@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FakeLaptop } from './fakes/omashulaptop.ts';
-import { Laptop, OmashuRemote, Wowhead, loadRemoteConfig, sendWake, zoneFromRaw, omqLine, type RemoteConfig } from '../src/omashuremote.ts';
+import { mouseHost, Laptop, OmashuRemote, Wowhead, loadRemoteConfig, sendWake, zoneFromRaw, omqLine, type RemoteConfig } from '../src/omashuremote.ts';
 import { parseChatLine } from '../src/omashu.ts';
 import dgram from 'node:dgram';
 import { createHmac } from 'node:crypto';
@@ -125,6 +125,11 @@ test('asleep (no answer to /wake): the magic packet goes instead, and it catches
     await r.as(JOSH).post('/api/wake');
     assert.equal(r.lap.wakePackets, 1);
   } finally { await r.done(); }
+});
+
+test('mouse moves go to the laptop: the settings\' address, or where the phone reached the server when it runs on the laptop', () => {
+  assert.equal(mouseHost('http://192.168.1.50:47800', '192.168.1.9'), '192.168.1.50');
+  assert.equal(mouseHost('http://127.0.0.1:47800', '::ffff:192.168.1.50'), '192.168.1.50'); assert.equal(mouseHost('http://localhost:47800', undefined), 'localhost');
 });
 
 test('an older laptop (no "dark", /power sleeps it): posts /power once, out when it stops answering', async () => {
