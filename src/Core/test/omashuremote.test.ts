@@ -127,6 +127,16 @@ test('asleep (no answer to /wake): the magic packet goes instead, and it catches
   } finally { await r.done(); }
 });
 
+test('the play diary: what the phone did since the last minute, then it starts again', async () => {
+  const r = await rig();
+  try {
+    r.lap.awake = true; r.lap.startWow();
+    await until(async () => (await r.poll()).game === 'wow');
+    const d = r.remote.diary(); assert.equal(d.game, 'wow'); assert.equal(d.open, true); assert.ok(d.asks > 0); assert.equal(d.mouse, false);
+    assert.equal(r.remote.diary().asks, 0);
+  } finally { await r.done(); }
+});
+
 test('mouse moves go to the laptop: the settings\' address, or where the phone reached the server when it runs on the laptop', () => {
   assert.equal(mouseHost('http://192.168.1.50:47800', '192.168.1.9'), '192.168.1.50');
   assert.equal(mouseHost('http://127.0.0.1:47800', '::ffff:192.168.1.50'), '192.168.1.50'); assert.equal(mouseHost('http://localhost:47800', undefined), 'localhost');

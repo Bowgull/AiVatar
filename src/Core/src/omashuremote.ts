@@ -429,6 +429,7 @@ export class OmashuRemote {
   ahWin: AhWindow = null;
   typing = false;
   private padAt = -Infinity;
+  private tally = { asks: 0, slowMs: 0 };
   /** aux's auctionable items, fetched from the laptop while at the auction house (at most every 5 minutes). */
   items: { at: string | null; items: AhItem[] } | null = null;
   /** item id -> Wowhead icon name, for the suggestions' pictures */
@@ -526,7 +527,8 @@ export class OmashuRemote {
 
   /** One look at the laptop: is it up, what game, and any new chat. */
   async tick(): Promise<void> {
-    const st = await this.laptop.state(), now = this.now();
+    const t0 = performance.now(), st = await this.laptop.state(), now = this.now();
+    this.tally.slowMs = Math.max(this.tally.slowMs, Math.round(performance.now() - t0));
     // A laptop in a loading screen or a busy moment can miss answers. While WoW was running, ride that out (keep the
     // game, the chat and the book as they were) instead of tearing the phone's book and chat down. 2026-11-26: counted
     // in time, not misses (three misses was ~10 s, shorter than a long loading screen).
@@ -619,6 +621,12 @@ export class OmashuRemote {
 
   private forget() { this.bags.clear(); this.live = null; this.ranks.skills.clear(); this.ranks.talents.clear(); this.ah = false; this.ahWin = null; this.typing = false; this.session = null; this.after = 0; this.lines = []; this.whispers = 0; this.primed = false; this.guild = null; this.guildParts = null; this.chatZone = null; }
   /** The zone he is in: what the chat last said, else the book's (as of his last reload). '' when neither knows. */
+  /** For the play diary (the laptop's phone server writes it once a minute): where he is and how the phone is used since
+   *  the last call. No chat, no names. */
+  diary(): { game: string | null; zone: string; ah: boolean; open: boolean; mouse: boolean; asks: number; slowMs: number } {
+    const t = this.tally, now = this.now(); this.tally = { asks: 0, slowMs: 0 };
+    return { game: this.game, zone: this.game === 'wow' ? this.zone() : '', ah: this.ah, open: t.asks > 0, mouse: now - this.padAt < 60_000, asks: t.asks, slowMs: t.slowMs };
+  }
   zone(): string { return this.live?.zone || this.chatZone || this.book?.zone || ''; }
   /** The town he is in (a city, or the inn's town), else null. */
   town(): string | null {
@@ -852,6 +860,7 @@ export class OmashuRemote {
     const phone = this.phoneOf(req, pair);
     if (!phone) { send(res, 401, 'This phone is not paired with the fire remote.', 'text/plain; charset=utf-8'); return; }
     this.lookedAt = this.now();
+    this.tally.asks++;
 
     if (req.method === 'GET' && (p === '/' || pair)) {
       const head: Record<string, string> = pair ? { 'Set-Cookie': `omashu=${pair}; Path=/; Max-Age=315360000; HttpOnly; SameSite=Strict` } : {};
